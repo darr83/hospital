@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using BlueprintHospital.Sim.Data;
 using BlueprintHospital.Sim.World;
 
@@ -21,12 +22,41 @@ public sealed class StaffMember : Agent
     /// <summary>Room this person is stationed in, or 0 for the department floor team / unassigned.</summary>
     public int RoomId { get; set; }
     public int StationFurnitureId { get; set; }
-    public string Shift { get; set; } = "All day";
+    /// <summary>Shift pattern id from staffing.json ("day" or "night").</summary>
+    public string Shift { get; set; } = "day";
+    public StaffDuty Duty { get; set; } = StaffDuty.OnDuty;
+    /// <summary>0 fresh to 100 exhausted.</summary>
     public double Fatigue { get; set; }
-    public double Morale { get; set; } = 75;
+    /// <summary>0 miserable to 100 delighted.</summary>
+    public double Morale { get; set; } = 70;
     public string EmploymentStatus { get; set; } = "Employed";
     public int TaskId { get; set; }
+
+    public long ShiftStartedAt { get; set; }
+    public int BreaksTaken { get; set; }
+    public long BreakEndsAt { get; set; }
+    public long SickUntil { get; set; }
+    /// <summary>Set once they have handed in their notice: they leave for good at the end of their next shift.</summary>
+    public bool Leaving { get; set; }
+    public double PayRiseRequested { get; set; }
+    public int PayRiseRequestedDay { get; set; }
+    public int LastPayDecisionDay { get; set; } = -100;
+    public int PayRiseBoostUntilDay { get; set; }
+    public int PayRiseRefusedUntilDay { get; set; }
+
+    // Rolling figures for the daily morale review.
+    public double FatigueSum { get; set; }
+    public int FatigueSamples { get; set; }
+    public double AverageFatigueYesterday { get; set; }
+    public int MissedBreaks { get; set; }
+    public int MissedBreaksYesterday { get; set; }
+
+    [JsonIgnore] public bool OnSite => Duty is StaffDuty.OnDuty or StaffDuty.OnBreak or StaffDuty.GoingHome;
+    /// <summary>On site and able to take work right now.</summary>
+    [JsonIgnore] public bool Available => Duty == StaffDuty.OnDuty && EmploymentStatus == "Employed";
 }
+
+public enum StaffDuty { OffDuty, OnDuty, OnBreak, GoingHome, Sick }
 
 public sealed class StaffCandidate
 {

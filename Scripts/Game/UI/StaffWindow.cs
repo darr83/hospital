@@ -15,11 +15,11 @@ namespace BlueprintHospital.Game.UI;
 public partial class StaffWindow : GameWindow
 {
     private readonly Simulation _sim;
-    private readonly Button _rosterTab, _hireTab;
+    private readonly Button _rosterTab, _coverTab, _hireTab;
     private readonly VBoxContainer _page = Ui.VBox(8);
 
     // Roster page
-    private ItemList? _list;
+    private Tree? _list;
     private RichTextLabel? _detail;
     private OptionButton? _assignOptions;
     private readonly List<(string Label, int RoomId, string DepartmentId)> _assignChoices = new();
@@ -27,17 +27,23 @@ public partial class StaffWindow : GameWindow
     private string _listSignature = "", _assignSignature = "";
     private int _selectedId;
     private RichTextLabel? _shortages;
+    private HBoxContainer? _shiftRow, _payRow;
+    private readonly List<Button> _shiftButtons = new();
+    private RichTextLabel? _cover;
     private bool _hiring;
 
-    public StaffWindow(Simulation sim) : base("Staff", new Vector2(1060, 620))
+    public StaffWindow(Simulation sim) : base("Staff", new Vector2(1240, 660))
     {
         _sim = sim;
         var tabs = Ui.HBox(6);
         _rosterTab = Ui.Button("Roster", ShowRoster);
+        _coverTab = Ui.Button("Shift cover", ShowCover, "How well each post is covered on days and nights");
         _hireTab = Ui.Button("Hire staff", ShowHireRoles);
         _rosterTab.ToggleMode = true;
+        _coverTab.ToggleMode = true;
         _hireTab.ToggleMode = true;
         tabs.AddChild(_rosterTab);
+        tabs.AddChild(_coverTab);
         tabs.AddChild(_hireTab);
         tabs.AddChild(Ui.Spacer());
         tabs.AddChild(Ui.Button("Auto-assign everyone", () =>
@@ -52,12 +58,17 @@ public partial class StaffWindow : GameWindow
         else ShowRoster();
     }
 
-    private void SetTab(bool hiring)
+    private void SetTab(bool hiring, bool cover = false)
     {
         _hiring = hiring;
-        _rosterTab.SetPressedNoSignal(!hiring);
+        _rosterTab.SetPressedNoSignal(!hiring && !cover);
+        _coverTab.SetPressedNoSignal(cover);
         _hireTab.SetPressedNoSignal(hiring);
         Ui.Clear(_page);
+        _cover = null;
+        _shiftRow = null;
+        _payRow = null;
+        _shiftButtons.Clear();
         _list = null;
         _detail = null;
         _assignOptions = null;
@@ -82,12 +93,27 @@ public partial class StaffWindow : GameWindow
         _page.AddChild(split);
 
         var left = Ui.VBox(6);
-        left.CustomMinimumSize = new Vector2(610, 0);
+        left.CustomMinimumSize = new Vector2(740, 0);
         left.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _list = new ItemList { SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None };
-        _list.ItemSelected += index =>
+        _list = new Tree
         {
-            _selectedId = _listIds[(int)index];
+            SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None, Columns = 6,
+            ColumnTitlesVisible = true, HideRoot = true, SelectMode = Tree.SelectModeEnum.Row
+        };
+        string[] titles = { "Name", "Job", "Post", "Shift", "Fatigue", "Morale" };
+        int[] widths = { 140, 180, 125, 125, 62, 62 };
+        for (int c = 0; c < titles.Length; c++)
+        {
+            _list.SetColumnTitle(c, titles[c]);
+            _list.SetColumnTitleAlignment(c, HorizontalAlignment.Left);
+            _list.SetColumnCustomMinimumWidth(c, widths[c]);
+            _list.SetColumnExpand(c, c == 1);
+            _list.SetColumnClipContent(c, true);
+        }
+        _list.ItemSelected += () =>
+        {
+            if (_list.GetSelected() is not { } item) return;
+            _selectedId = item.GetMetadata(0).AsInt32();
             if (GameRoot.I.Agents is { } agents) agents.SelectedStaffId = _selectedId;
             _assignSignature = "";
             Refresh();
@@ -101,6 +127,27 @@ public partial class StaffWindow : GameWindow
         right.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _detail = Ui.Rich(300);
         right.AddChild(_detail);
+        _shiftRow = Ui.HBox(6);
+        _shiftRow.AddChild(Ui.Label("Shift:"));
+        foreach (var sh in _sim.Shifts.Shifts)
+        {
+            string id = sh.Id;
+            var b = Ui.Button($"{sh.Name} {sh.StartHour:00}:00", () =>
+            {
+                var r = _sim.Shifts.SetShift(_selectedId, id);
+                GameRoot.I.Hud!.Alert(r.Message, r.Ok ? AlertLevel.Info : AlertLevel.Warning);
+                Refresh();
+            }, sh.Description);
+            b.ToggleMode = true;
+            _shiftButtons.Add(b);
+            _shiftRow.AddChild(b);
+        }
+        right.AddChild(_shiftRow);
+        _payRow = Ui.HBox(6);
+        _payRow.AddChild(Ui.Label("Pay rise request:"));
+        _payRow.AddChild(Ui.Button("Accept", () => Answer(true), "Raise their salary by the amount they asked for"));
+        _payRow.AddChild(Ui.Button("Decline", () => Answer(false), "Keep their pay as it is. Their morale will drop"));
+        right.AddChild(_payRow);
         var assignRow = Ui.HBox(6);
         assignRow.AddChild(Ui.Label("Post:"));
         _assignOptions = new OptionButton { FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -116,6 +163,59 @@ public partial class StaffWindow : GameWindow
         right.AddChild(actions);
         split.AddChild(right);
         Refresh();
+    }
+
+    private void Answer(bool accept)
+    {
+        var r = accept ? _sim.Morale.AcceptPayRise(_selectedId) : _sim.Morale.DeclinePayRise(_selectedId);
+        GameRoot.I.Hud!.Alert(r.Message, r.Ok ? AlertLevel.Info : AlertLevel.Warning);
+        Refresh();
+    }
+
+    // ---------------------------------------------------------------- shift cover
+
+    public void ShowCover()
+    {
+        SetTab(false, cover: true);
+        _page.AddChild(Ui.Label("Every post needs someone on each shift. Gaps show in red; people off sick are counted but not there.", 13, Ui.Muted, wrap: true));
+        _cover = Ui.Rich();
+        _cover.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _cover.ScrollActive = true;
+        _page.AddChild(_cover);
+        Refresh();
+    }
+
+    private void RefreshCover()
+    {
+        if (_cover == null) return;
+        var shifts = _sim.Shifts.Shifts;
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"[table={2 + shifts.Count}][cell][b]Post[/b][/cell][cell][b]  Needs[/b][/cell]");
+        foreach (var sh in shifts) sb.Append($"[cell][b]  {sh.Name} ({sh.StartHour:00}:00)[/b][/cell]");
+        foreach (var line in _sim.Assignment.Cover())
+        {
+            sb.Append($"[cell]{line.Post}[/cell][cell]  {line.Need} × {line.Label}[/cell]");
+            for (int i = 0; i < shifts.Count; i++)
+            {
+                int have = line.Have[i], sick = line.Sick[i];
+                var c = have < line.Need ? Ui.Bad : have - sick < line.Need ? Ui.Warn : Ui.Good;
+                string extra = sick > 0 ? $" ({sick} sick)" : "";
+                sb.Append($"[cell]  [color={Ui.Hex(c)}]{have}/{line.Need}{extra}[/color][/cell]");
+            }
+        }
+        sb.Append("[/table]\n\n[b]On site now[/b]  ");
+        var onSite = _sim.State.Staff.Where(x => x.OnSite).ToList();
+        sb.Append(string.Join("    ", onSite.GroupBy(x => _sim.Db.Roles[x.RoleId].Name).OrderBy(g => g.Key)
+            .Select(g => $"{g.Key}: {g.Count(x => x.Duty == StaffDuty.OnDuty)} working, {g.Count(x => x.Duty == StaffDuty.OnBreak)} on a break")));
+        int sickNow = _sim.State.Staff.Count(x => x.Duty == StaffDuty.Sick);
+        if (sickNow > 0) sb.Append($"\n[color={Ui.Hex(Ui.Warn)}]{sickNow} off sick[/color]");
+        foreach (var sh in shifts)
+        {
+            var team = _sim.State.Staff.Where(x => x.Shift == sh.Id).ToList();
+            sb.Append($"\n{sh.Name} team: {team.Count} staff, average fatigue {(team.Count == 0 ? 0 : team.Average(x => x.Fatigue)):F0}, morale {(team.Count == 0 ? 0 : team.Average(x => x.Morale)):F0}");
+        }
+        string text = sb.ToString();
+        if (_cover.Text != text) _cover.Text = text;
     }
 
     private void Assign()
@@ -169,6 +269,7 @@ public partial class StaffWindow : GameWindow
             };
             return task.State == TaskState.StaffTravelling ? what + " (on the way)" : what;
         }
+        if (s.Duty != StaffDuty.OnDuty) return _sim.Shifts.DutyText(s);
         if (_sim.Assignment.IsUnassigned(s)) return "No post";
         if (s.HasTarget) return "Walking";
         return _sim.Assignment.IsHospitalWide(s) ? "Available" : "At post";
@@ -176,21 +277,37 @@ public partial class StaffWindow : GameWindow
 
     public override void Refresh()
     {
+        if (_cover != null) { RefreshCover(); return; }
         if (_hiring || _list == null || _detail == null || _assignOptions == null) return;
         var staff = _sim.State.Staff.OrderBy(s => _sim.Db.Roles[s.RoleId].Category).ThenByDescending(s => s.GradeRank).ThenBy(s => s.Name).ToList();
-        var rows = staff.Select(s => $"{s.Name}   |   {StaffMatcher.Title(_sim.Db, s)}   |   {_sim.Assignment.AssignmentText(s)}").ToList();
-        string signature = string.Join("\n", rows) + "#" + string.Join(",", staff.Select(s => s.Id));
+        string Duty(StaffMember s) => s.Leaving ? "leaving" : s.PayRiseRequested > 0 ? "wants pay rise" : ShortDuty(s);
+        var rows = staff.Select(s => new[]
+        {
+            s.Name, StaffMatcher.Title(_sim.Db, s), _sim.Assignment.AssignmentText(s),
+            $"{_sim.Shifts.ShiftName(s.Shift)}, {Duty(s)}", $"{s.Fatigue:F0}", $"{s.Morale:F0}"
+        }).ToList();
+        string signature = string.Join("\n", rows.Select(r => string.Join("|", r))) + "#" + _selectedId;
         if (signature != _listSignature)
         {
             _listSignature = signature;
             _list.Clear();
             _listIds.Clear();
+            var root = _list.CreateItem();
             for (int i = 0; i < staff.Count; i++)
             {
-                _list.AddItem(rows[i]);
-                _listIds.Add(staff[i].Id);
-                if (_sim.Assignment.IsUnassigned(staff[i])) _list.SetItemCustomFgColor(i, Ui.Warn);
-                if (staff[i].Id == _selectedId) _list.Select(i);
+                var st = staff[i];
+                var item = _list.CreateItem(root);
+                for (int c = 0; c < rows[i].Length; c++) item.SetText(c, rows[i][c]);
+                item.SetMetadata(0, st.Id);
+                _listIds.Add(st.Id);
+                // The selected row keeps the plain white-on-blue highlight so it stays readable.
+                if (st.Id == _selectedId) { item.Select(0); continue; }
+                Color? rowColour = st.Leaving || st.Duty == StaffDuty.Sick ? Ui.Bad
+                    : _sim.Assignment.IsUnassigned(st) || st.PayRiseRequested > 0 ? Ui.Warn
+                    : !st.OnSite ? Ui.Muted : null;
+                if (rowColour is { } rc) for (int c = 0; c < 4; c++) item.SetCustomColor(c, rc);
+                item.SetCustomColor(4, st.Fatigue >= 75 ? Ui.Bad : st.Fatigue >= 50 ? Ui.Warn : rowColour ?? Ui.Good);
+                item.SetCustomColor(5, st.Morale < 30 ? Ui.Bad : st.Morale < 50 ? Ui.Warn : rowColour ?? Ui.Good);
             }
         }
 
@@ -202,12 +319,24 @@ public partial class StaffWindow : GameWindow
         if (_shortages!.Text != shortageText) _shortages.Text = shortageText;
 
         var selected = _sim.StaffById(_selectedId);
+        if (_shiftRow != null) _shiftRow.Visible = selected != null;
+        if (_payRow != null && selected == null) _payRow.Visible = false;
         if (selected == null)
         {
             if (_detail.Text != "Select a member of staff.") _detail.Text = "Select a member of staff.";
             return;
         }
         var role = _sim.Db.Roles[selected.RoleId];
+        var shift = _sim.Shifts.ShiftOf(selected);
+        var factors = _sim.Morale.Factors(selected);
+        string Signed(double v) => v >= 0 ? $"[color={Ui.Hex(Ui.Good)}]+{v:F0}[/color]" : $"[color={Ui.Hex(Ui.Bad)}]{v:F0}[/color]";
+        string moraleWhy = string.Join("\n", factors.Where(f => Math.Abs(f.Value) >= 0.5).Select(f => $"    {Signed(f.Value)}  {f.Label}"));
+        var fatigueColour = selected.Fatigue >= 75 ? Ui.Bad : selected.Fatigue >= 50 ? Ui.Warn : Ui.Good;
+        var moraleColour = selected.Morale < 30 ? Ui.Bad : selected.Morale < 50 ? Ui.Warn : Ui.Good;
+        string payRise = selected.PayRiseRequested > 0
+            ? $"\n[color={Ui.Hex(Ui.Warn)}][b]Asking for a pay rise of {Ui.Money(selected.PayRiseRequested)} a year[/b][/color]"
+            : "";
+        string leaving = selected.Leaving ? $"\n[color={Ui.Hex(Ui.Bad)}][b]Has resigned and leaves after their next shift[/b][/color]" : "";
         string detail =
             $"[font_size=18][b]{selected.Name}[/b][/font_size]\n{StaffMatcher.Title(_sim.Db, selected)}\n\n" +
             $"Post: [b]{_sim.Assignment.AssignmentText(selected)}[/b]\n" +
@@ -217,9 +346,15 @@ public partial class StaffWindow : GameWindow
             $"Skill: {Ui.Bar(selected.Skill, Ui.Good, 14)} {selected.Skill * 100:F0}%\n" +
             $"Work rate: ×{selected.Efficiency:0.00}\n" +
             $"Qualifications: {(selected.Qualifications.Count == 0 ? "None required" : string.Join(", ", selected.Qualifications))}\n" +
-            $"Shift: {selected.Shift}    Morale: {selected.Morale:F0}    Status: {selected.EmploymentStatus}\n" +
-            $"[color={Ui.Hex(Ui.Muted)}]{role.Category} staff[/color]";
+            $"Shift: [b]{shift.Name}[/b], {shift.Description}. Breaks today {selected.BreaksTaken}/{_sim.Db.Staffing.BreaksPerShift}\n" +
+            $"Fatigue: {Ui.Bar(selected.Fatigue / 100, fatigueColour, 14)} {selected.Fatigue:F0} {StaffPerformance.FatigueLabel(selected.Fatigue)}\n" +
+            $"Morale: {Ui.Bar(selected.Morale / 100, moraleColour, 14)} {selected.Morale:F0} {StaffPerformance.MoraleLabel(selected.Morale)}, heading for {_sim.Morale.Target(selected):F0}\n" +
+            $"{moraleWhy}\n" +
+            $"Working at {StaffPerformance.Speed(selected) * 100:F0}% speed, judgement {StaffPerformance.SkillFactor(selected) * 100:F0}%" +
+            payRise + leaving;
         if (_detail.Text != detail) _detail.Text = detail;
+        for (int i = 0; i < _shiftButtons.Count; i++) _shiftButtons[i].SetPressedNoSignal(_sim.Shifts.Shifts[i].Id == selected.Shift);
+        if (_payRow != null) _payRow.Visible = selected.PayRiseRequested > 0;
 
         _assignChoices.Clear();
         foreach (var dept in _sim.State.UnlockedDepartments)
@@ -239,6 +374,15 @@ public partial class StaffWindow : GameWindow
             if (current >= 0) _assignOptions.Select(current);
         }
     }
+
+    private static string ShortDuty(StaffMember s) => s.Duty switch
+    {
+        StaffDuty.OnDuty => "on duty",
+        StaffDuty.OnBreak => "on a break",
+        StaffDuty.GoingHome => "going home",
+        StaffDuty.Sick => "off sick",
+        _ => "off duty"
+    };
 
     // ---------------------------------------------------------------- hiring
 
@@ -376,7 +520,8 @@ public partial class StaffWindow : GameWindow
                 {
                     // New starters are given a post straight away where one fits; it can be changed on the roster.
                     _sim.Assignment.AutoAssignAll();
-                    hud.Alert($"{staff.Name}'s post: {_sim.Assignment.AssignmentText(staff)}", AlertLevel.Info);
+                    var sh = _sim.Shifts.ShiftOf(staff);
+                    hud.Alert($"{staff.Name}'s post: {_sim.Assignment.AssignmentText(staff)}, on {sh.Name.ToLowerInvariant()} shifts ({sh.Description}). Change it on the roster.", AlertLevel.Info);
                 }
                 ShowCandidates(role, grade, specialityId);
             });

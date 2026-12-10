@@ -83,10 +83,14 @@ public sealed class StaffRecruitmentManager
             ExperienceYears = c.ExperienceYears,
             Skill = c.Skill,
             Efficiency = c.Efficiency,
-            Qualifications = c.Qualifications
+            Qualifications = c.Qualifications,
+            Shift = _sim.Shifts.BalancedShift(c.RoleId),
+            // They arrive for their first shift; the shift manager brings them on site when it starts.
+            Duty = StaffDuty.OffDuty,
+            LastPayDecisionDay = _sim.Clock.Day
         };
         var entrance = _sim.SiteEntrance;
-        _sim.Movement.Place(staff, new TilePos(entrance.X + _sim.Rng.Range(-3, 4), entrance.Y));
+        _sim.Movement.Place(staff, entrance);
         _sim.State.Staff.Add(staff);
         _sim.State.Candidates.Remove(c);
         _sim.Events.Publish(new StaffChangedEvent());

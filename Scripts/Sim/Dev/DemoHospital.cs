@@ -51,19 +51,29 @@ public static class DemoHospital
         return log;
     }
 
+    /// <summary>A day team and a slightly smaller night team, so the A&E runs around the clock.</summary>
     public static void Staff(Simulation sim)
     {
-        sim.Recruitment.HireFirst("receptionist", "standard", "");
-        sim.Recruitment.HireFirst("nurse", "registered_nurse", "emergency_nursing");
-        sim.Recruitment.HireFirst("nurse", "registered_nurse", "emergency_nursing");
-        sim.Recruitment.HireFirst("nurse", "senior_nurse", "emergency_nursing");
-        sim.Recruitment.HireFirst("nurse", "junior_nurse", "emergency_nursing");
-        sim.Recruitment.HireFirst("doctor", "consultant", "emergency_medicine");
-        sim.Recruitment.HireFirst("doctor", "doctor", "emergency_medicine");
-        sim.Recruitment.HireFirst("doctor", "junior_doctor", "emergency_medicine");
-        sim.Recruitment.HireFirst("phlebotomist", "standard", "");
-        sim.Recruitment.HireFirst("biomedical_scientist", "standard", "");
-        sim.Recruitment.HireFirst("porter", "standard", "");
+        void Hire(string shift, string role, string grade, string speciality)
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, speciality);
+            if (s != null) s.Shift = shift;
+        }
+        foreach (var shift in new[] { "day", "night" })
+        {
+            bool day = shift == "day";
+            Hire(shift, "receptionist", "standard", "");
+            Hire(shift, "nurse", "registered_nurse", "emergency_nursing");
+            if (day) Hire(shift, "nurse", "registered_nurse", "emergency_nursing");
+            Hire(shift, "nurse", "senior_nurse", "emergency_nursing");
+            Hire(shift, "nurse", "junior_nurse", "emergency_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "emergency_medicine");
+            if (day) Hire(shift, "doctor", "doctor", "emergency_medicine");
+            Hire(shift, "doctor", "junior_doctor", "emergency_medicine");
+            Hire(shift, "phlebotomist", "standard", "");
+            Hire(shift, "biomedical_scientist", "standard", "");
+            Hire(shift, "porter", "standard", "");
+        }
         sim.Assignment.AutoAssignAll();
     }
 }

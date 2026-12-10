@@ -275,6 +275,44 @@ public partial class ScreenshotHarness : Node
         await Frames(30);
         await Shot("phase3_ae_running");
 
+        // ---- Phase 4: shifts, fatigue and morale.
+        var porter = sim.State.Staff.First(s => s.RoleId == "porter" && s.Shift == "day");
+        porter.LastPayDecisionDay = -100;
+        for (int i = 0; i < 20 && porter.PayRiseRequested <= 0; i++)
+        {
+            porter.Morale = 30;
+            sim.Morale.EndOfDay();
+        }
+        hud.ShowStaffMember(porter.Id);
+        await Frames(30);
+        await Shot("phase4_pay_rise_request");
+        double oldPay = porter.Salary;
+        await Click("Accept");
+        GD.Print("input check: Accept pay rise -> request cleared=", porter.PayRiseRequested <= 0, ", salary ", oldPay, " -> ", porter.Salary);
+        var tired = sim.State.Staff.Where(s => s.RoleId == "doctor" && s.OnSite).OrderByDescending(s => s.Fatigue).First();
+        hud.ShowStaffMember(tired.Id);
+        await Frames(30);
+        await Shot("phase4_staff_fatigue_morale");
+        var floorNurse = sim.State.Staff.First(s => s.RoleId == "nurse" && s.Shift == "day" && s.RoomId == 0);
+        hud.ShowStaffMember(floorNurse.Id);
+        await Frames(10);
+        await Click("Night 20:00");
+        GD.Print("input check: Night shift button -> shift=", floorNurse.Shift, ", duty=", floorNurse.Duty);
+        await Click("Day 08:00");
+        GD.Print("input check: Day shift button -> shift=", floorNurse.Shift);
+        var cover = new StaffWindow(sim);
+        hud.OpenWindow(cover);
+        cover.ShowCover();
+        await Frames(30);
+        await Shot("phase4_shift_cover");
+        hud.CloseWindow();
+        while (!(sim.Clock.Hour == 0 && sim.Clock.Minute >= 20)) sim.RunMinutes(10);
+        root.Camera.CentreOn(84, 127);
+        root.Camera.Zoom = new Vector2(1.3f, 1.3f);
+        await Frames(30);
+        await Shot("phase4_night_shift");
+        root.Camera.Zoom = Vector2.One;
+
         var interesting = sim.State.Patients
             .OrderByDescending(p => p.TestResults.Count * 10 + p.Differential.Count + (p.DiagnosisIllnessId == "" ? 5 : 0)).FirstOrDefault();
         if (interesting != null) hud.ShowPatient(interesting.Id);

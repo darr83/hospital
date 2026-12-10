@@ -24,6 +24,7 @@ public sealed class GameDatabase
 {
     public GameSettings Settings { get; private set; } = new();
     public NameLists Names { get; private set; } = new();
+    public StaffingSettings Staffing { get; private set; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
     public List<QualityLevelDefinition> QualityOrdered { get; } = new();
     public Dictionary<string, FurnitureDefinition> Furniture { get; } = new();
@@ -50,6 +51,7 @@ public sealed class GameDatabase
 
         db.Settings = LoadSingle<GameSettings>(source, "Settings", "game_settings.json", problems) ?? new GameSettings();
         db.Names = LoadSingle<NameLists>(source, "Settings", "names.json", problems) ?? new NameLists();
+        db.Staffing = LoadSingle<StaffingSettings>(source, "Settings", "staffing.json", problems) ?? new StaffingSettings();
         foreach (var q in LoadSingle<List<QualityLevelDefinition>>(source, "Settings", "quality_levels.json", problems) ?? new())
         {
             db.Quality[q.Id] = q;
@@ -128,6 +130,9 @@ public sealed class GameDatabase
         if (Settings.HourCurve.Count != 24) problems.Add("game_settings.hourCurve must have 24 entries");
         if (Settings.TariffByCategory.Count != 5) problems.Add("game_settings.tariffByCategory must have 5 entries");
         if (Settings.WaitTargetMinutes.Count != 5) problems.Add("game_settings.waitTargetMinutes must have 5 entries");
+        if (Staffing.Shifts.Count == 0) problems.Add("staffing.json needs at least one shift");
+        foreach (var sh in Staffing.Shifts)
+            if (sh.Hours <= 0 || sh.Hours > 24 || sh.StartHour < 0 || sh.StartHour > 23) problems.Add($"shift {sh.Id}: bad start or length");
         if (Names.FirstNames.Count == 0 || Names.LastNames.Count == 0) problems.Add("names.json needs first and last names");
 
         var allTags = new HashSet<string>(Furniture.Values.SelectMany(f => f.Tags));

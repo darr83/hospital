@@ -40,6 +40,9 @@ public sealed class Simulation
     public StaffRecruitmentManager Recruitment { get; }
     public StaffAssignmentManager Assignment { get; }
     public StaffBehaviourSystem StaffBehaviour { get; }
+    public StaffShiftManager Shifts { get; }
+    public StaffFatigueSystem Fatigue { get; }
+    public StaffMoraleSystem Morale { get; }
     public TaskSystem Tasks { get; }
     public MovementSystem Movement { get; }
     public PatientArrivalSystem Arrivals { get; }
@@ -82,6 +85,9 @@ public sealed class Simulation
         Recruitment = new StaffRecruitmentManager(this);
         Assignment = new StaffAssignmentManager(this);
         StaffBehaviour = new StaffBehaviourSystem(this);
+        Shifts = new StaffShiftManager(this);
+        Fatigue = new StaffFatigueSystem(this);
+        Morale = new StaffMoraleSystem(this);
         Tasks = new TaskSystem(this);
         Movement = new MovementSystem(this);
         Arrivals = new PatientArrivalSystem(this);
@@ -147,15 +153,18 @@ public sealed class Simulation
         Operational.UpdateAll();
         Departments.UpdateAll();
         Movement.RetryStuck();
+        Shifts.UpdateMinute();
         Arrivals.UpdateMinute();
         Condition.UpdateMinute();
         AEFlow.UpdateMinute();
         Tasks.DispatchMinute();
         StaffBehaviour.UpdateMinute();
+        Fatigue.UpdateMinute();
 
         if (Clock.IsDayBoundary)
         {
             int ended = Clock.Day - 1;
+            Morale.EndOfDay();
             Finance.EndOfDay(ended);
             State.Stats.ArrivalsToday = 0;
             State.Stats.TreatedToday = 0;

@@ -33,7 +33,8 @@ with the same commands the player uses and saves a picture of each stage.
 | 1 | Project, 150 × 150 m plot, grid, camera, clock, pause and 1×/2×/4×/8×, main UI, menus | Done |
 | 2 | Foundations (lay slabs ahead, or rooms lay their own on bare ground), drag-to-size rooms with live size/cost/validation and confirm, Basic/Standard/Advanced quality, auto and manual furnishing, doors, resize with furniture warning, demolish, room checklists and statuses | Done |
 | 3 | A&E: 13 room types, recruitment (grade, speciality pop-up, candidates), assignment, patients, triage, diagnosis, tests, treatment, outcomes, finance, reputation | Done (see known issues) |
-| 4 to 13 | Later departments and systems from the brief | Not started |
+| 4 | Staff: day and night shifts (12 hours, `Data/Settings/staffing.json`), cover per shift for every post, fatigue and breaks in the staff rooms, morale with reasons, pay-rise requests, sickness, resignations; shift cover screen | Done |
+| 5 to 13 | Later departments and systems from the brief | Not started |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -56,13 +57,32 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 13 automated tests, including foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
+`Tests/` holds 17 automated tests, including day/night handover (the night nurse takes over the triage desk),
+fatigue slowing work and breaks restoring it, pay-rise requests and resignations, migrating v2 saves to shifts, foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
 (troponin separates heart attack from angina), save round trip with identical replay, rejection of
 newer or broken saves, and a three-day run of a complete staffed A&E.
 
-Latest three-day run: 285 arrivals, 274 completed care, 2 left without being seen, 14 transferred out,
-0 deaths, 278 of 284 diagnoses correct, average wait 55 minutes, nobody stuck.
+Latest three-day run (day team of 11, night team of 9): 263 arrivals, 242 completed care, 3 left
+without being seen, 12 transferred out, 0 deaths, 246 of 253 diagnoses correct, average wait 71
+minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+
+## Staff welfare (phase 4)
+
+- Shifts: Day 08:00 to 20:00 and Night 20:00 to 08:00. Staff arrive 15 minutes early, finish the
+  patient in front of them (up to an hour of overtime), then walk off site. New starters join the
+  thinner shift for their role. Every room post and floor-team requirement is counted per shift; a
+  room opens with one shift covered and shows the other shift's gap in red.
+- Fatigue (0 to 100) rises faster when busy and on nights, falls on breaks and at home. Above 50 it
+  slows work (to 65% when exhausted); above 60 it lowers effective skill (triage and diagnosis
+  mistakes). Exhausted staff also lower patient satisfaction. Two 30 minute breaks per shift, taken
+  in the doctors' office or nurses' room when a colleague can cover.
+- Morale (0 to 100) moves a third of the way to a target each day. The target adds pay for the grade,
+  workload, staff room, missed breaks, department room quality, short staffing, reputation and recent
+  pay rises or refusals. Morale under 50 slows work. Under 45, staff may ask for a 6% pay rise
+  (unanswered for three days counts as refused). Under 25 they may resign and leave after their next
+  shift. Sickness is rolled at the start of each shift, higher when tired.
+- Average staff morale nudges hospital reputation daily.
 
 See `KNOWN_ISSUES.md` for what is incomplete.
 

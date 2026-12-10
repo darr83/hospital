@@ -62,7 +62,7 @@ public partial class AgentLayer : Node2D
             if (p.State is PatientState.Deceased or PatientState.BeingRemoved) DrawStretcher(p);
         foreach (var p in _sim.State.Patients)
             if (p.State is not (PatientState.Deceased or PatientState.BeingRemoved)) DrawPatient(p);
-        foreach (var s in _sim.State.Staff) DrawStaff(s);
+        foreach (var s in _sim.State.Staff) if (s.OnSite) DrawStaff(s);
         foreach (var f in _farewells) DrawWings(f);
     }
 
@@ -116,6 +116,21 @@ public partial class AgentLayer : Node2D
         string letter = role.Name.Length > 0 ? role.Name[..1] : "?";
         var text = color.Luminance > 0.6f ? new Color(0.1f, 0.1f, 0.15f) : Colors.White;
         DrawString(_font, new Vector2(pos.X - 8, pos.Y + 4.5f), letter, HorizontalAlignment.Center, 16, 12, text);
+
+        // On a break: a small cup of tea beside them. Very tired: a sleepy "z".
+        if (s.Duty == StaffDuty.OnBreak)
+        {
+            var cup = new Rect2(pos.X + 8, pos.Y - 15, 8, 7);
+            DrawRect(cup, Colors.White);
+            DrawRect(cup, new Color("#5b6472"), false, 1.2f);
+            DrawArc(new Vector2(pos.X + 17, pos.Y - 11.5f), 2.5f, -Mathf.Pi / 2, Mathf.Pi / 2, 8, new Color("#5b6472"), 1.2f);
+            DrawLine(new Vector2(pos.X + 10.5f, pos.Y - 17), new Vector2(pos.X + 11.5f, pos.Y - 21), new Color(0.6f, 0.6f, 0.65f, 0.8f), 1);
+            DrawLine(new Vector2(pos.X + 13.5f, pos.Y - 17), new Vector2(pos.X + 14.5f, pos.Y - 21), new Color(0.6f, 0.6f, 0.65f, 0.8f), 1);
+        }
+        else if (s.Fatigue >= 75)
+            DrawString(_font, new Vector2(pos.X + 7, pos.Y - 9), "z", HorizontalAlignment.Left, -1, 13, new Color("#6a4fb3"));
+        else if (s.Duty == StaffDuty.GoingHome)
+            DrawRect(new Rect2(pos.X - 8, pos.Y + 9, 16, 2), new Color(0.3f, 0.3f, 0.35f, 0.5f));
     }
 
     /// <summary>A pair of white wings that rises from where the stretcher left and fades away.</summary>
@@ -152,7 +167,7 @@ public partial class AgentLayer : Node2D
     {
         Agent? best = null;
         float bestDist = 0.7f * T;
-        foreach (var s in _sim.State.Staff) Consider(s);
+        foreach (var s in _sim.State.Staff) if (s.OnSite) Consider(s);
         foreach (var p in _sim.State.Patients) Consider(p);
         return best;
 

@@ -13,7 +13,9 @@
 - Follow-up clinic requests are recorded but nothing acts on them until outpatient clinics exist.
 - Utilities (electricity, water, gases) are treated as connected to every room; the utility network is
   a later phase. Rooms still list them on the checklist as "site supply".
-- Staff shifts, fatigue and morale are stored but do not change yet (staff work all day).
+- Staff work their shift every day (no days off or rotas yet), so a post needs exactly one day and one
+  night person. Annual leave and rotas could come with HR.
+- HR, management quality and the HR department's effect on morale wait for the HR stage.
 - No internal partition walls or windows; walls are derived from room edges.
 - All art is placeholder (coloured shapes and labels). No sound.
 
@@ -22,6 +24,8 @@
 - Diagnosis is about 95 to 98% accurate at the default 80% threshold, so return visits and complaints
   are rare unless the threshold is lowered.
 - Reputation climbs to 100 quickly with a well staffed A&E.
+- Fatigue and morale rates are a first pass: a well staffed demo A&E stays content; a thin night team
+  gets exhausted on busy nights.
 - The demo A&E roughly breaks even; building costs take over half of the starting budget.
 
 ## Deviations to be aware of

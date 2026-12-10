@@ -37,6 +37,48 @@ public sealed class GameSettings
     public double StartingReputation { get; set; } = 50;
 }
 
+public sealed class ShiftDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int StartHour { get; set; }
+    public int Hours { get; set; } = 12;
+    public string Description { get; set; } = "";
+}
+
+/// <summary>Shift patterns and the welfare rules for fatigue, breaks, sickness and morale (Data/Settings/staffing.json).</summary>
+public sealed class StaffingSettings
+{
+    public List<ShiftDefinition> Shifts { get; set; } = new();
+    public int ArriveMinutesEarly { get; set; } = 15;
+    public int OvertimeLimitMinutes { get; set; } = 60;
+    public double FatiguePerMinuteWorking { get; set; } = 0.11;
+    public double FatiguePerMinuteIdle { get; set; } = 0.035;
+    public double NightFatigueMultiplier { get; set; } = 1.2;
+    public double FatigueRecoveryPerMinuteBreak { get; set; } = 0.6;
+    public double FatigueRecoveryPerMinuteBreakNoStaffRoom { get; set; } = 0.3;
+    public double FatigueRecoveryPerMinuteOffDuty { get; set; } = 0.25;
+    public int BreakMinutes { get; set; } = 30;
+    public int BreaksPerShift { get; set; } = 2;
+    public double HoursBeforeEachBreak { get; set; } = 4;
+    public double UrgentBreakFatigue { get; set; } = 75;
+    public double BaseSicknessChancePerShift { get; set; } = 0.004;
+    public double FatigueSicknessChancePerShift { get; set; } = 0.05;
+    public int SickDaysMin { get; set; } = 1;
+    public int SickDaysMax { get; set; } = 3;
+    public double BaseMorale { get; set; } = 62;
+    public double MoraleDailyChange { get; set; } = 0.35;
+    public double PayRiseMoraleThreshold { get; set; } = 45;
+    public double PayRiseRequestChance { get; set; } = 0.35;
+    public double PayRiseFraction { get; set; } = 0.06;
+    public int PayRiseRequestDays { get; set; } = 3;
+    public int PayRiseCooldownDays { get; set; } = 10;
+    public double ResignMoraleThreshold { get; set; } = 25;
+    public double ResignChancePerDay { get; set; } = 0.25;
+
+    public ShiftDefinition ShiftOrDefault(string id) => Shifts.Find(s => s.Id == id) ?? Shifts[0];
+}
+
 public sealed class NameLists
 {
     public List<string> FirstNames { get; set; } = new();

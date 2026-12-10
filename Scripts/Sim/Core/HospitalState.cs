@@ -57,6 +57,7 @@ public sealed class HospitalStats
     public int WaitSamples { get; set; }
     public int ArrivalsToday { get; set; }
     public int TreatedToday { get; set; }
+    public int SickDays { get; set; }
 
     public double AverageWaitMinutes => WaitSamples == 0 ? 0 : (double)TotalWaitMinutes / WaitSamples;
 }

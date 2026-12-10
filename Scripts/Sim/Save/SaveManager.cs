@@ -17,7 +17,7 @@ public sealed class SaveException : Exception
 /// </summary>
 public static class SaveManager
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -72,6 +72,18 @@ public static class SaveManager
                 }
             save["Foundations"] = slabs;
             save["NextId"] = nextId;
+        }
+        if (fromVersion < 3)
+        {
+            // Version 3 added shifts. Everyone in an older save worked "All day": they become the day team, on duty.
+            if (save["Staff"] is JsonArray staff)
+                foreach (var s in staff)
+                    if (s is JsonObject o)
+                    {
+                        o["Shift"] = "day";
+                        o["Duty"] = "OnDuty";
+                        o["ShiftStartedAt"] = save["TimeSeconds"]?.GetValue<long>() ?? 0;
+                    }
         }
         save["SaveVersion"] = CurrentVersion;
     }

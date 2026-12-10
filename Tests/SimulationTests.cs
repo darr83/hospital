@@ -5,6 +5,7 @@ using BlueprintHospital.Sim.Dev;
 using BlueprintHospital.Sim.Medical;
 using BlueprintHospital.Sim.Patients;
 using BlueprintHospital.Sim.Save;
+using BlueprintHospital.Sim.Staff;
 using BlueprintHospital.Sim.World;
 
 namespace BlueprintHospital.Tests;
@@ -171,9 +172,9 @@ public static class SimulationTests
     {
         var sim = New();
         sim.Construction.BuildRoom("ae_triage", new TileRect(20, 20, 4, 4), "standard", false);
-        var json = SaveManager.Serialize(sim.State)
-            .Replace("\"SaveVersion\":2", "\"SaveVersion\":1");
+        var json = SaveManager.Serialize(sim.State);
         var node = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        node["SaveVersion"] = 1;
         node.Remove("Foundations");
         var loaded = SaveManager.Deserialize(node.ToJsonString());
         Check.Equal(1, loaded.Foundations.Count, "migrated save has a slab under the room");
@@ -218,5 +219,94 @@ public static class SimulationTests
         long stuckLimit = 12 * 3600;
         foreach (var p in sim.State.Patients)
             Check.True(sim.State.TimeSeconds - p.StateSince < stuckLimit, $"{p.Name} stuck in {p.State}");
+    }
+
+    [Test]
+    public static void Shifts_DayAndNightTeamsHandOver()
+    {
+        var sim = New(7);
+        DemoHospital.Build(sim);
+        DemoHospital.Staff(sim);
+        sim.RunMinutes(4 * 60); // 12:00
+        var day = sim.State.Staff.Where(s => s.Shift == "day").ToList();
+        var night = sim.State.Staff.Where(s => s.Shift == "night").ToList();
+        Check.True(day.Count > 0 && night.Count > 0, "both teams hired");
+        Check.True(day.All(s => s.OnSite || s.Duty == StaffDuty.Sick), "day team on site at noon");
+        Check.True(night.All(s => !s.OnSite), "night team at home at noon");
+        Check.True(sim.Assignment.Shortages().Count == 0, "demo has cover on both shifts: " + string.Join("; ", sim.Assignment.Shortages()));
+
+        sim.RunMinutes(10 * 60); // 22:00
+        Check.True(day.All(s => !s.OnSite || s.TaskId != 0), "day team gone home by 22:00");
+        Check.True(night.Count(s => s.OnSite) >= night.Count - 1, "night team on site at 22:00");
+        var triage = sim.State.Rooms.First(r => r.DefId == "ae_triage");
+        Check.True(sim.State.Staff.Any(s => s.RoomId == triage.Id && s.Shift == "night" && s.Available && s.StationFurnitureId != 0),
+            "night triage nurse has taken over the desk");
+    }
+
+    [Test]
+    public static void Fatigue_SlowsWorkAndBreaksRestore()
+    {
+        var sim = New(8);
+        DemoHospital.Build(sim);
+        DemoHospital.Staff(sim);
+        sim.RunMinutes(60);
+        var doc = sim.State.Staff.First(s => s.RoleId == "doctor" && s.Shift == "day");
+        doc.Fatigue = 0;
+        double fresh = StaffPerformance.Speed(doc);
+        doc.Fatigue = 95;
+        Check.True(StaffPerformance.Speed(doc) < fresh * 0.75, "an exhausted doctor works much slower");
+        Check.True(StaffPerformance.SkillFactor(doc) < 0.85, "and makes more mistakes");
+
+        sim.Tasks.ReleaseStaff(doc);
+        sim.Fatigue.StartBreak(doc);
+        Check.Equal(StaffDuty.OnBreak, doc.Duty, "on a break");
+        sim.RunMinutes(sim.Db.Staffing.BreakMinutes + 2);
+        Check.Equal(StaffDuty.OnDuty, doc.Duty, "back from the break");
+        Check.True(doc.Fatigue < 95 - 8, $"the break helped (fatigue now {doc.Fatigue:F0})");
+        var staffRoom = sim.Fatigue.BreakRoom(doc);
+        Check.True(staffRoom != null && sim.Db.Rooms[staffRoom.DefId].Function == "doctor_base", "doctors rest in the doctors' office");
+    }
+
+    [Test]
+    public static void Morale_PayRisesAndResignations()
+    {
+        var sim = New(9);
+        DemoHospital.Build(sim);
+        DemoHospital.Staff(sim);
+        var porter = sim.State.Staff.First(s => s.RoleId == "porter" && s.Shift == "day");
+        var nurse = sim.State.Staff.First(s => s.RoleId == "nurse" && s.Shift == "day" && s.RoomId == 0);
+        porter.LastPayDecisionDay = -100;
+        for (int day = 0; day < 15 && porter.PayRiseRequested <= 0; day++)
+        {
+            porter.Morale = 30;
+            sim.Morale.EndOfDay();
+        }
+        Check.True(porter.PayRiseRequested > 0, "an unhappy porter asks for a pay rise");
+        double before = porter.Salary;
+        var (ok, _) = sim.Morale.AcceptPayRise(porter.Id);
+        Check.True(ok && porter.Salary > before && porter.Morale > 30, "accepting raises pay and morale");
+        Check.True(sim.Morale.Factors(porter).Any(f => f.Label == "Recent pay rise"), "the pay rise shows in their morale breakdown");
+
+        for (int day = 0; day < 30 && !nurse.Leaving; day++)
+        {
+            nurse.Morale = 5;
+            sim.Morale.EndOfDay();
+        }
+        Check.True(nurse.Leaving, "a miserable nurse resigns");
+        int id = nurse.Id;
+        sim.RunMinutes(2 * 1440);
+        Check.True(sim.StaffById(id) == null, "and leaves after working their notice");
+    }
+
+    [Test]
+    public static void SaveLoad_OldSavesGetDayShifts()
+    {
+        var sim = New();
+        sim.Recruitment.HireFirst("porter", "standard", "");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(SaveManager.Serialize(sim.State))!.AsObject();
+        node["SaveVersion"] = 2;
+        foreach (var st in node["Staff"]!.AsArray()) { st!["Shift"] = "All day"; st.AsObject().Remove("Duty"); }
+        var loaded = SaveManager.Deserialize(node.ToJsonString());
+        Check.True(loaded.Staff.All(s => s.Shift == "day" && s.Duty == StaffDuty.OnDuty), "old staff join the day team, on duty");
     }
 }

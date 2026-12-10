@@ -138,7 +138,7 @@ public sealed class TaskSystem
         if (task.StationRoomId != 0)
         {
             return _sim.State.Staff.FirstOrDefault(s =>
-                s.TaskId == 0 && s.RoomId == task.StationRoomId
+                s.TaskId == 0 && s.Available && s.RoomId == task.StationRoomId
                 && (task.StationFurnitureId == 0 || s.StationFurnitureId == task.StationFurnitureId));
         }
 
@@ -165,6 +165,7 @@ public sealed class TaskSystem
 
     private bool Eligible(StaffMember s, WorkTask task, int minRank, bool ignoreBusy)
     {
+        if (!s.Available) return false;
         if (!ignoreBusy && s.TaskId != 0) return false;
         if (s.RoomId != 0 || s.GradeRank < minRank) return false;
         if (task.RoleId != "") return s.RoleId == task.RoleId;
@@ -212,11 +213,13 @@ public sealed class TaskSystem
             }
             else
             {
-                double speed = staff.Efficiency * (1 + RoomEfficiencyBonus(staff));
+                double speed = staff.Efficiency * StaffPerformance.Speed(staff) * (1 + RoomEfficiencyBonus(staff));
                 task.RemainingSeconds -= SimulationClock.StepSeconds * speed;
                 if (task.RemainingSeconds > 0) continue;
                 staff.TaskId = 0;
                 tasks.Remove(task);
+                // Exhausted staff are short with people, and patients notice.
+                if (staff.Fatigue >= 75 && _sim.PatientById(task.PatientId) is { } seen) seen.Satisfaction = Math.Max(0, seen.Satisfaction - 3);
                 _sim.AEFlow.OnTaskCompleted(task, staff);
             }
         }

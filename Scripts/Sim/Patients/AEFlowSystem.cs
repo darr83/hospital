@@ -656,7 +656,7 @@ public sealed class AEFlowSystem
         if (_sim.State.LabOrders.Count == 0) return;
         foreach (var lab in _sim.RoomsWithFunction("lab", operationalOnly: true))
         {
-            int staffCount = _sim.State.Staff.Count(s => s.RoomId == lab.Id);
+            int staffCount = _sim.State.Staff.Count(s => s.RoomId == lab.Id && s.Available);
             int active = _sim.State.Tasks.Count(t => t.Type == TaskType.ProcessSample && t.StationRoomId == lab.Id);
             foreach (var order in _sim.State.LabOrders.Where(o => o.State == LabOrderState.Queued).OrderBy(o => o.CreatedAt).ToList())
             {

@@ -43,7 +43,7 @@ public sealed class PatientTriageSystem
     {
         int category = CorrectCategory(p);
         // A less skilled nurse sometimes puts the patient one band too high or too low.
-        if (_sim.Rng.Chance(0.3 * (1 - nurse.Skill)))
+        if (_sim.Rng.Chance(0.3 * (1 - nurse.Skill * StaffPerformance.SkillFactor(nurse))))
             category = Math.Clamp(category + (_sim.Rng.Chance(0.5) ? 1 : -1), 1, 5);
         return category;
     }
@@ -222,7 +222,7 @@ public sealed class ClinicalDecisionService
     /// <summary>Clinical skill 0 to 1, with the bonus for working inside one's own speciality.</summary>
     public double ClinicalSkill(StaffMember staff, Patient p)
     {
-        double skill = staff.Skill;
+        double skill = staff.Skill * StaffPerformance.SkillFactor(staff);
         if (_sim.Db.Specialities.TryGetValue(staff.SpecialityId, out var spec) && spec.Departments.Contains(p.DepartmentId)) skill += 0.10;
         return Math.Clamp(skill, 0, 1);
     }

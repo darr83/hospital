@@ -16,6 +16,8 @@ public sealed class StaffBehaviourSystem
         foreach (var staff in _sim.State.Staff)
         {
             if (staff.TaskId != 0 || staff.HasTarget) continue;
+            if (staff.Duty == StaffDuty.OnBreak) { GoToBreakRoom(staff); continue; }
+            if (staff.Duty != StaffDuty.OnDuty) continue;
             if (staff.RoomId != 0) GoToStation(staff);
             else if (staff.DepartmentId != "") GoToBase(staff);
             else if (_sim.Db.Roles[staff.RoleId].Departments.Contains("*") && _sim.Db.Roles[staff.RoleId].Kind == "other") WaitInCorridor(staff);
@@ -37,6 +39,14 @@ public sealed class StaffBehaviourSystem
             var spot = _sim.FindStandingTile(room);
             if (spot.HasValue) _sim.Movement.MoveTo(staff, spot.Value);
         }
+    }
+
+    private void GoToBreakRoom(StaffMember staff)
+    {
+        var room = _sim.Fatigue.BreakRoom(staff);
+        if (room == null || _sim.Grid.RoomIdAt(staff.Tile.X, staff.Tile.Y) == room.Id) return;
+        var spot = _sim.FindStandingTile(room);
+        if (spot.HasValue) _sim.Movement.MoveTo(staff, spot.Value);
     }
 
     /// <summary>Hospital-wide staff such as porters wait in a corridor until they are needed.</summary>
@@ -81,7 +91,7 @@ public sealed class StaffBehaviourSystem
             if (req == null || req.StationTag == "") return null;
             station = _sim.FurnitureIn(room.Id).FirstOrDefault(f =>
                 _sim.Db.Furniture[f.DefId].Tags.Contains(req.StationTag)
-                && !_sim.State.Staff.Any(s => s.Id != staff.Id && s.StationFurnitureId == f.Id));
+                && !_sim.State.Staff.Any(s => s.Id != staff.Id && s.OnSite && s.StationFurnitureId == f.Id));
             if (station == null) return null;
             staff.StationFurnitureId = station.Id;
         }
@@ -90,7 +100,7 @@ public sealed class StaffBehaviourSystem
 
     public bool IsAtPost(StaffMember staff)
     {
-        if (staff.HasTarget) return false;
+        if (staff.HasTarget || !staff.Available) return false;
         var tile = StationTile(staff);
         return tile.HasValue && staff.Tile == tile.Value;
     }
