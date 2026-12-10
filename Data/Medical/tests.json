@@ -1,26 +1,245 @@
 [
-  { "id": "obs", "name": "Observations (heart rate, BP, oxygen, temperature)", "cost": 5, "unlock": "ae",
-    "steps": [ { "room": "triage", "staff": ["nurse"], "minutes": 5 } ] },
-  { "id": "examination", "name": "Examination", "cost": 0, "unlock": "ae",
-    "steps": [ { "room": "bedside", "staff": ["doctor"], "minutes": 10 } ] },
-  { "id": "ecg", "name": "ECG", "cost": 20, "unlock": "ae",
-    "steps": [ { "room": "bedside", "staff": ["nurse"], "equipment": ["ecg_machine"], "minutes": 10 } ] },
-  { "id": "peak_flow", "name": "Peak flow", "cost": 5, "unlock": "ae",
-    "steps": [ { "room": "bedside", "staff": ["nurse"], "minutes": 5 } ] },
-  { "id": "urine_dip", "name": "Urine dip", "cost": 5, "unlock": "ae",
-    "steps": [ { "room": "bedside", "staff": ["nurse"], "minutes": 5 } ] },
-  { "id": "fbc_crp", "name": "Bloods: FBC and CRP", "cost": 20, "unlock": "ae",
-    "steps": [
-      { "room": "blood", "staff": ["nurse", "phlebotomist"], "equipment": ["phlebotomy_chair"], "minutes": 10 },
-      { "room": "lab", "staff": ["biomedical_scientist"], "equipment": ["blood_analyser"], "minutes": 50, "patientPresent": false }
-    ] },
-  { "id": "troponin", "name": "Bloods: troponin", "cost": 25, "unlock": "ae",
-    "steps": [
-      { "room": "blood", "staff": ["nurse", "phlebotomist"], "equipment": ["phlebotomy_chair"], "minutes": 10 },
-      { "room": "lab", "staff": ["biomedical_scientist"], "equipment": ["blood_analyser"], "minutes": 50, "patientPresent": false }
-    ] },
-  { "id": "xray", "name": "X-ray", "cost": 45, "unlock": "radiology",
-    "steps": [ { "room": "xray", "staff": ["radiographer"], "equipment": ["xray_machine"], "minutes": 15 } ] },
-  { "id": "ct", "name": "CT scan", "cost": 120, "unlock": "radiology",
-    "steps": [ { "room": "ct", "staff": ["radiographer"], "equipment": ["ct_scanner"], "minutes": 25 } ] }
+ {
+  "id": "obs",
+  "name": "Observations (heart rate, BP, oxygen, temperature)",
+  "cost": 5,
+  "unlock": "ae",
+  "steps": [
+   {
+    "room": "triage",
+    "staff": [
+     "nurse"
+    ],
+    "minutes": 5
+   }
+  ]
+ },
+ {
+  "id": "examination",
+  "name": "Examination",
+  "cost": 0,
+  "unlock": "ae",
+  "steps": [
+   {
+    "room": "bedside",
+    "staff": [
+     "doctor"
+    ],
+    "minutes": 10
+   }
+  ]
+ },
+ {
+  "id": "ecg",
+  "name": "ECG",
+  "cost": 20,
+  "unlock": "ae",
+  "steps": [
+   {
+    "room": "bedside",
+    "staff": [
+     "nurse"
+    ],
+    "equipment": [
+     "ecg_machine"
+    ],
+    "minutes": 10
+   }
+  ]
+ },
+ {
+  "id": "peak_flow",
+  "name": "Peak flow",
+  "cost": 5,
+  "unlock": "ae",
+  "steps": [
+   {
+    "room": "bedside",
+    "staff": [
+     "nurse"
+    ],
+    "minutes": 5
+   }
+  ]
+ },
+ {
+  "id": "urine_dip",
+  "name": "Urine dip",
+  "cost": 5,
+  "unlock": "ae",
+  "steps": [
+   {
+    "room": "bedside",
+    "staff": [
+     "nurse"
+    ],
+    "minutes": 5
+   }
+  ]
+ },
+ {
+  "id": "fbc_crp",
+  "name": "Bloods: FBC and CRP",
+  "cost": 20,
+  "unlock": "ae",
+  "steps": [
+   {
+    "room": "blood",
+    "staff": [
+     "nurse",
+     "phlebotomist"
+    ],
+    "equipment": [
+     "phlebotomy_chair"
+    ],
+    "minutes": 10
+   },
+   {
+    "room": "lab",
+    "staff": [
+     "biomedical_scientist"
+    ],
+    "equipment": [
+     "blood_analyser"
+    ],
+    "minutes": 50,
+    "patientPresent": false
+   }
+  ]
+ },
+ {
+  "id": "troponin",
+  "name": "Bloods: troponin",
+  "cost": 25,
+  "unlock": "ae",
+  "steps": [
+   {
+    "room": "blood",
+    "staff": [
+     "nurse",
+     "phlebotomist"
+    ],
+    "equipment": [
+     "phlebotomy_chair"
+    ],
+    "minutes": 10
+   },
+   {
+    "room": "lab",
+    "staff": [
+     "biomedical_scientist"
+    ],
+    "equipment": [
+     "blood_analyser"
+    ],
+    "minutes": 50,
+    "patientPresent": false
+   }
+  ]
+ },
+ {
+  "id": "xray",
+  "name": "X-ray",
+  "cost": 45,
+  "unlock": "radiology",
+  "steps": [
+   {
+    "room": "xray",
+    "staff": [
+     "radiographer"
+    ],
+    "equipment": [
+     "xray_machine"
+    ],
+    "minutes": 15
+   },
+   {
+    "room": "reporting",
+    "staff": [
+     "doctor"
+    ],
+    "equipment": [
+     "reporting_workstation"
+    ],
+    "minutes": 10,
+    "patientPresent": false
+   }
+  ]
+ },
+ {
+  "id": "ultrasound",
+  "name": "Ultrasound scan",
+  "cost": 70,
+  "unlock": "radiology",
+  "steps": [
+   {
+    "room": "ultrasound",
+    "staff": [
+     "sonographer"
+    ],
+    "equipment": [
+     "ultrasound_machine"
+    ],
+    "minutes": 20
+   }
+  ]
+ },
+ {
+  "id": "ct",
+  "name": "CT scan",
+  "cost": 140,
+  "unlock": "radiology",
+  "steps": [
+   {
+    "room": "ct",
+    "staff": [
+     "radiographer"
+    ],
+    "equipment": [
+     "ct_scanner"
+    ],
+    "minutes": 20
+   },
+   {
+    "room": "reporting",
+    "staff": [
+     "doctor"
+    ],
+    "equipment": [
+     "reporting_workstation"
+    ],
+    "minutes": 15,
+    "patientPresent": false
+   }
+  ]
+ },
+ {
+  "id": "mri",
+  "name": "MRI scan",
+  "cost": 320,
+  "unlock": "radiology",
+  "steps": [
+   {
+    "room": "mri",
+    "staff": [
+     "radiographer"
+    ],
+    "equipment": [
+     "mri_scanner"
+    ],
+    "minutes": 40
+   },
+   {
+    "room": "reporting",
+    "staff": [
+     "doctor"
+    ],
+    "equipment": [
+     "reporting_workstation"
+    ],
+    "minutes": 20,
+    "patientPresent": false
+   }
+  ]
+ }
 ]

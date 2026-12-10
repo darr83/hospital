@@ -2,7 +2,7 @@
 
 ## Incomplete by design (later phases of the brief)
 
-- A&E and Shared Facilities exist. All other departments, wards, theatres, imaging, pharmacy and
+- A&E, Shared Facilities, Radiology and Pharmacy exist. All other departments, wards, theatres and
   outpatient clinics are later phases: the Departments screen shows their unlock milestones, but they
   stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
 - Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
@@ -11,9 +11,15 @@
 - No Mortuary room yet: the porter wheels a covered stretcher to the site exit and the farewell effect
   plays there. It will go to the Mortuary once that room exists.
 - No wards: patients who would be admitted are transferred out (income lost) or discharged.
-- Imaging (X-ray, CT) is locked, so the missing-test rule applies: the doctor treats on lower certainty
-  or transfers the patient out, depending on policy.
-- No Pharmacy: treatments draw from the A&E drug cupboard at a cost per treatment.
+- Until Radiology is built, imaging is missing, so the missing-test rule applies: the doctor treats on
+  lower certainty or transfers the patient out, depending on policy.
+- Until the Pharmacy dispensary runs, treatments draw from the A&E drug cupboard at full cost.
+- Pneumonia and stroke need admission, so they are still transferred out until wards exist.
+- Very sick patients walk to the scanners themselves; they are not yet wheeled on a trolley.
+- MRI, ultrasound, reporting and the Pharmacy work days only. At night, scans are read by the A&E
+  doctor (more misreads) and patients go home without their take-home medicines.
+- Pharmacy only recharges A&E for the medicines it uses; its own wholesale stock and staff still show
+  as a loss on its accounts. Wards will also order from it once they exist.
 - Follow-up clinic requests are recorded but nothing acts on them until outpatient clinics exist.
 - Utilities (electricity, water, gases) are treated as connected to every room; the utility network is
   a later phase. Rooms still list them on the checklist as "site supply".

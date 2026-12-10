@@ -34,6 +34,7 @@ public sealed class HospitalState
     public Dictionary<string, MedicalPolicy> Policies { get; set; } = new();
     public List<string> UnlockedDepartments { get; set; } = new();
     public FinanceState Finance { get; set; } = new();
+    public Pharmacy.PharmacyState Pharmacy { get; set; } = new();
     public double Reputation { get; set; } = 50;
     public HospitalStats Stats { get; set; } = new();
 
@@ -58,6 +59,10 @@ public sealed class HospitalStats
     public int ArrivalsToday { get; set; }
     public int TreatedToday { get; set; }
     public int SickDays { get; set; }
+    public int Scans { get; set; }
+    public int ScansUnreported { get; set; }
+    public int Prescriptions { get; set; }
+    public int MedicineShortages { get; set; }
 
     public double AverageWaitMinutes => WaitSamples == 0 ? 0 : (double)TotalWaitMinutes / WaitSamples;
 }

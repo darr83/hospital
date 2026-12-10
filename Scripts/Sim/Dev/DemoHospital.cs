@@ -112,4 +112,52 @@ public static class DemoHospital
         }
         sim.Assignment.AutoAssignAll();
     }
+
+    /// <summary>Radiology and Pharmacy, east of A&amp;E along an extended corridor. Unlocks both first.</summary>
+    public static List<string> BuildDiagnostics(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        sim.Departments.Unlock("radiology");
+        sim.Departments.Unlock("pharmacy");
+        // The demo stands in for a hospital that has saved up: scanners cost hundreds of thousands.
+        if (sim.State.Finance.Balance < 1_500_000) sim.State.Finance.Balance = 1_500_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 101, 128, 24, 2);
+        Room("rad_xray", 102, 123, 4, 5);
+        Room("rad_ct", 106, 122, 5, 6);
+        Room("rad_mri", 111, 122, 6, 6);
+        Room("rad_ultrasound", 117, 124, 3, 4);
+        Room("rad_reporting", 120, 124, 4, 4);
+        Room("pharm_dispensary", 102, 130, 5, 5);
+        Room("pharm_counter", 107, 130, 5, 5);
+        return log;
+    }
+
+    public static void StaffDiagnostics(Simulation sim)
+    {
+        void Hire(string shift, string role, string grade, string speciality)
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, speciality);
+            if (s != null) s.Shift = shift;
+        }
+        foreach (var shift in new[] { "day", "night" })
+        {
+            Hire(shift, "radiographer", "standard", "");
+            Hire(shift, "radiographer", "standard", "");
+        }
+        Hire("day", "radiographer", "standard", "");
+        Hire("day", "sonographer", "standard", "");
+        Hire("day", "doctor", "consultant", "radiology");
+        Hire("day", "pharmacist", "standard", "");
+        Hire("day", "pharmacy_technician", "standard", "");
+        Hire("day", "pharmacy_assistant", "standard", "");
+        Hire("day", "porter", "standard", "");
+        sim.Assignment.AutoAssignAll();
+    }
 }

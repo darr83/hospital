@@ -1,0 +1,13 @@
+{
+  "wardTarget": 40,
+  "wardReorderLevel": 15,
+  "storeTarget": 150,
+  "wholesaleEveryHours": 6,
+  "treatmentConsumablesShare": 0.4,
+  "dispenseMinutes": 12,
+  "prescriptionMinutes": 4,
+  "prescriptionGiveUpMinutes": 60,
+  "prescriptionChargeChance": 0.1,
+  "prescriptionCharge": 9.90,
+  "takeHomePackMarkup": 2.0
+}

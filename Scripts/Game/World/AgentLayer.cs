@@ -105,7 +105,7 @@ public partial class AgentLayer : Node2D
         var furniture = p.HasTarget ? null : _sim.FurnitureById(p.FurnitureId != 0 ? p.FurnitureId : p.TreatmentFurnitureId);
         var fdef = furniture == null ? null : _sim.Db.Furniture[furniture.DefId];
         bool onIt = furniture != null && fdef != null && FurnitureGeometry.Footprint(fdef, furniture.X, furniture.Y, furniture.Rotation).Contains(p.Tile);
-        if (onIt && fdef!.Category == "Beds")
+        if (onIt && fdef!.Category is "Beds" or "Imaging")
         {
             var (fw, fh) = FurnitureGeometry.Size(fdef, furniture!.Rotation);
             _p.At(furniture.X + fw / 2f, furniture.Y + fh / 2f, 90 * (furniture.Rotation & 3), () =>
@@ -174,6 +174,14 @@ public partial class AgentLayer : Node2D
             DrawString(_font, new Vector2(pos.X + 7, pos.Y - 9), "z", HorizontalAlignment.Left, -1, 13, new Color("#6a4fb3"));
         else if (s.Duty == StaffDuty.GoingHome)
             DrawRect(new Rect2(pos.X - 8, pos.Y + 9, 16, 2), new Color(0.3f, 0.3f, 0.35f, 0.5f));
+        // A porter carrying a ward's medicines: a green-striped pharmacy box.
+        if (_sim.Pharmacy.IsCarrying(s))
+        {
+            var box = new Rect2(pos.X + 6, pos.Y - 4, 11, 9);
+            DrawRect(box, new Color("#f5f5f0"));
+            DrawRect(new Rect2(box.Position + new Vector2(0, 3.5f), new Vector2(11, 2)), new Color("#0e8a6b"));
+            DrawRect(box, new Color("#5b6472"), false, 1);
+        }
     }
 
     /// <summary>A pair of white wings that rises from where the stretcher left and fades away.</summary>

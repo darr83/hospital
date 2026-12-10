@@ -426,6 +426,70 @@ public partial class ScreenshotHarness : Node
         await Shot("phase5_hr_report");
         hud.CloseWindow();
 
+        // ---- Phase 6: diagnostics (Radiology) and Pharmacy.
+        foreach (string line in DemoHospital.BuildDiagnostics(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffDiagnostics(sim);
+        while (sim.Clock.Hour != 9) sim.RunMinutes(10);
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Radiology");
+        GD.Print("input check: bar Radiology -> tool=", hud.BuildTool);
+        root.Camera.CentreOn(112, 127);
+        await Frames(10);
+        await Shot("phase6_build_bar_radiology");
+        await Click("Play");
+        sim.RunMinutes(90);
+        root.Camera.CentreOn(113, 128);
+        root.Camera.Zoom = new Vector2(1.6f, 1.6f);
+        await Frames(30);
+        await Shot("phase6_diagnostics_wing");
+        // A patient on a scanner.
+        Patient? scanned = null;
+        for (int i = 0; i < 600 && scanned == null; i++)
+        {
+            sim.RunMinutes(1);
+            scanned = sim.State.Patients.FirstOrDefault(p => p.State == PatientState.Imaging);
+        }
+        GD.Print("phase6: patient on scanner=", scanned != null, ", scans ", sim.State.Stats.Scans);
+        if (scanned != null) root.Camera.CentreOn(scanned.X, scanned.Y);
+        else root.Camera.CentreOn(108, 125);
+        root.Camera.Zoom = new Vector2(2.8f, 2.8f);
+        await Frames(30);
+        await Shot("phase6_patient_on_scanner");
+        root.Camera.CentreOn(113, 125);
+        root.Camera.Zoom = new Vector2(2.4f, 2.4f);
+        await Frames(20);
+        await Shot("phase6_ct_mri_ultrasound_reporting");
+        // A porter carrying a medicines box to A&E.
+        BlueprintHospital.Sim.Staff.StaffMember? carrier = null;
+        for (int i = 0; i < 600 && carrier == null; i++)
+        {
+            sim.RunMinutes(1);
+            carrier = sim.State.Staff.FirstOrDefault(s => sim.Pharmacy.IsCarrying(s));
+        }
+        GD.Print("phase6: porter carrying medicines=", carrier != null);
+        if (carrier != null) root.Camera.CentreOn(carrier.X, carrier.Y);
+        else root.Camera.CentreOn(107, 132);
+        root.Camera.Zoom = new Vector2(2.8f, 2.8f);
+        await Frames(30);
+        await Shot("phase6_porter_medicines_box");
+        root.Camera.CentreOn(107, 132);
+        root.Camera.Zoom = new Vector2(2.6f, 2.6f);
+        await Frames(20);
+        await Shot("phase6_pharmacy");
+        root.Camera.Zoom = Vector2.One;
+        var xrayed = sim.State.Patients.Where(p => p.State < PatientState.Leaving)
+            .FirstOrDefault(p => p.TestResults.Any(t => sim.Db.Tests.TryGetValue(t.TestId, out var td) && td.Steps.Count > 1));
+        GD.Print("phase6: patient with imaging result=", xrayed != null);
+        if (xrayed != null) { hud.ShowPatient(xrayed.Id); await Frames(30); await Shot("phase6_patient_imaging_result"); hud.CloseRight(); }
+        hud.ShowDepartment("radiology");
+        await Frames(30);
+        await Shot("phase6_departments_radiology");
+        hud.ShowDepartment("pharmacy");
+        await Frames(30);
+        await Shot("phase6_departments_pharmacy");
+        hud.CloseWindow();
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

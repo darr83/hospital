@@ -18,7 +18,7 @@ public static class SimulationTests
     public static void Data_LoadsAndValidates()
     {
         var db = TestRunner.LoadDb();
-        Check.Equal(10, db.Illnesses.Count, "starter illnesses");
+        Check.Equal(10, db.Illnesses.Values.Count(i => i.Unlock == "ae"), "A&E starter illnesses");
         Check.True(db.Rooms.Count >= 14, "all 13 A&E rooms plus corridor");
         Check.True(db.Roles.ContainsKey("doctor") && db.Roles.ContainsKey("porter"), "roles");
     }

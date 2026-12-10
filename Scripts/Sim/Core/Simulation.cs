@@ -9,6 +9,7 @@ using BlueprintHospital.Sim.Management;
 using BlueprintHospital.Sim.Medical;
 using BlueprintHospital.Sim.Patients;
 using BlueprintHospital.Sim.Shared;
+using BlueprintHospital.Sim.Pharmacy;
 using BlueprintHospital.Sim.Staff;
 using BlueprintHospital.Sim.World;
 
@@ -55,6 +56,7 @@ public sealed class Simulation
     public PatientOutcomeSystem Outcomes { get; }
     public HospitalReputationSystem Reputation { get; }
     public AmenitySystem Amenities { get; }
+    public PharmacySystem Pharmacy { get; }
     public ManagementOffices Offices { get; }
     public FinanceAnalyst FinanceAnalysis { get; }
 
@@ -103,6 +105,7 @@ public sealed class Simulation
         Outcomes = new PatientOutcomeSystem(this);
         Reputation = new HospitalReputationSystem(this);
         Amenities = new AmenitySystem(this);
+        Pharmacy = new PharmacySystem(this);
         Offices = new ManagementOffices(this);
         FinanceAnalysis = new FinanceAnalyst(this);
 
@@ -165,6 +168,7 @@ public sealed class Simulation
         Condition.UpdateMinute();
         AEFlow.UpdateMinute();
         Amenities.UpdateMinute();
+        Pharmacy.UpdateMinute();
         Tasks.DispatchMinute();
         StaffBehaviour.UpdateMinute();
         Fatigue.UpdateMinute();

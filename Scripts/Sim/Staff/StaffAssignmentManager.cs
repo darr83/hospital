@@ -151,6 +151,8 @@ public sealed class StaffAssignmentManager
         var role = _sim.Db.Roles[staff.RoleId];
         if (role.Kind == "other") return true;
         string dept = _sim.Db.Rooms[room.DefId].DepartmentId;
+        // Departments without a floor team (Radiology's radiologists) station everyone.
+        if (dept != "" && _sim.Db.Departments.TryGetValue(dept, out var d) && d.RequiredStaff.Count == 0) return true;
         bool poolHasOne = _sim.State.Staff.Any(s => s.Id != staff.Id && s.RoomId == 0 && s.DepartmentId == dept && s.RoleId == staff.RoleId && s.Shift == staff.Shift);
         int unassignedSameRole = _sim.State.Staff.Count(s => IsUnassigned(s) && s.RoleId == staff.RoleId && s.Shift == staff.Shift && CanJoinFloorTeam(s, dept));
         return poolHasOne || unassignedSameRole > 1;

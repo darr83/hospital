@@ -1,0 +1,89 @@
+[
+ {
+  "id": "paracetamol",
+  "name": "Paracetamol",
+  "unitCost": 0.4
+ },
+ {
+  "id": "ibuprofen",
+  "name": "Ibuprofen",
+  "unitCost": 0.5
+ },
+ {
+  "id": "oxygen",
+  "name": "Oxygen",
+  "unitCost": 3.0
+ },
+ {
+  "id": "saline",
+  "name": "Saline drip",
+  "unitCost": 3.5
+ },
+ {
+  "id": "local_anaesthetic",
+  "name": "Local anaesthetic",
+  "unitCost": 4.0
+ },
+ {
+  "id": "amoxicillin",
+  "name": "Amoxicillin",
+  "unitCost": 1.5
+ },
+ {
+  "id": "iv_antibiotic",
+  "name": "IV antibiotic",
+  "unitCost": 18.0
+ },
+ {
+  "id": "aspirin",
+  "name": "Aspirin",
+  "unitCost": 0.2
+ },
+ {
+  "id": "thrombolytic",
+  "name": "Thrombolytic",
+  "unitCost": 220.0,
+  "stockFactor": 0.1
+ },
+ {
+  "id": "gtn",
+  "name": "GTN spray",
+  "unitCost": 4.0
+ },
+ {
+  "id": "antiemetic",
+  "name": "Anti-sickness",
+  "unitCost": 1.5
+ },
+ {
+  "id": "salbutamol",
+  "name": "Salbutamol",
+  "unitCost": 3.0
+ },
+ {
+  "id": "prednisolone",
+  "name": "Prednisolone",
+  "unitCost": 1.0
+ },
+ {
+  "id": "morphine",
+  "name": "Morphine",
+  "unitCost": 3.0
+ },
+ {
+  "id": "alteplase",
+  "name": "Alteplase",
+  "unitCost": 300.0,
+  "stockFactor": 0.1
+ },
+ {
+  "id": "codeine",
+  "name": "Co-codamol",
+  "unitCost": 1.2
+ },
+ {
+  "id": "tamsulosin",
+  "name": "Tamsulosin",
+  "unitCost": 2.0
+ }
+]

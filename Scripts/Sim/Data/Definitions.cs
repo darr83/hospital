@@ -344,6 +344,8 @@ public sealed class IllnessDefinition
     /// <summary>"discharge", "follow_up", "admit" or "surgery".</summary>
     public string Disposition { get; set; } = "discharge";
     public string FollowUpClinic { get; set; } = "";
+    /// <summary>Medicines the patient takes home on discharge (collected from the outpatient pharmacy when there is one).</summary>
+    public List<string> TakeHome { get; set; } = new();
     public List<IllnessComplication> Complications { get; set; } = new();
     public string Unlock { get; set; } = "";
 }
@@ -422,4 +424,34 @@ public sealed class SharedFacilitySettings
     public double DirtyBelow { get; set; } = 50.0;
     public double DirtyPenaltyPerMinute { get; set; } = 0.03;
     public double CleanlinessReputationPerDay { get; set; } = 0.02;
+}
+
+/// <summary>A medicine the pharmacy stocks. One unit is one dose or one take-home pack.</summary>
+public sealed class MedicineDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public double UnitCost { get; set; }
+    /// <summary>Share of the usual stock levels kept (expensive, rarely used medicines keep fewer).</summary>
+    public double StockFactor { get; set; } = 1;
+}
+
+/// <summary>Pharmacy stock and dispensing tuning (Settings/pharmacy.json).</summary>
+public sealed class PharmacySettings
+{
+    /// <summary>Doses of each medicine A&amp;E keeps on the ward once the Pharmacy supplies it.</summary>
+    public int WardTarget { get; set; } = 12;
+    public int WardReorderLevel { get; set; } = 5;
+    /// <summary>Units of each medicine the dispensary keeps, topped up by the wholesaler.</summary>
+    public int StoreTarget { get; set; } = 80;
+    public int WholesaleEveryHours { get; set; } = 6;
+    /// <summary>Share of a treatment's cost that is consumables when its medicines come from pharmacy stock.</summary>
+    public double TreatmentConsumablesShare { get; set; } = 0.4;
+    public int DispenseMinutes { get; set; } = 12;
+    public int PrescriptionMinutes { get; set; } = 4;
+    public int PrescriptionGiveUpMinutes { get; set; } = 60;
+    public double PrescriptionChargeChance { get; set; } = 0.1;
+    public double PrescriptionCharge { get; set; } = 9.9;
+    /// <summary>Cost multiplier for a take-home pack handed out by A&amp;E instead of the pharmacy.</summary>
+    public double TakeHomePackMarkup { get; set; } = 2.0;
 }

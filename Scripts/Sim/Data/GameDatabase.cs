@@ -26,6 +26,7 @@ public sealed class GameDatabase
     public NameLists Names { get; private set; } = new();
     public StaffingSettings Staffing { get; private set; } = new();
     public SharedFacilitySettings SharedFacilities { get; private set; } = new();
+    public PharmacySettings Pharmacy { get; private set; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
     public List<QualityLevelDefinition> QualityOrdered { get; } = new();
     public Dictionary<string, FurnitureDefinition> Furniture { get; } = new();
@@ -37,6 +38,7 @@ public sealed class GameDatabase
     public Dictionary<string, TreatmentDefinition> Treatments { get; } = new();
     public Dictionary<string, IllnessDefinition> Illnesses { get; } = new();
     public Dictionary<string, DepartmentDefinition> Departments { get; } = new();
+    public Dictionary<string, MedicineDefinition> Medicines { get; } = new();
 
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -53,6 +55,7 @@ public sealed class GameDatabase
         db.Settings = LoadSingle<GameSettings>(source, "Settings", "game_settings.json", problems) ?? new GameSettings();
         db.Names = LoadSingle<NameLists>(source, "Settings", "names.json", problems) ?? new NameLists();
         db.Staffing = LoadSingle<StaffingSettings>(source, "Settings", "staffing.json", problems) ?? new StaffingSettings();
+        db.Pharmacy = LoadSingle<PharmacySettings>(source, "Settings", "pharmacy.json", problems) ?? new PharmacySettings();
         db.SharedFacilities = LoadSingle<SharedFacilitySettings>(source, "Settings", "shared_facilities.json", problems) ?? new SharedFacilitySettings();
         foreach (var q in LoadSingle<List<QualityLevelDefinition>>(source, "Settings", "quality_levels.json", problems) ?? new())
         {
@@ -66,6 +69,7 @@ public sealed class GameDatabase
         LoadFile(source, "Medical", "tests.json", db.Tests, d => d.Id, problems);
         LoadFile(source, "Medical", "treatments.json", db.Treatments, d => d.Id, problems);
         LoadFile(source, "Medical", "illnesses.json", db.Illnesses, d => d.Id, problems);
+        LoadFile(source, "Medical", "medicines.json", db.Medicines, d => d.Id, problems);
         LoadFolder(source, "Departments", db.Departments, d => d.Id, problems);
 
         foreach (var (name, text) in source.ReadJsonFiles("Staff"))
@@ -220,6 +224,8 @@ public sealed class GameDatabase
             }
             foreach (var e in t.Equipment)
                 if (!furnitureTags.Contains(e)) problems.Add($"{file}treatments.json '{t.Id}': unknown equipment '{e}'");
+            foreach (var m in t.Medicines)
+                if (!Medicines.ContainsKey(m)) problems.Add($"{file}treatments.json '{t.Id}': unknown medicine '{m}'");
             if (t.TargetCondition < 0 || t.TargetCondition > 100) problems.Add($"{file}treatments.json '{t.Id}': targetCondition must be 0 to 100");
         }
 
@@ -255,6 +261,8 @@ public sealed class GameDatabase
             if (i.Disposition is not ("discharge" or "follow_up" or "admit" or "surgery"))
                 problems.Add($"{where}: unknown disposition '{i.Disposition}'");
             if (!Departments.ContainsKey(i.Unlock)) problems.Add($"{where}: unknown unlock department '{i.Unlock}'");
+            foreach (var m in i.TakeHome)
+                if (!Medicines.ContainsKey(m)) problems.Add($"{where}: unknown take-home medicine '{m}'");
         }
     }
 

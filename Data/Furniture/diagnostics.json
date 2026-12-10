@@ -1,0 +1,247 @@
+[
+ {
+  "id": "xray_table",
+  "name": "X-ray Table and Tube",
+  "category": "Imaging",
+  "width": 1,
+  "height": 2,
+  "cost": 22000,
+  "maintenancePerDay": 20,
+  "tags": [
+   "xray_machine"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": -1,
+    "dy": 1,
+    "role": "user"
+   },
+   {
+    "dx": 1,
+    "dy": 0,
+    "role": "staff"
+   }
+  ],
+  "color": "#b0bec5",
+  "label": "X-ray",
+  "allowedRooms": [
+   "rad_xray"
+  ]
+ },
+ {
+  "id": "lead_screen",
+  "name": "Lead Screen",
+  "category": "Imaging",
+  "width": 1,
+  "height": 1,
+  "cost": 1500,
+  "maintenancePerDay": 0.5,
+  "tags": [
+   "lead_screen"
+  ],
+  "blocking": true,
+  "accessOffsets": [],
+  "color": "#78909c",
+  "label": "Lead"
+ },
+ {
+  "id": "ct_scanner",
+  "name": "CT Scanner",
+  "category": "Imaging",
+  "width": 2,
+  "height": 3,
+  "cost": 140000,
+  "maintenancePerDay": 90,
+  "tags": [
+   "ct_scanner"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": -1,
+    "dy": 2,
+    "role": "user"
+   },
+   {
+    "dx": 2,
+    "dy": 0,
+    "role": "staff"
+   }
+  ],
+  "color": "#eceff1",
+  "label": "CT",
+  "allowedRooms": [
+   "rad_ct"
+  ]
+ },
+ {
+  "id": "mri_scanner",
+  "name": "MRI Scanner",
+  "category": "Imaging",
+  "width": 3,
+  "height": 3,
+  "cost": 260000,
+  "maintenancePerDay": 160,
+  "tags": [
+   "mri_scanner"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": -1,
+    "dy": 2,
+    "role": "user"
+   },
+   {
+    "dx": 3,
+    "dy": 0,
+    "role": "staff"
+   }
+  ],
+  "color": "#e3f2fd",
+  "label": "MRI",
+  "allowedRooms": [
+   "rad_mri"
+  ]
+ },
+ {
+  "id": "scanner_console",
+  "name": "Scanner Control Console",
+  "category": "Imaging",
+  "width": 2,
+  "height": 1,
+  "cost": 6000,
+  "maintenancePerDay": 4,
+  "tags": [
+   "scanner_console"
+  ],
+  "blocking": true,
+  "accessOffsets": [],
+  "color": "#455a64",
+  "label": "Ctrl"
+ },
+ {
+  "id": "ultrasound_couch",
+  "name": "Ultrasound Couch and Machine",
+  "category": "Imaging",
+  "width": 1,
+  "height": 2,
+  "cost": 18000,
+  "maintenancePerDay": 10,
+  "tags": [
+   "ultrasound_machine"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": -1,
+    "dy": 1,
+    "role": "user"
+   },
+   {
+    "dx": 1,
+    "dy": 0,
+    "role": "staff"
+   }
+  ],
+  "color": "#90a4ae",
+  "label": "US",
+  "allowedRooms": [
+   "rad_ultrasound"
+  ]
+ },
+ {
+  "id": "reporting_workstation",
+  "name": "Radiology Reporting Workstation",
+  "category": "Desks",
+  "width": 2,
+  "height": 1,
+  "cost": 7500,
+  "maintenancePerDay": 3,
+  "tags": [
+   "reporting_workstation"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": 0,
+    "dy": 1,
+    "role": "staff"
+   }
+  ],
+  "color": "#37474f",
+  "label": "PACS"
+ },
+ {
+  "id": "dispensing_bench",
+  "name": "Dispensing Bench",
+  "category": "Pharmacy",
+  "width": 2,
+  "height": 1,
+  "cost": 3500,
+  "maintenancePerDay": 1,
+  "tags": [
+   "dispensing_bench"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": 0,
+    "dy": 1,
+    "role": "staff"
+   }
+  ],
+  "color": "#a5d6a7",
+  "label": "Disp",
+  "allowedRooms": [
+   "pharm_dispensary"
+  ]
+ },
+ {
+  "id": "medicine_shelves",
+  "name": "Medicine Shelving",
+  "category": "Pharmacy",
+  "width": 2,
+  "height": 1,
+  "cost": 1600,
+  "maintenancePerDay": 0.5,
+  "tags": [
+   "medicine_shelves"
+  ],
+  "blocking": true,
+  "accessOffsets": [],
+  "color": "#e8f5e9",
+  "label": "Meds"
+ },
+ {
+  "id": "collection_counter",
+  "name": "Collection Counter",
+  "category": "Pharmacy",
+  "width": 2,
+  "height": 1,
+  "cost": 3000,
+  "maintenancePerDay": 1,
+  "tags": [
+   "collection_counter"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": 0,
+    "dy": -1,
+    "role": "staff"
+   },
+   {
+    "dx": 0,
+    "dy": 1,
+    "role": "user"
+   }
+  ],
+  "color": "#81c784",
+  "label": "Collect",
+  "allowedRooms": [
+   "pharm_counter"
+  ]
+ }
+]

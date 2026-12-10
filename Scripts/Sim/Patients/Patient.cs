@@ -16,7 +16,7 @@ public enum PatientState
     // ---- on a treatment bed from here ...
     AwaitingAssessment, BeingAssessed,
     AwaitingDecision, Stabilising,
-    ToBloodRoom, BloodDraw, ReturningToBed, BedsideTest, AwaitingResults,
+    ToBloodRoom, BloodDraw, ToImaging, Imaging, ReturningToBed, BedsideTest, AwaitingResults,
     AwaitingDiagnosis, AwaitingTreatment, BeingTreated, Observation,
     // ---- ... to here
     Leaving, Deceased, BeingRemoved
@@ -128,6 +128,12 @@ public sealed class Patient : Agent
     /// <summary>When the errand ends; 0 while still walking there.</summary>
     public long ErrandUntil { get; set; }
     public long NextErrandAt { get; set; }
+
+    // ---- take-home prescription (outpatient pharmacy)
+    public List<string> Prescription { get; set; } = new();
+    /// <summary>0 none or done, 1 heading to the pharmacy, 2 waiting, 3 at the counter, 4 being served.</summary>
+    public int PrescriptionStage { get; set; }
+    public long PrescriptionSince { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public bool OnErrand => Errand != "";
     public PatientOutcome Outcome { get; set; }
     public List<HistoryEntry> History { get; set; } = new();
@@ -161,6 +167,8 @@ public sealed class LabOrder
     public string TestId { get; set; } = "";
     public LabOrderState State { get; set; }
     public long CreatedAt { get; set; }
+    /// <summary>The scientist or radiologist who processed or reported it.</summary>
+    public int ReaderId { get; set; }
 }
 
 /// <summary>A follow-up the doctor asked for. Stored now so the outpatient system (Phase 9) can book them.</summary>

@@ -1,31 +1,223 @@
 [
-  { "id": "chest_pain", "name": "Chest pain", "kind": "reported", "icon": "sym_chest_pain", "urgency": 2 },
-  { "id": "breathlessness", "name": "Breathlessness", "kind": "reported", "icon": "sym_breathless", "urgency": 3 },
-  { "id": "cough", "name": "Cough", "kind": "reported", "icon": "sym_cough", "urgency": 5 },
-  { "id": "wheeze", "name": "Wheeze", "kind": "reported", "icon": "sym_wheeze", "urgency": 3 },
-  { "id": "sweating", "name": "Sweating", "kind": "reported", "icon": "sym_sweating", "urgency": 4 },
-  { "id": "nausea", "name": "Nausea", "kind": "reported", "icon": "sym_nausea", "urgency": 5 },
-  { "id": "vomiting", "name": "Vomiting", "kind": "reported", "icon": "sym_vomiting", "urgency": 4 },
-  { "id": "diarrhoea", "name": "Diarrhoea", "kind": "reported", "icon": "sym_diarrhoea", "urgency": 5 },
-  { "id": "tummy_pain", "name": "Tummy pain", "kind": "reported", "icon": "sym_tummy_pain", "urgency": 4 },
-  { "id": "headache", "name": "Headache", "kind": "reported", "icon": "sym_headache", "urgency": 4 },
-  { "id": "light_sensitivity", "name": "Light sensitivity", "kind": "reported", "icon": "sym_light", "urgency": 5 },
-  { "id": "dizziness", "name": "Dizziness", "kind": "reported", "icon": "sym_dizzy", "urgency": 4 },
-  { "id": "bleeding_wound", "name": "Bleeding wound", "kind": "reported", "icon": "sym_bleeding", "urgency": 4 },
-  { "id": "scalp_wound", "name": "Scalp wound", "kind": "reported", "icon": "sym_scalp", "urgency": 4 },
-  { "id": "limb_pain", "name": "Limb pain", "kind": "reported", "icon": "sym_limb_pain", "urgency": 5 },
-  { "id": "swelling", "name": "Swelling", "kind": "reported", "icon": "sym_swelling", "urgency": 5 },
-
-  { "id": "fever", "name": "Fever", "kind": "obs", "icon": "sym_fever", "urgency": 4 },
-  { "id": "low_spo2", "name": "Low oxygen level", "kind": "obs", "icon": "sym_spo2", "urgency": 2 },
-  { "id": "fast_heart_rate", "name": "Fast heart rate", "kind": "obs", "icon": "sym_heart_rate", "urgency": 3 },
-  { "id": "low_bp", "name": "Low blood pressure", "kind": "obs", "icon": "sym_bp", "urgency": 2 },
-
-  { "id": "crackles", "name": "Crackles in chest", "kind": "finding", "icon": "sym_crackles" },
-  { "id": "wheeze_on_listening", "name": "Wheeze on listening", "kind": "finding", "icon": "sym_wheeze_exam" },
-  { "id": "rlq_tenderness", "name": "Right lower tummy tenderness", "kind": "finding", "icon": "sym_rlq" },
-  { "id": "dehydration", "name": "Dehydration", "kind": "finding", "icon": "sym_dehydration" },
-  { "id": "soft_tissue_tenderness", "name": "Soft-tissue tenderness", "kind": "finding", "icon": "sym_soft_tissue" },
-  { "id": "wound_depth", "name": "Deep wound needing closure", "kind": "finding", "icon": "sym_wound_depth" },
-  { "id": "normal_neuro_exam", "name": "Normal neurological examination", "kind": "finding", "icon": "sym_neuro" }
+ {
+  "id": "chest_pain",
+  "name": "Chest pain",
+  "kind": "reported",
+  "icon": "sym_chest_pain",
+  "urgency": 2
+ },
+ {
+  "id": "breathlessness",
+  "name": "Breathlessness",
+  "kind": "reported",
+  "icon": "sym_breathless",
+  "urgency": 3
+ },
+ {
+  "id": "cough",
+  "name": "Cough",
+  "kind": "reported",
+  "icon": "sym_cough",
+  "urgency": 5
+ },
+ {
+  "id": "wheeze",
+  "name": "Wheeze",
+  "kind": "reported",
+  "icon": "sym_wheeze",
+  "urgency": 3
+ },
+ {
+  "id": "sweating",
+  "name": "Sweating",
+  "kind": "reported",
+  "icon": "sym_sweating",
+  "urgency": 4
+ },
+ {
+  "id": "nausea",
+  "name": "Nausea",
+  "kind": "reported",
+  "icon": "sym_nausea",
+  "urgency": 5
+ },
+ {
+  "id": "vomiting",
+  "name": "Vomiting",
+  "kind": "reported",
+  "icon": "sym_vomiting",
+  "urgency": 4
+ },
+ {
+  "id": "diarrhoea",
+  "name": "Diarrhoea",
+  "kind": "reported",
+  "icon": "sym_diarrhoea",
+  "urgency": 5
+ },
+ {
+  "id": "tummy_pain",
+  "name": "Tummy pain",
+  "kind": "reported",
+  "icon": "sym_tummy_pain",
+  "urgency": 4
+ },
+ {
+  "id": "headache",
+  "name": "Headache",
+  "kind": "reported",
+  "icon": "sym_headache",
+  "urgency": 4
+ },
+ {
+  "id": "light_sensitivity",
+  "name": "Light sensitivity",
+  "kind": "reported",
+  "icon": "sym_light",
+  "urgency": 5
+ },
+ {
+  "id": "dizziness",
+  "name": "Dizziness",
+  "kind": "reported",
+  "icon": "sym_dizzy",
+  "urgency": 4
+ },
+ {
+  "id": "bleeding_wound",
+  "name": "Bleeding wound",
+  "kind": "reported",
+  "icon": "sym_bleeding",
+  "urgency": 4
+ },
+ {
+  "id": "scalp_wound",
+  "name": "Scalp wound",
+  "kind": "reported",
+  "icon": "sym_scalp",
+  "urgency": 4
+ },
+ {
+  "id": "limb_pain",
+  "name": "Limb pain",
+  "kind": "reported",
+  "icon": "sym_limb_pain",
+  "urgency": 5
+ },
+ {
+  "id": "swelling",
+  "name": "Swelling",
+  "kind": "reported",
+  "icon": "sym_swelling",
+  "urgency": 5
+ },
+ {
+  "id": "fever",
+  "name": "Fever",
+  "kind": "obs",
+  "icon": "sym_fever",
+  "urgency": 4
+ },
+ {
+  "id": "low_spo2",
+  "name": "Low oxygen level",
+  "kind": "obs",
+  "icon": "sym_spo2",
+  "urgency": 2
+ },
+ {
+  "id": "fast_heart_rate",
+  "name": "Fast heart rate",
+  "kind": "obs",
+  "icon": "sym_heart_rate",
+  "urgency": 3
+ },
+ {
+  "id": "low_bp",
+  "name": "Low blood pressure",
+  "kind": "obs",
+  "icon": "sym_bp",
+  "urgency": 2
+ },
+ {
+  "id": "crackles",
+  "name": "Crackles in chest",
+  "kind": "finding",
+  "icon": "sym_crackles"
+ },
+ {
+  "id": "wheeze_on_listening",
+  "name": "Wheeze on listening",
+  "kind": "finding",
+  "icon": "sym_wheeze_exam"
+ },
+ {
+  "id": "rlq_tenderness",
+  "name": "Right lower tummy tenderness",
+  "kind": "finding",
+  "icon": "sym_rlq"
+ },
+ {
+  "id": "dehydration",
+  "name": "Dehydration",
+  "kind": "finding",
+  "icon": "sym_dehydration"
+ },
+ {
+  "id": "soft_tissue_tenderness",
+  "name": "Soft-tissue tenderness",
+  "kind": "finding",
+  "icon": "sym_soft_tissue"
+ },
+ {
+  "id": "wound_depth",
+  "name": "Deep wound needing closure",
+  "kind": "finding",
+  "icon": "sym_wound_depth"
+ },
+ {
+  "id": "normal_neuro_exam",
+  "name": "Normal neurological examination",
+  "kind": "finding",
+  "icon": "sym_neuro"
+ },
+ {
+  "id": "weakness_one_side",
+  "name": "Weakness down one side",
+  "kind": "reported",
+  "icon": "sym_weakness",
+  "urgency": 2
+ },
+ {
+  "id": "slurred_speech",
+  "name": "Slurred speech",
+  "kind": "reported",
+  "icon": "sym_speech",
+  "urgency": 2
+ },
+ {
+  "id": "loin_pain",
+  "name": "Pain in the side or back",
+  "kind": "reported",
+  "icon": "sym_loin_pain",
+  "urgency": 4
+ },
+ {
+  "id": "bony_tenderness",
+  "name": "Tenderness over the bone",
+  "kind": "finding",
+  "icon": "sym_bone"
+ },
+ {
+  "id": "deformity",
+  "name": "Visible deformity",
+  "kind": "finding",
+  "icon": "sym_deformity"
+ },
+ {
+  "id": "focal_neuro_signs",
+  "name": "One-sided neurological signs",
+  "kind": "finding",
+  "icon": "sym_neuro"
+ }
 ]

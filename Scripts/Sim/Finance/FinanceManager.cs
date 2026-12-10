@@ -19,6 +19,8 @@ public static class FinanceCategory
     public const string BlockGrant = "NHS funding";
     public const string EmergencyActivity = "Emergency activity funding";
     public const string Retail = "Café and vending sales";
+    public const string Medicines = "Medicines (wholesale)";
+    public const string PrescriptionCharges = "Prescription charges";
 
     /// <summary>One-off spending on buildings and equipment, kept apart from running costs in profitability.</summary>
     public static bool IsCapital(string category) => category is Construction or Equipment or Refunds;
@@ -80,6 +82,18 @@ public sealed class FinanceManager
         t.Income[category] = t.Income.GetValueOrDefault(category) + amount;
         if (!FinanceCategory.IsCapital(category)) t.IncomeByDept[departmentId] = t.IncomeByDept.GetValueOrDefault(departmentId) + amount;
         _sim.Events.Publish(new MoneyChangedEvent(State.Balance));
+    }
+
+    /// <summary>
+    /// Moves a running cost from one department's accounts to another's without any cash changing hands, such as
+    /// the Pharmacy recharging A&amp;E for the medicines it uses.
+    /// </summary>
+    public void Recharge(double amount, string fromDepartmentId, string toDepartmentId)
+    {
+        if (amount <= 0 || fromDepartmentId == toDepartmentId) return;
+        var t = State.Today;
+        t.ExpensesByDept[fromDepartmentId] = t.ExpensesByDept.GetValueOrDefault(fromDepartmentId) - amount;
+        t.ExpensesByDept[toDepartmentId] = t.ExpensesByDept.GetValueOrDefault(toDepartmentId) + amount;
     }
 
     /// <summary>The department a member of staff's pay is charged to: their own, or hospital-wide.</summary>

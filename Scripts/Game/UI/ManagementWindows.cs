@@ -211,6 +211,34 @@ public partial class DepartmentsWindow : GameWindow
             foreach (var line in _sim.Amenities.Summary()) sb.Append(line + "\n");
             sb.Append($"HR office: {(_sim.Offices.HrActive ? "open" : "not open")}    Finance office: {(_sim.Offices.FinanceActive ? "open" : "not open")}\n");
         }
+        if (dept.Id == "radiology" && report.Unlocked)
+        {
+            var st = _sim.State.Stats;
+            sb.Append("\n[b]Imaging[/b]\n");
+            foreach (var room in _sim.State.Rooms.Where(r => r.DefId.StartsWith("rad_")).OrderBy(r => r.DefId))
+            {
+                bool running = room.Status == BlueprintHospital.Sim.World.RoomStatus.Operational;
+                sb.Append($"{Ui.Tick(running)} {_sim.Db.Rooms[room.DefId].Name}: {(running ? "running now" : "closed or not staffed")}\n");
+            }
+            sb.Append($"Scans done: {st.Scans}    Read without a radiologist: {st.ScansUnreported}\n");
+            sb.Append($"[color={Ui.Hex(Ui.Muted)}]Scans read by A&E doctors when no radiologist is on are more often misread.[/color]\n");
+        }
+        if (dept.Id == "pharmacy" && report.Unlocked)
+        {
+            sb.Append("\n[b]Medicines[/b]\n");
+            foreach (var line in _sim.Pharmacy.Summary()) sb.Append(line + "\n");
+            var ward = _sim.Pharmacy.WardStock("ae");
+            var store = _sim.State.Pharmacy.Store;
+            sb.Append("\n[table=3][cell][b]Medicine[/b]   [/cell][cell][b]Dispensary[/b]   [/cell][cell][b]A&E ward[/b][/cell]");
+            foreach (var m in _sim.Pharmacy.WardMedicines("ae"))
+            {
+                string name = _sim.Db.Medicines.TryGetValue(m, out var md) ? md.Name : m;
+                int w = ward.GetValueOrDefault(m);
+                string wc = w == 0 ? Ui.Hex(Ui.Bad) : w <= _sim.Pharmacy.Scaled(_sim.Db.Pharmacy.WardReorderLevel, m) ? Ui.Hex(Ui.Warn) : Ui.Hex(Ui.Good);
+                sb.Append($"[cell]{name}   [/cell][cell]{store.GetValueOrDefault(m)}[/cell][cell][color={wc}]{w}[/color][/cell]");
+            }
+            sb.Append("[/table]\n");
+        }
         if (dept.Id == "ae")
         {
             var st = _sim.State.Stats;

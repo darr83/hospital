@@ -85,6 +85,10 @@ public sealed class AEFlowSystem
                 break;
             case PatientState.AwaitingDecision: Decide(p); break;
             case PatientState.ToBloodRoom: UpdateToBloodRoom(p); break;
+            case PatientState.ToImaging: UpdateToImaging(p); break;
+            case PatientState.Imaging:
+                if (_sim.Tasks.ById(p.TaskId) == null) { ReleaseSpot(p); SetState(p, PatientState.ReturningToBed); }
+                break;
             case PatientState.BloodDraw:
             case PatientState.BedsideTest:
             case PatientState.Stabilising:
@@ -559,13 +563,107 @@ public sealed class AEFlowSystem
             SetState(p, PatientState.BedsideTest);
             return;
         }
+        if (first.Room != "bedside")
+        {
+            // Imaging: the patient goes to the scanner and comes back to their bed afterwards.
+            SetState(p, PatientState.ToImaging);
+            TryReserveScanner(p, test);
+            return;
+        }
         CreateBedsideTask(p, TaskType.BedsideTest, first.Minutes, "nurse", test.Id);
         SetState(p, PatientState.BedsideTest);
     }
 
-    private void RecordResult(Patient p, TestDefinition test)
+    // ---------------------------------------------------------------- imaging (Radiology)
+
+    /// <summary>Books a free scanner that somebody is running; the patient waits on their bed until one is free.</summary>
+    private bool TryReserveScanner(Patient p, TestDefinition test)
     {
-        var result = _sim.Clinical.Result(p, test);
+        var step = test.Steps[0];
+        foreach (var room in _sim.RoomsWithFunction(step.Room, operationalOnly: true))
+        {
+            if (!_sim.State.Staff.Any(s => s.RoomId == room.Id && s.Available)) continue;
+            var machine = _sim.FurnitureIn(room.Id).FirstOrDefault(f => f.OccupantId == 0 && step.Equipment.All(tag => Def(f).Tags.Contains(tag)));
+            if (machine == null) continue;
+            machine.OccupantId = p.Id;
+            p.FurnitureId = machine.Id;
+            var approach = FurnitureGeometry.AccessTile(Def(machine), machine, "user") ?? new TilePos(machine.X, machine.Y);
+            Log(p, $"Taken to the {_sim.Db.Rooms[room.DefId].Name}");
+            Walk(p, approach);
+            return true;
+        }
+        return false;
+    }
+
+    private void UpdateToImaging(Patient p)
+    {
+        var test = _sim.Db.Tests.GetValueOrDefault(p.PendingTestId);
+        if (test == null) { ReleaseSpot(p); SetState(p, PatientState.ReturningToBed); return; }
+        var machine = _sim.FurnitureById(p.FurnitureId);
+        if (machine == null)
+        {
+            p.FurnitureId = 0;
+            if (TryReserveScanner(p, test)) return;
+            // Nobody can scan now (closed overnight, or the room has gone): give up on this test after a while.
+            if (Now - p.StateSince > 60 * 60 || !_sim.Clinical.Availability(test, p).Ok)
+            {
+                if (!p.UnavailableTests.Contains(test.Id)) p.UnavailableTests.Add(test.Id);
+                Log(p, $"{test.Name} could not be done: {_sim.Clinical.Availability(test, p).Reason}");
+                p.PendingTestId = "";
+                SetState(p, PatientState.ReturningToBed);
+            }
+            return;
+        }
+        var room = _sim.RoomById(machine.RoomId);
+        if (room == null || room.Status != RoomStatus.Operational) { ReleaseSpot(p); return; }
+        if (p.HasTarget) return;
+        var approach = FurnitureGeometry.AccessTile(Def(machine), machine, "user") ?? new TilePos(machine.X, machine.Y);
+        if (p.Tile != approach && _sim.Grid.FurnitureAt[_sim.Grid.Index(p.Tile.X, p.Tile.Y)] != machine.Id)
+        {
+            Walk(p, approach);
+            return;
+        }
+        HopOnto(p, machine);
+        bool claimed = _sim.State.Staff.Any(s => s.StationFurnitureId == machine.Id);
+        var task = _sim.Tasks.Create(TaskType.ImagingScan, p.Id, test.Steps[0].Minutes, Math.Max(1, p.TriageCategory), p.Tile,
+            stationRoomId: room.Id, stationFurnitureId: claimed ? machine.Id : 0, param: test.Id);
+        p.TaskId = task.Id;
+        SetState(p, PatientState.Imaging);
+    }
+
+    /// <summary>A radiologist on duty in an open reporting room, if any.</summary>
+    private bool ReporterAvailable(string function) =>
+        _sim.RoomsWithFunction(function, operationalOnly: true).Any(r => _sim.State.Staff.Any(s => s.RoomId == r.Id && s.Available));
+
+    private void CompleteScan(Patient p, WorkTask task, StaffMember staff)
+    {
+        var test = _sim.Db.Tests[task.Param];
+        ReleaseSpot(p);
+        _sim.State.Stats.Scans++;
+        if (test.Steps.Count > 1 && ReporterAvailable(test.Steps[1].Room))
+        {
+            QueueLabOrder(p, test.Id);
+            Log(p, $"{test.Name} taken by {staff.Name}; images sent to the radiologist");
+        }
+        else if (test.Steps.Count > 1)
+        {
+            // No radiologist on duty: the A&E doctor reads the images, and misses more.
+            RecordResult(p, test, null, 2.5);
+            Log(p, $"{test.Name} taken by {staff.Name}; read by the A&E doctor (no radiologist on duty)");
+            _sim.State.Stats.ScansUnreported++;
+        }
+        else
+        {
+            RecordResult(p, test, staff, 1.0);
+            Log(p, $"{test.Name} done and reported by {staff.Name}");
+        }
+        SetState(p, PatientState.ReturningToBed);
+        UpdateReturningToBed(p);
+    }
+
+    private void RecordResult(Patient p, TestDefinition test, StaffMember? reader = null, double misreadScale = 1.0)
+    {
+        var result = _sim.Clinical.Result(p, test, reader, misreadScale);
         p.TestResults.RemoveAll(r => r.TestId == test.Id);
         p.TestResults.Add(result);
         p.PendingTestId = "";
@@ -637,13 +735,23 @@ public sealed class AEFlowSystem
         foreach (var order in _sim.State.LabOrders.Where(o => o.PatientId == p.Id).ToList())
         {
             var test = _sim.Db.Tests[order.TestId];
+            string where = ProcessRoom(test);
             if (order.State == LabOrderState.Done)
             {
                 _sim.State.LabOrders.Remove(order);
-                RecordResult(p, test);
+                // Lab results are read by the patient's doctor; scan reports carry the radiologist's reading.
+                RecordResult(p, test, where == "reporting" ? _sim.StaffById(order.ReaderId) : null);
+            }
+            else if (where == "reporting" && order.State == LabOrderState.Queued && Now - order.CreatedAt > 45 * 60 && !ReporterAvailable(where))
+            {
+                // The radiologist has gone home: the A&E doctor reads the images rather than leave the patient waiting.
+                _sim.State.LabOrders.Remove(order);
+                RecordResult(p, test, null, 2.5);
+                _sim.State.Stats.ScansUnreported++;
+                Log(p, $"{test.Name} read by the A&E doctor: no radiologist on duty");
             }
             else if (order.State == LabOrderState.Queued && Now - order.CreatedAt > 90 * 60
-                     && !_sim.RoomsWithFunction("lab", operationalOnly: true).Any())
+                     && !_sim.RoomsWithFunction(where, operationalOnly: true).Any())
             {
                 // The lab has closed with the sample still waiting: carry on without the result.
                 _sim.State.LabOrders.Remove(order);
@@ -655,21 +763,27 @@ public sealed class AEFlowSystem
         if (!_sim.State.LabOrders.Any(o => o.PatientId == p.Id)) SetState(p, PatientState.AwaitingDecision);
     }
 
+    /// <summary>Where the second step of a test happens: the Pathology Lab for samples, the reporting room for scans.</summary>
+    private static string ProcessRoom(TestDefinition test) => test.Steps.Count > 1 ? test.Steps[1].Room : "lab";
+
     private void ProcessLab()
     {
         if (_sim.State.LabOrders.Count == 0) return;
-        foreach (var lab in _sim.RoomsWithFunction("lab", operationalOnly: true))
+        foreach (var order in _sim.State.LabOrders.Where(o => o.State == LabOrderState.Queued).OrderBy(o => o.CreatedAt).ToList())
         {
-            int staffCount = _sim.State.Staff.Count(s => s.RoomId == lab.Id && s.Available);
-            int active = _sim.State.Tasks.Count(t => t.Type == TaskType.ProcessSample && t.StationRoomId == lab.Id);
-            foreach (var order in _sim.State.LabOrders.Where(o => o.State == LabOrderState.Queued).OrderBy(o => o.CreatedAt).ToList())
+            var test = _sim.Db.Tests[order.TestId];
+            string function = ProcessRoom(test);
+            foreach (var room in _sim.RoomsWithFunction(function, operationalOnly: true))
             {
-                if (active >= staffCount) break;
-                var steps = _sim.Db.Tests[order.TestId].Steps;
-                int minutes = steps.Count > 1 ? steps[1].Minutes : 30;
-                _sim.Tasks.Create(TaskType.ProcessSample, 0, minutes, 3, new TilePos(lab.X, lab.Y), stationRoomId: lab.Id, param: order.Id.ToString());
+                int staffCount = _sim.State.Staff.Count(s => s.RoomId == room.Id && s.Available);
+                int active = _sim.State.Tasks.Count(t => t.Type == TaskType.ProcessSample && t.StationRoomId == room.Id);
+                if (active >= staffCount) continue;
+                int minutes = test.Steps.Count > 1 ? test.Steps[1].Minutes : 30;
+                var patient = _sim.PatientById(order.PatientId);
+                int priority = patient == null || patient.TriageCategory == 0 ? 3 : patient.TriageCategory;
+                _sim.Tasks.Create(TaskType.ProcessSample, 0, minutes, priority, new TilePos(room.X, room.Y), stationRoomId: room.Id, param: order.Id.ToString());
                 order.State = LabOrderState.Processing;
-                active++;
+                break;
             }
         }
         // If a sample was being processed when its task was lost (staff reassigned, lab demolished), queue it again.
@@ -843,6 +957,8 @@ public sealed class AEFlowSystem
         if (outcome != PatientOutcome.TransferredOut)
             _sim.Events.Publish(new PatientMedicalEvent(p.Id, MedicalEventKind.PatientDischarged, outcome.ToString()));
         StartLeaving(p);
+        if (outcome is PatientOutcome.Recovered or PatientOutcome.Improved or PatientOutcome.FollowUpArranged && p.DiagnosisIllnessId != "")
+            _sim.Pharmacy.OnDischarged(p, _sim.Db.Illnesses[p.DiagnosisIllnessId].TakeHome);
     }
 
     private void StartLeaving(Patient p)
@@ -872,6 +988,7 @@ public sealed class AEFlowSystem
 
     private void UpdateLeaving(Patient p)
     {
+        if (p.PrescriptionStage != 0) return; // collecting a prescription first (PharmacySystem)
         bool gone = !p.HasTarget && p.Tile == _sim.SiteEntrance;
         // Somebody walled in with no way out is escorted off site rather than left forever.
         bool trapped = Now - p.StateSince > 4 * 3600;
@@ -988,7 +1105,11 @@ public sealed class AEFlowSystem
         if (task.Type == TaskType.ProcessSample)
         {
             var order = _sim.State.LabOrders.FirstOrDefault(o => o.Id.ToString() == task.Param);
-            if (order != null) order.State = LabOrderState.Done;
+            if (order != null)
+            {
+                order.State = LabOrderState.Done;
+                order.ReaderId = staff.Id;
+            }
             return;
         }
 
@@ -1031,7 +1152,7 @@ public sealed class AEFlowSystem
 
             case TaskType.Stabilise:
                 var care = _sim.Db.Treatments[task.Param];
-                _sim.Finance.Spend(FinanceCategory.Supplies, care.Cost, Dept);
+                _sim.Pharmacy.ChargeTreatment(care, Dept, p);
                 // It only helps if it suits what the patient really has.
                 if (_sim.Db.Illnesses[p.IllnessId].Stabilising.Contains(care.Id)) p.Stabilised = true;
                 Log(p, $"{care.Name} given by {staff.Name} while the workup continues");
@@ -1050,6 +1171,10 @@ public sealed class AEFlowSystem
                 ReleaseSpot(p);
                 SetState(p, PatientState.ReturningToBed);
                 UpdateReturningToBed(p);
+                break;
+
+            case TaskType.ImagingScan:
+                CompleteScan(p, task, staff);
                 break;
 
             case TaskType.BedsideTest:
@@ -1077,7 +1202,7 @@ public sealed class AEFlowSystem
 
             case TaskType.Treat:
                 var treatment = _sim.Db.Treatments[task.Param];
-                _sim.Finance.Spend(FinanceCategory.Supplies, treatment.Cost, Dept); // drawn from the A&E drug cupboard
+                _sim.Pharmacy.ChargeTreatment(treatment, Dept, p);
                 bool waived = staff.GradeRank < task.MinGradeRank;
                 bool matches = _sim.Db.Illnesses[p.IllnessId].Treatments.Any(t => t.Id == treatment.Id);
                 bool worked = _sim.Treatment.Apply(p, treatment, staff, waived);
@@ -1179,6 +1304,8 @@ public sealed class AEFlowSystem
         PatientState.Stabilising => "Receiving stabilising care",
         PatientState.ToBloodRoom => "Going for a blood test",
         PatientState.BloodDraw => "Having blood taken",
+        PatientState.ToImaging => "Going for a scan",
+        PatientState.Imaging => "Having a scan",
         PatientState.BedsideTest => "Having a test at the bedside",
         PatientState.ReturningToBed => "Returning to bed",
         PatientState.AwaitingResults => "Waiting for lab results",

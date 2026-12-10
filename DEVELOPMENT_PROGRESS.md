@@ -35,7 +35,8 @@ with the same commands the player uses and saves a picture of each stage.
 | 3 | A&E: 13 room types, recruitment (grade, speciality pop-up, candidates), assignment, patients, triage, diagnosis, tests, treatment, outcomes, finance, reputation | Done (see known issues) |
 | 4 | Staff: day and night shifts (12 hours, `Data/Settings/staffing.json`), cover per shift for every post, fatigue and breaks in the staff rooms, morale with reasons, pay-rise requests, sickness, resignations; shift cover screen | Done |
 | 5 | Department system: unlock milestones and dependencies from data, Departments screen with progress, Shared Facilities (staff room, toilets, café, waiting area, vending machines, cleanliness and cleaners), HR office, Finance office with department profit and loss, breakdowns, forecast and advice | Done |
-| 6 to 13 | Later departments and systems from the brief | Not started |
+| 6 | Diagnostics: Radiology (X-ray, CT, MRI, ultrasound, radiologist reporting room), imaging tests in the differential, 5 new illnesses (fractured ankle and wrist, pneumonia, stroke, kidney stone), Pharmacy (wholesale stock, A&E ward stock topped up by porter deliveries, take-home prescriptions at the outpatient counter) | Done |
+| 7 to 13 | Later departments and systems from the brief | Not started |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -58,7 +59,7 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 22 automated tests, including department unlocks and dependencies, shared facility errands,
+`Tests/` holds 26 automated tests, including radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
 cleaning and café income, HR effects, department accounts that add up, day-only offices needing no night cover, day/night handover (the night nurse takes over the triage desk),
 fatigue slowing work and breaks restoring it, pay-rise requests and resignations, migrating v2 saves to shifts, foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
@@ -68,6 +69,21 @@ newer or broken saves, and a three-day run of a complete staffed A&E.
 Latest three-day run (day team of 12, night team of 10, now with a cleaner on each): 255 arrivals,
 237 completed care, 6 left without being seen, 17 transferred out, 1 death, 241 of 246 diagnoses
 correct, average wait 78 minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+
+## Diagnostics (phase 6)
+
+- Radiology rooms are in `Data/Rooms/radiology.json`; scanner furniture in `Data/Furniture/diagnostics.json`.
+  Imaging tests have two steps in `tests.json`: the scan (patient present, radiographer at the machine)
+  and the report (radiologist at a reporting workstation, no patient). With no radiologist on, the A&E
+  doctor reads the images with a higher misread chance. Ultrasound is read by the sonographer.
+- Patients walk to the imaging room (state ToImaging), lie on the machine (Imaging), then return to their
+  space and wait for the result. A doctor gives up on a scan after 60 minutes if no machine is free.
+- Pharmacy (`Scripts/Sim/Pharmacy/PharmacySystem.cs`, settings in `Data/Settings/pharmacy.json`,
+  medicines in `Data/Medical/medicines.json`): the wholesaler fills the dispensary every 6 hours; A&E
+  keeps ward stock that the dispensary tops up (technician dispenses, porter delivers); treatments using
+  ward stock cost only their consumables share. Expensive clot-busters keep smaller stocks (`stockFactor`).
+  Discharged patients with take-home medicines collect them at the outpatient counter, some paying a
+  prescription charge.
 
 ## Departments (phase 5)
 

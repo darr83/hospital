@@ -161,6 +161,13 @@ public sealed class ClinicalDecisionService
             case "blood":
                 if (!_sim.RoomsWithFunction("lab", operationalOnly: true).Any()) return (false, "there is no operational Pathology Lab");
                 return (true, "");
+            case "xray" or "ct" or "mri" or "ultrasound":
+                // Imaging needs the room open and somebody there to run it now (MRI and ultrasound are daytime).
+                var rooms = _sim.RoomsWithFunction(first.Room, operationalOnly: true).ToList();
+                if (rooms.Count == 0) return (false, $"the hospital has no {test.Name} room yet");
+                if (!rooms.Any(r => _sim.State.Staff.Any(s => s.RoomId == r.Id && s.Available)))
+                    return (false, $"nobody is running {test.Name} at this hour");
+                return (true, "");
             default:
                 return _sim.RoomsWithFunction(first.Room, operationalOnly: true).Any()
                     ? (true, "") : (false, "the hospital has no room for it yet");
@@ -246,12 +253,14 @@ public sealed class ClinicalDecisionService
     }
 
     /// <summary>Rolls a test's true result, then lets a less skilled doctor occasionally misread it.</summary>
-    public TestResult Result(Patient p, TestDefinition test)
+    /// <param name="reader">Who interprets it: a radiologist or sonographer for imaging, otherwise the patient's doctor.</param>
+    /// <param name="misreadScale">Above 1 when someone outside the speciality reads it (an A&amp;E doctor reading a scan).</param>
+    public TestResult Result(Patient p, TestDefinition test, StaffMember? reader = null, double misreadScale = 1.0)
     {
         bool positive = _sim.Rng.Chance(PositiveChance(test, p.IllnessId));
-        var doctor = _sim.StaffById(p.AssignedDoctorId);
-        double skill = doctor == null ? 0.5 : ClinicalSkill(doctor, p);
-        if (_sim.Rng.Chance(0.10 * (1 - skill))) positive = !positive;
+        var doctor = reader ?? _sim.StaffById(p.AssignedDoctorId);
+        double skill = doctor == null ? 0.5 : reader != null ? Math.Clamp(reader.Skill * StaffPerformance.SkillFactor(reader) + 0.15, 0, 1) : ClinicalSkill(doctor, p);
+        if (_sim.Rng.Chance(Math.Min(0.5, 0.10 * (1 - skill) * misreadScale))) positive = !positive;
         return new TestResult { TestId = test.Id, Positive = positive, Time = _sim.State.TimeSeconds };
     }
 }
