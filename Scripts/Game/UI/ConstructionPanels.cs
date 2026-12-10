@@ -8,99 +8,6 @@ using Godot;
 
 namespace BlueprintHospital.Game.UI;
 
-/// <summary>The room catalogue. Picking a room starts the drag-to-size tool.</summary>
-public partial class BuildPanel : GameWindow
-{
-    public BuildPanel(Simulation sim) : base("Build rooms", new Vector2(330, 0))
-    {
-        SizeFlagsVertical = SizeFlags.ExpandFill;
-        var list = Ui.VBox(5);
-        Body.AddChild(Ui.Label("Pick a room, then drag it out on the grid. 1 tile = 1 metre.", 13, Ui.Muted, wrap: true));
-        Body.AddChild(Ui.Scroll(list));
-
-        var groups = sim.Db.Rooms.Values
-            .GroupBy(r => r.DepartmentId)
-            .OrderBy(g => g.Key == "" ? 0 : 1);
-        foreach (var group in groups)
-        {
-            string heading = group.Key == "" ? "General" : sim.Db.Departments[group.Key].Name;
-            bool unlocked = group.Key == "" || sim.Departments.IsUnlocked(group.Key);
-            list.AddChild(Ui.Label(unlocked ? heading : heading + " (locked)", 15, Ui.Heading));
-            foreach (var def in group)
-            {
-                string id = def.Id;
-                var row = Ui.HBox(8);
-                var swatch = new ColorRect { Color = new Color(def.Color), CustomMinimumSize = new Vector2(18, 0) };
-                row.AddChild(swatch);
-                var button = Ui.Button($"{def.Name}\nmin {def.MinWidth} × {def.MinHeight} m   {Ui.Money(def.BaseCost)} + {Ui.Money(def.CostPerTile)}/m²",
-                    () => GameRoot.I.Tools!.StartBuildRoom(id), def.Description);
-                button.Alignment = HorizontalAlignment.Left;
-                button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                button.Disabled = !unlocked;
-                button.AddThemeFontSizeOverride("font_size", 13);
-                row.AddChild(button);
-                list.AddChild(row);
-            }
-        }
-    }
-}
-
-/// <summary>The furniture and equipment catalogue for manual furnishing.</summary>
-public partial class FurniturePanel : GameWindow
-{
-    private readonly Simulation _sim;
-    private readonly VBoxContainer _list = Ui.VBox(4);
-    private string _quality = "standard";
-
-    public FurniturePanel(Simulation sim) : base("Furniture and equipment", new Vector2(330, 0))
-    {
-        _sim = sim;
-        SizeFlagsVertical = SizeFlags.ExpandFill;
-        var qualityRow = Ui.HBox(4);
-        qualityRow.AddChild(Ui.Label("Quality:"));
-        var group = new ButtonGroup();
-        foreach (var q in sim.Db.QualityOrdered)
-        {
-            string id = q.Id;
-            var b = Ui.Button(q.Name, () => { _quality = id; Rebuild(); },
-                $"Cost ×{q.CostMultiplier:0.##}, maintenance ×{q.MaintenanceMultiplier:0.##}, reliability ×{q.Reliability:0.##}");
-            b.ToggleMode = true;
-            b.ButtonGroup = group;
-            b.SetPressedNoSignal(id == _quality);
-            qualityRow.AddChild(b);
-        }
-        Body.AddChild(qualityRow);
-        Body.AddChild(Ui.Label("Pick an item, then click inside a room. R rotates.", 13, Ui.Muted, wrap: true));
-        Body.AddChild(Ui.Scroll(_list));
-        Rebuild();
-    }
-
-    private void Rebuild()
-    {
-        Ui.Clear(_list);
-        foreach (var group in _sim.Db.Furniture.Values.GroupBy(f => f.Category).OrderBy(g => g.Key))
-        {
-            _list.AddChild(Ui.Label(group.Key, 15, Ui.Heading));
-            foreach (var def in group.OrderBy(f => f.Name))
-            {
-                string id = def.Id;
-                double cost = ConstructionCostCalculator.FurnitureCost(_sim.Db, def, _quality);
-                var row = Ui.HBox(8);
-                row.AddChild(new ColorRect { Color = new Color(def.Color), CustomMinimumSize = new Vector2(18, 0) });
-                string where = def.AllowedRooms.Count == 0 ? "Any room" : "Only: " + string.Join(", ", def.AllowedRooms.Select(r => _sim.Db.Rooms[r].Name));
-                var button = Ui.Button($"{def.Name}   {def.Width}×{def.Height} m   {Ui.Money(cost)}",
-                    () => GameRoot.I.Tools!.StartPlaceFurniture(id, _quality),
-                    $"{where}. Upkeep {Ui.Money(def.MaintenancePerDay)}/day.");
-                button.Alignment = HorizontalAlignment.Left;
-                button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                button.AddThemeFontSizeOverride("font_size", 13);
-                row.AddChild(button);
-                _list.AddChild(row);
-            }
-        }
-    }
-}
-
 /// <summary>Information about one room: its status, what it still needs, and room actions.</summary>
 public partial class RoomPanel : GameWindow
 {
@@ -120,7 +27,7 @@ public partial class RoomPanel : GameWindow
         var row1 = Ui.HBox(6);
         row1.AddChild(Ui.Button("Resize", () => tools.StartResize(_roomId), "Drag the walls to make the room bigger or smaller"));
         row1.AddChild(Ui.Button("Auto furnish", AutoFurnish, "Buy and place anything from the standard layout that is missing"));
-        row1.AddChild(Ui.Button("Furniture…", () => hud.Alert("Use the Furniture button on the toolbar, then click inside this room.", AlertLevel.Info)));
+        row1.AddChild(Ui.Button("Furniture…", () => { hud.SetMode(true); hud.SelectBuildTool("furniture"); }, "Open the furniture catalogue"));
         Body.AddChild(row1);
         var row2 = Ui.HBox(6);
         _closeToggle = Ui.Button("Close room", ToggleClosed);

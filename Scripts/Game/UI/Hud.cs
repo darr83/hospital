@@ -10,7 +10,7 @@ using Godot;
 namespace BlueprintHospital.Game.UI;
 
 /// <summary>
-/// The in-game interface: top bar (clock, speed, money), bottom toolbar, alerts, and the docks that hold
+/// The in-game interface: top bar (clock, speed, money), floating bottom bar, alerts, and the docks that hold
 /// the build menus, information panels and management windows.
 /// </summary>
 public partial class Hud : CanvasLayer
@@ -26,9 +26,9 @@ public partial class Hud : CanvasLayer
     private Label _clock = null!, _money = null!, _today = null!, _reputation = null!, _patients = null!, _status = null!, _hint = null!;
     private readonly List<Button> _speedButtons = new();
     private VBoxContainer _alerts = null!;
-    private Control _leftDock = null!, _rightDock = null!;
+    private Control _rightDock = null!;
     private CenterContainer _centre = null!;
-    private GameWindow? _left, _right, _window;
+    private GameWindow? _right, _window;
     private PanelContainer? _dialog;
     private double _refreshIn;
     private int _speedBeforePause = 1;
@@ -57,8 +57,6 @@ public partial class Hud : CanvasLayer
         _hint.MouseFilter = Control.MouseFilterEnum.Ignore;
         _root.AddChild(_hint);
 
-        _leftDock = Dock(Control.LayoutPreset.LeftWide, 8, 340);
-        _leftDock.OffsetBottom = -250; // leaves room for alerts underneath
         _rightDock = Dock(Control.LayoutPreset.RightWide, -408, 400);
 
         _centre = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -68,12 +66,13 @@ public partial class Hud : CanvasLayer
         _alerts = Ui.VBox(4);
         _alerts.MouseFilter = Control.MouseFilterEnum.Ignore;
         _alerts.Alignment = BoxContainer.AlignmentMode.End;
-        // Bottom-left, clear of the management windows in the middle of the screen.
-        _alerts.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
+        // Top-left under the header, clear of the floating bar and the windows in the middle.
+        _alerts.Alignment = BoxContainer.AlignmentMode.Begin;
+        _alerts.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         _alerts.OffsetLeft = 8;
         _alerts.OffsetRight = 292;
-        _alerts.OffsetBottom = -66;
-        _alerts.OffsetTop = -420;
+        _alerts.OffsetTop = 58;
+        _alerts.OffsetBottom = 420;
         _root.AddChild(_alerts);
 
         _sim.Events.Subscribe<AlertEvent>(e => Alert(e.Message, e.Level));
@@ -141,37 +140,7 @@ public partial class Hud : CanvasLayer
         row.AddChild(_reputation);
         _status = Ui.Label("", 14);
         row.AddChild(_status);
-    }
-
-    private void BuildBottomBar()
-    {
-        var bar = new PanelContainer();
-        bar.AddThemeStyleboxOverride("panel", Ui.BarBox(false));
-        bar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide, Control.LayoutPresetMode.Minsize);
-        bar.GrowVertical = Control.GrowDirection.Begin;
-        _root.AddChild(bar);
-        var row = Ui.HBox(8);
-        bar.AddChild(row);
-
-        Button Tool(string text, Action action, string tip)
-        {
-            var b = Ui.Button(text, action, tip);
-            b.CustomMinimumSize = new Vector2(112, 38);
-            row.AddChild(b);
-            return b;
-        }
-
-        Tool("Build rooms", () => ToggleLeft<BuildPanel>(() => new BuildPanel(_sim)), "Corridors and rooms (B)");
-        Tool("Furniture", () => ToggleLeft<FurniturePanel>(() => new FurniturePanel(_sim)), "Furniture and equipment catalogue (F)");
-        Tool("Doors", () => { CloseLeft(); GameRoot.I.Tools!.StartDoor(); }, "Add or remove doors on walls");
-        Tool("Demolish", () => { CloseLeft(); GameRoot.I.Tools!.StartDemolish(); }, "Demolish a room or corridor");
-        row.AddChild(new VSeparator());
-        Tool("Staff", () => ToggleWindow<StaffWindow>(() => new StaffWindow(_sim)), "Hire and assign staff");
-        Tool("Patients", () => ToggleWindow<PatientsWindow>(() => new PatientsWindow(_sim)), "Patients on site, their symptoms, tests and diagnosis");
-        Tool("Departments", () => ToggleWindow<DepartmentsWindow>(() => new DepartmentsWindow(_sim)), "Department checklists and clinical policy");
-        Tool("Finance", () => ToggleWindow<FinanceWindow>(() => new FinanceWindow(_sim)), "Income, costs and daily accounts");
-        row.AddChild(Ui.Spacer());
-        Tool("Menu", () => GameRoot.I.Menu.ShowPause(), "Save, load and quit (Esc)");
+        row.AddChild(Ui.Button("Menu", () => GameRoot.I.Menu.ShowPause(), "Save, load and quit (Esc)"));
     }
 
     private void SetSpeed(int index)
@@ -188,7 +157,6 @@ public partial class Hud : CanvasLayer
         if (_refreshIn > 0) return;
         _refreshIn = 0.4;
         RefreshTopBar();
-        if (_left != null && IsInstanceValid(_left)) _left.Refresh();
         if (_right != null && IsInstanceValid(_right)) _right.Refresh();
         if (_window != null && IsInstanceValid(_window)) _window.Refresh();
     }
@@ -246,24 +214,6 @@ public partial class Hud : CanvasLayer
     }
 
     // ---------------------------------------------------------------- docks and windows
-
-    private void ToggleLeft<T>(Func<GameWindow> create) where T : GameWindow
-    {
-        bool wasOpen = _left is T && IsInstanceValid(_left);
-        CloseLeft();
-        if (wasOpen) return;
-        _left = create();
-        _left.Closed += () => GameRoot.I.Tools?.Cancel();
-        _leftDock.AddChild(_left);
-    }
-
-    public void ShowBuildPanel() => ToggleLeft<BuildPanel>(() => new BuildPanel(_sim));
-
-    public void CloseLeft()
-    {
-        if (_left != null && IsInstanceValid(_left)) _left.Close();
-        _left = null;
-    }
 
     public void OpenRight(GameWindow window)
     {
@@ -449,8 +399,9 @@ public partial class Hud : CanvasLayer
             case Key.Key2: SetSpeed(2); break;
             case Key.Key3: SetSpeed(3); break;
             case Key.Key4: SetSpeed(4); break;
-            case Key.B: ToggleLeft<BuildPanel>(() => new BuildPanel(_sim)); break;
-            case Key.F: ToggleLeft<FurniturePanel>(() => new FurniturePanel(_sim)); break;
+            case Key.B: SetMode(true); SelectBuildTool("rooms"); break;
+            case Key.F: SetMode(true); SelectBuildTool("furniture"); break;
+            case Key.Tab: SetMode(!BuildMode); break;
             case Key.G:
                 if (GameRoot.I.Map is { } map)
                 {
@@ -464,7 +415,7 @@ public partial class Hud : CanvasLayer
                 else if (GameRoot.I.Tools is { Active: true } tools) { tools.Cancel(); CloseLeft(); }
                 else if (_window != null && IsInstanceValid(_window)) CloseWindow();
                 else if (_right != null && IsInstanceValid(_right)) CloseRight();
-                else if (_left != null && IsInstanceValid(_left)) CloseLeft();
+                else if (_buildTool != "") CloseLeft();
                 else GameRoot.I.Menu.ShowPause();
                 break;
             default: return;

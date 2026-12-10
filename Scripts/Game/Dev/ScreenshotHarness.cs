@@ -64,6 +64,25 @@ public partial class ScreenshotHarness : Node
         await Frames(2);
     }
 
+    private static Button? FindButton(Node node, string text)
+    {
+        if (node is Button b && b.Text == text && b.IsVisibleInTree()) return b;
+        foreach (var child in node.GetChildren())
+            if (FindButton(child, text) is { } found) return found;
+        return null;
+    }
+
+    /// <summary>Clicks an on-screen button by its label with the real mouse.</summary>
+    private async Task Click(string text)
+    {
+        var button = FindButton(GameRoot.I.Hud!, text);
+        if (button == null) { GD.Print("input check: no button called ", text); return; }
+        var centre = button.GetGlobalRect().GetCenter();
+        await Mouse(centre, true);
+        await Mouse(centre, false);
+        await Frames(4);
+    }
+
     private async Task Run()
     {
         try
@@ -164,6 +183,23 @@ public partial class ScreenshotHarness : Node
         await Shot("phase2_built_and_room_checklist");
 
         hud.CloseRight();
+
+        // The floating bar: Build mode trays and Play mode screens, clicked with the real mouse.
+        await Click("Build");
+        await Click("Rooms");
+        GD.Print("input check: bar Build > Rooms -> mode build=", hud.BuildMode, " tool=", hud.BuildTool);
+        await Shot("bar_build_mode_rooms");
+        await Click("Triage\nmin 3 × 3 m\n£2,000 + £480/m²");
+        GD.Print("input check: room card started tool = ", tools.Mode);
+        await Click("Furniture");
+        await Click("Beds");
+        GD.Print("input check: bar Furniture -> tool=", hud.BuildTool);
+        await Shot("bar_build_mode_furniture");
+        await Click("Play");
+        GD.Print("input check: bar Play -> mode build=", hud.BuildMode);
+        await Click("Finance");
+        await Shot("bar_play_mode");
+        hud.CloseWindow();
 
         // Doors, furniture and selection through real mouse clicks.
         int doorsBefore = sim.State.Doors.Count;

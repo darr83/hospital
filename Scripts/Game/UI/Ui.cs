@@ -76,6 +76,20 @@ public static class Ui
         return box;
     }
 
+    /// <summary>The button look for one state, with a wider left margin (used by catalogue cards).</summary>
+    public static StyleBoxFlat ButtonStyle(string state, int leftMargin)
+    {
+        var box = state switch
+        {
+            "hover" => ButtonBox(P.ButtonHover, P.Accent),
+            "pressed" or "hover_pressed" => ButtonBox(P.Accent, P.Accent),
+            "disabled" => ButtonBox(new Color(P.Button, 0.55f), new Color(P.ButtonBorder, 0.5f)),
+            _ => ButtonBox(P.Button, P.ButtonBorder)
+        };
+        box.ContentMarginLeft = leftMargin;
+        return box;
+    }
+
     private static ImageTexture CheckIcon(bool on)
     {
         const int n = 18;
@@ -157,7 +171,7 @@ public static class Ui
         grabber.ContentMarginTop = grabber.ContentMarginBottom = 4;
         foreach (string type in new[] { "VScrollBar", "HScrollBar" })
         {
-            t.SetStylebox("scroll", type, Box(new Color(P.Border, 0.35f), 4, 0));
+            t.SetStylebox("scroll", type, Box(new Color(P.Border, 0.35f), 4, 4));
             t.SetStylebox("grabber", type, grabber);
             t.SetStylebox("grabber_highlight", type, grabber);
             t.SetStylebox("grabber_pressed", type, grabber);
