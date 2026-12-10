@@ -34,7 +34,8 @@ with the same commands the player uses and saves a picture of each stage.
 | 2 | Foundations (lay slabs ahead, or rooms lay their own on bare ground), drag-to-size rooms with live size/cost/validation and confirm, Basic/Standard/Advanced quality, auto and manual furnishing, doors, resize with furniture warning, demolish, room checklists and statuses | Done |
 | 3 | A&E: 13 room types, recruitment (grade, speciality pop-up, candidates), assignment, patients, triage, diagnosis, tests, treatment, outcomes, finance, reputation | Done (see known issues) |
 | 4 | Staff: day and night shifts (12 hours, `Data/Settings/staffing.json`), cover per shift for every post, fatigue and breaks in the staff rooms, morale with reasons, pay-rise requests, sickness, resignations; shift cover screen | Done |
-| 5 to 13 | Later departments and systems from the brief | Not started |
+| 5 | Department system: unlock milestones and dependencies from data, Departments screen with progress, Shared Facilities (staff room, toilets, café, waiting area, vending machines, cleanliness and cleaners), HR office, Finance office with department profit and loss, breakdowns, forecast and advice | Done |
+| 6 to 13 | Later departments and systems from the brief | Not started |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -57,15 +58,45 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 17 automated tests, including day/night handover (the night nurse takes over the triage desk),
+`Tests/` holds 22 automated tests, including department unlocks and dependencies, shared facility errands,
+cleaning and café income, HR effects, department accounts that add up, day-only offices needing no night cover, day/night handover (the night nurse takes over the triage desk),
 fatigue slowing work and breaks restoring it, pay-rise requests and resignations, migrating v2 saves to shifts, foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
 (troponin separates heart attack from angina), save round trip with identical replay, rejection of
 newer or broken saves, and a three-day run of a complete staffed A&E.
 
-Latest three-day run (day team of 11, night team of 9): 263 arrivals, 242 completed care, 3 left
-without being seen, 12 transferred out, 0 deaths, 246 of 253 diagnoses correct, average wait 71
-minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+Latest three-day run (day team of 12, night team of 10, now with a cleaner on each): 255 arrivals,
+237 completed care, 6 left without being seen, 17 transferred out, 1 death, 241 of 246 diagnoses
+correct, average wait 78 minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+
+## Departments (phase 5)
+
+- Each department's `unlockMilestones` (in `Data/Departments/*.json`) lists conditions: another
+  department operational or unlocked, patients treated, arrivals, reputation, bank balance, staff
+  employed, operational rooms, or days run. All must be met. Checked every ten game minutes. Unlocking
+  only makes rooms and roles available; it never builds anything.
+- `dependencies` must be operational for a department to be operational (Shared depends on A&E, Radiology
+  and Pharmacy on A&E, Inpatient on both, and so on up the brief's stages).
+- Departments with no rooms in this build show "Coming in a later update" with their milestones, and
+  never unlock early.
+- Shared Facilities and Management unlocks at A&E operational, 25 patients treated and reputation 45.
+  Operational with a Staff Room and at least one toilet. Rooms: `Data/Rooms/shared.json`, furniture
+  `Data/Furniture/shared.json`, tuning `Data/Settings/shared_facilities.json`.
+- Waiting patients (not triage 1 or 2) pop out to a toilet, the café (day only, needs the catering
+  assistant at the counter) or a vending machine, then return to their seat. No toilets costs
+  satisfaction; café and vending earn money. Tracked rooms (shared rooms and the A&E waiting room) get
+  dirty with use; cleaners (hospital-wide, always hireable) clean below 70%. Below 15% a toilet or café
+  is out of use. Dirty waiting rooms lower satisfaction and average cleanliness nudges reputation daily.
+- A Staff Room becomes everyone's break room: faster recovery and a bigger morale lift.
+- HR office (operational): morale +5, missed-break penalty halved, fatigue on shift -8%, sickness -25%,
+  pay rise asks a third smaller, resignations halved, 2 extra and better candidates per search, daily
+  at-risk warning and the HR report tab on the Staff screen.
+- Finance office (operational): Finance screen tabs for department profit and loss, revenue and costs,
+  staff costs, 7-day cash forecast and advice. Income and running costs are recorded per department
+  (salaries by the person's department, utilities and upkeep by room); building and equipment are
+  investments, kept out of profit and loss.
+- Rooms can be limited to shifts (`shifts` in room data): HR, Finance and the café are day-only, so they
+  need no night cover and office staff are hired onto days.
 
 ## Staff welfare (phase 4)
 

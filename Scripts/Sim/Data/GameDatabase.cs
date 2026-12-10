@@ -25,6 +25,7 @@ public sealed class GameDatabase
     public GameSettings Settings { get; private set; } = new();
     public NameLists Names { get; private set; } = new();
     public StaffingSettings Staffing { get; private set; } = new();
+    public SharedFacilitySettings SharedFacilities { get; private set; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
     public List<QualityLevelDefinition> QualityOrdered { get; } = new();
     public Dictionary<string, FurnitureDefinition> Furniture { get; } = new();
@@ -52,6 +53,7 @@ public sealed class GameDatabase
         db.Settings = LoadSingle<GameSettings>(source, "Settings", "game_settings.json", problems) ?? new GameSettings();
         db.Names = LoadSingle<NameLists>(source, "Settings", "names.json", problems) ?? new NameLists();
         db.Staffing = LoadSingle<StaffingSettings>(source, "Settings", "staffing.json", problems) ?? new StaffingSettings();
+        db.SharedFacilities = LoadSingle<SharedFacilitySettings>(source, "Settings", "shared_facilities.json", problems) ?? new SharedFacilitySettings();
         foreach (var q in LoadSingle<List<QualityLevelDefinition>>(source, "Settings", "quality_levels.json", problems) ?? new())
         {
             db.Quality[q.Id] = q;

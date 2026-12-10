@@ -5,7 +5,6 @@
     "description": "Accident & Emergency. The foundation of the hospital: walk-in and ambulance patients are registered, triaged, assessed, treated and discharged.",
     "stage": 1,
     "unlockedAtStart": true,
-    "unlockRequirements": [],
     "requiredRooms": [
       [
         "ae_reception"

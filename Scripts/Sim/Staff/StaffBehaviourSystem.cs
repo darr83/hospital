@@ -20,7 +20,7 @@ public sealed class StaffBehaviourSystem
             if (staff.Duty != StaffDuty.OnDuty) continue;
             if (staff.RoomId != 0) GoToStation(staff);
             else if (staff.DepartmentId != "") GoToBase(staff);
-            else if (_sim.Db.Roles[staff.RoleId].Departments.Contains("*") && _sim.Db.Roles[staff.RoleId].Kind == "other") WaitInCorridor(staff);
+            else if (_sim.Assignment.IsHospitalWide(staff)) WaitInCorridor(staff);
         }
     }
 

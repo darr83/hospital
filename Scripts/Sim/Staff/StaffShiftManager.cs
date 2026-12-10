@@ -46,8 +46,14 @@ public sealed class StaffShiftManager
     public double MinutesOnShift(StaffMember s) => (_sim.State.TimeSeconds - s.ShiftStartedAt) / 60.0;
 
     /// <summary>The shift with the fewest people in this role, so new starters fill the thinner team.</summary>
-    public string BalancedShift(string roleId) =>
-        Shifts.OrderBy(sh => _sim.State.Staff.Count(s => s.RoleId == roleId && s.Shift == sh.Id)).First().Id;
+    public string BalancedShift(string roleId)
+    {
+        // Office roles only work the shifts their rooms are open (HR and Finance are day work).
+        var rooms = _sim.Db.Rooms.Values.Where(r => r.StationedStaff.Any(q => q.AnyOf.Any(m => m.RoleId == roleId))).ToList();
+        var allowed = Shifts.Where(sh => rooms.Count == 0 || rooms.Any(r => StaffAssignmentManager.RoomNeedsShift(r, sh.Id))).ToList();
+        if (allowed.Count == 0) allowed = Shifts.ToList();
+        return allowed.OrderBy(sh => _sim.State.Staff.Count(s => s.RoleId == roleId && s.Shift == sh.Id)).First().Id;
+    }
 
     public void UpdateMinute()
     {
@@ -93,6 +99,7 @@ public sealed class StaffShiftManager
     {
         double tired = Math.Clamp((Math.Max(s.Fatigue, s.AverageFatigueYesterday) - 40) / 60, 0, 1);
         double chance = Cfg.BaseSicknessChancePerShift + Cfg.FatigueSicknessChancePerShift * tired + (s.Morale < 30 ? 0.01 : 0);
+        if (_sim.Offices.HrActive) chance *= _sim.Db.SharedFacilities.HrSicknessMultiplier;
         if (!_sim.Rng.Chance(chance)) return false;
         int days = _sim.Rng.Range(Cfg.SickDaysMin, Cfg.SickDaysMax + 1);
         s.Duty = StaffDuty.Sick;

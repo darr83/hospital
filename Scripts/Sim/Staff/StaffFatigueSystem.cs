@@ -40,6 +40,8 @@ public sealed class StaffFatigueSystem
     public void UpdateMinute()
     {
         long now = _sim.State.TimeSeconds;
+        bool hr = _sim.Offices.HrActive;
+        var staffRoom = StaffRoom();
         foreach (var s in _sim.State.Staff)
         {
             switch (s.Duty)
@@ -51,13 +53,16 @@ public sealed class StaffFatigueSystem
                         : task.State == TaskState.InProgress ? Cfg.FatiguePerMinuteWorking
                         : (Cfg.FatiguePerMinuteWorking + Cfg.FatiguePerMinuteIdle) / 2;
                     if (_sim.Shifts.IsNight(s)) rate *= Cfg.NightFatigueMultiplier;
+                    if (hr) rate *= _sim.Db.SharedFacilities.HrFatigueMultiplier;
                     s.Fatigue += rate;
                     break;
                 }
                 case StaffDuty.OnBreak:
                     var room = BreakRoom(s);
                     bool inStaffRoom = room != null && _sim.Grid.RoomIdAt(s.Tile.X, s.Tile.Y) == room.Id;
-                    s.Fatigue -= inStaffRoom ? Cfg.FatigueRecoveryPerMinuteBreak : Cfg.FatigueRecoveryPerMinuteBreakNoStaffRoom;
+                    double recovery = inStaffRoom ? Cfg.FatigueRecoveryPerMinuteBreak : Cfg.FatigueRecoveryPerMinuteBreakNoStaffRoom;
+                    if (inStaffRoom && room == staffRoom) recovery *= _sim.Db.SharedFacilities.StaffRoomRecoveryMultiplier;
+                    s.Fatigue -= recovery;
                     if (now >= s.BreakEndsAt)
                     {
                         s.Duty = StaffDuty.OnDuty;
@@ -117,8 +122,12 @@ public sealed class StaffFatigueSystem
         return working > 0 && onBreak < working;
     }
 
+    /// <summary>The nearest working Staff Room, or null.</summary>
+    public Room? StaffRoom() => _sim.State.Rooms.FirstOrDefault(r => r.Status == RoomStatus.Operational && _sim.Db.Rooms[r.DefId].Function == "staff_room");
+
     public void StartBreak(StaffMember s)
     {
+        if (BreakRoom(s) is { } room && _sim.Db.Rooms[room.DefId].TracksCleanliness) _sim.Amenities.RecordUse(room, 0.6);
         s.Duty = StaffDuty.OnBreak;
         s.BreakEndsAt = _sim.State.TimeSeconds + Cfg.BreakMinutes * 60L;
         s.BreaksTaken++;
@@ -126,9 +135,14 @@ public sealed class StaffFatigueSystem
         _sim.Events.Publish(new StaffChangedEvent());
     }
 
-    /// <summary>Doctors rest in the doctors' office, everyone else in the nurses' room; their own department's first.</summary>
+    /// <summary>
+    /// A proper Staff Room if there is one; otherwise doctors rest in the doctors' office and everyone else in the
+    /// nurses' room, their own department's first.
+    /// </summary>
     public Room? BreakRoom(StaffMember s)
     {
+        var staffRoom = StaffRoom();
+        if (staffRoom != null) return staffRoom;
         string function = _sim.Db.Roles[s.RoleId].Kind == "doctor" ? "doctor_base" : "nurse_base";
         var rooms = _sim.State.Rooms.Where(r => r.Status != RoomStatus.UnderConstruction && _sim.Db.Rooms[r.DefId].Function == function).ToList();
         return rooms.FirstOrDefault(r => _sim.Db.Rooms[r.DefId].DepartmentId == s.DepartmentId) ?? rooms.FirstOrDefault();

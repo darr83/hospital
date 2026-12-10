@@ -48,6 +48,13 @@ public static class FurnitureArt
                 case "hand_sink": Sink(p); break;
                 case "supply_trolley": Trolley(p, 0.7f, 0.5f, H("#e5eaef")); break;
                 case "medicine_cabinet": MedCabinet(p, w, h); break;
+                case "toilet": Toilet(p); break;
+                case "cafe_counter": CafeCounter(p, w, h); break;
+                case "cafe_table": CafeTable(p); break;
+                case "vending_machine": Vending(p); break;
+                case "kitchenette": Kitchenette(p, w, h); break;
+                case "coffee_table": CoffeeTable(p); break;
+                case "water_cooler": WaterCooler(p); break;
                 default: Generic(p, def, w, h); break;
             }
             if (f.Quality == "advanced") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#ffd54a"));
@@ -315,5 +322,91 @@ public static class FurnitureArt
         p.R(-0.04f, -0.13f, 0.08f, 0.26f, 0, H("#2e7d32"), 0, false);
         p.R(-0.13f, -0.04f, 0.26f, 0.08f, 0, H("#2e7d32"), 0, false);
         p.R(w / 2 - 0.22f, -0.05f, 0.04f, 0.1f, 0.01f, H("#8a8f98"), 0, false);
+    }
+
+    // ---------------------------------------------------------------- shared facilities
+
+    /// <summary>Cistern against the wall at the top, the bowl facing the user below.</summary>
+    private static void Toilet(Painter p)
+    {
+        p.R(-0.4f, -0.44f, 0.8f, 0.86f, 0.03f, new Color(0.35f, 0.42f, 0.5f, 0.1f), 0, false); // cubicle floor shade
+        p.R(-0.46f, -0.46f, 0.04f, 0.9f, 0.01f, H("#9aa6b2"), 0, false); // partition
+        p.R(-0.22f, -0.42f, 0.44f, 0.18f, 0.04f, H("#f4f6f8"), 5);
+        p.C(0, -0.33f, 0.035f, H("#b8c2cc"), false, false);
+        p.E(0, 0.02f, 0.19f, 0.25f, H("#f7f9fa"), true);
+        p.E(0, 0.04f, 0.12f, 0.17f, H("#cfe3ef"), false, false);
+        p.R(-0.2f, -0.24f, 0.4f, 0.06f, 0.02f, H("#dfe5ea"), 0, false);
+    }
+
+    private static void CafeCounter(Painter p, float w, float h)
+    {
+        float dh = Math.Min(0.75f, h - 0.1f);
+        p.R(-w / 2 + 0.05f, -dh / 2, w - 0.1f, dh, 0.05f, H("#7a4b2a"), 6);
+        p.R(-w / 2 + 0.08f, -dh / 2 + 0.04f, w - 0.16f, dh - 0.2f, 0.04f, H("#e8dccb"));
+        p.R(-w / 2 + 0.05f, dh / 2 - 0.14f, w - 0.1f, 0.14f, 0.03f, H("#c26a1b"));
+        // Coffee machine, till and a cake display.
+        p.R(-w / 2 + 0.2f, -dh / 2 + 0.08f, 0.55f, 0.32f, 0.04f, H("#3a3f47"));
+        p.C(-w / 2 + 0.34f, -dh / 2 + 0.24f, 0.06f, H("#c0c6cd"), false, false);
+        p.C(-w / 2 + 0.6f, -dh / 2 + 0.24f, 0.06f, H("#c0c6cd"), false, false);
+        p.R(-0.15f, -dh / 2 + 0.1f, 0.3f, 0.22f, 0.03f, H("#2e333a"));
+        p.R(-0.1f, -dh / 2 + 0.13f, 0.2f, 0.08f, 0.01f, H("#8fd18a"), 0, false);
+        p.R(w / 2 - 0.95f, -dh / 2 + 0.07f, 0.7f, 0.36f, 0.06f, new Color(0.8f, 0.92f, 1f, 0.55f));
+        for (int i = 0; i < 4; i++) p.C(w / 2 - 0.82f + i * 0.15f, -dh / 2 + 0.25f, 0.055f, i % 2 == 0 ? H("#c98a4b") : H("#e5b36b"), false, false);
+        for (int i = 0; i < 3; i++) p.C(-0.55f + i * 0.12f, dh / 2 - 0.3f, 0.045f, Colors.White, false);
+    }
+
+    private static void CafeTable(Painter p)
+    {
+        var seat = H("#b5562b");
+        Chair(p, -0.3f, 0, 270, seat, arms: false);
+        Chair(p, 0.3f, 0, 90, seat, arms: false);
+        p.C(0, 0, 0.26f, H("#d9b98d"), true);
+        p.C(0, 0, 0.2f, H("#e6cba5"), false, false);
+        p.C(-0.06f, -0.04f, 0.045f, Colors.White, false);
+        p.C(0.08f, 0.05f, 0.045f, Colors.White, false);
+    }
+
+    /// <summary>Glass front facing the user below.</summary>
+    private static void Vending(Painter p)
+    {
+        p.R(-0.42f, -0.4f, 0.84f, 0.72f, 0.04f, H("#c62828"), 8);
+        p.R(-0.36f, -0.34f, 0.5f, 0.6f, 0.03f, new Color(0.78f, 0.9f, 1f, 0.85f));
+        for (int r = 0; r < 4; r++)
+            for (int c = 0; c < 3; c++)
+                p.R(-0.33f + c * 0.15f, -0.31f + r * 0.14f, 0.11f, 0.09f, 0.02f, (r + c) % 3 == 0 ? H("#ffb300") : (r + c) % 3 == 1 ? H("#43a047") : H("#1e88e5"), 0, false);
+        p.R(0.18f, -0.3f, 0.18f, 0.22f, 0.02f, H("#263238"));
+        p.R(0.21f, -0.26f, 0.12f, 0.06f, 0.01f, H("#80deea"), 0, false);
+        p.R(-0.3f, 0.27f, 0.44f, 0.06f, 0.02f, H("#3e0f0f"), 0, false);
+    }
+
+    private static void Kitchenette(Painter p, float w, float h)
+    {
+        float dh = Math.Min(0.65f, h - 0.1f);
+        p.R(-w / 2 + 0.04f, -h / 2 + 0.05f, w - 0.08f, dh, 0.03f, H("#eceff1"), 6);
+        p.R(-w / 2 + 0.04f, -h / 2 + 0.05f, w - 0.08f, 0.06f, 0.01f, H("#90a4ae"), 0, false);
+        p.R(-w / 2 + 0.15f, -h / 2 + 0.16f, 0.5f, 0.34f, 0.05f, H("#cfd8dc"));
+        p.E(-w / 2 + 0.4f, -h / 2 + 0.33f, 0.17f, 0.11f, H("#b0bec5"), false, false);
+        p.R(-0.05f, -h / 2 + 0.14f, 0.42f, 0.3f, 0.03f, H("#37474f"));
+        p.R(0.0f, -h / 2 + 0.18f, 0.28f, 0.2f, 0.02f, H("#263238"), 0, false);
+        p.C(w / 2 - 0.3f, -h / 2 + 0.3f, 0.1f, H("#e53935"), false);
+        p.C(w / 2 - 0.55f, -h / 2 + 0.42f, 0.05f, Colors.White, false);
+        p.C(w / 2 - 0.45f, -h / 2 + 0.45f, 0.05f, H("#ffcc80"), false);
+    }
+
+    private static void CoffeeTable(Painter p)
+    {
+        p.R(-0.36f, -0.26f, 0.72f, 0.52f, 0.06f, H("#a1887f"), 6);
+        p.R(-0.32f, -0.22f, 0.64f, 0.44f, 0.05f, H("#bcaaa4"), 0, false);
+        Papers(p, -0.1f, 0, 12);
+        p.C(0.17f, 0.06f, 0.06f, Colors.White, false);
+    }
+
+    private static void WaterCooler(Painter p)
+    {
+        p.R(-0.2f, -0.2f, 0.4f, 0.4f, 0.05f, H("#eceff1"), 5);
+        p.C(0, -0.02f, 0.16f, new Color(0.56f, 0.79f, 0.98f, 0.9f));
+        p.C(-0.05f, -0.07f, 0.05f, new Color(1, 1, 1, 0.6f), false, false);
+        p.R(-0.1f, 0.12f, 0.08f, 0.05f, 0.01f, H("#1e88e5"), 0, false);
+        p.R(0.02f, 0.12f, 0.08f, 0.05f, 0.01f, H("#e53935"), 0, false);
     }
 }

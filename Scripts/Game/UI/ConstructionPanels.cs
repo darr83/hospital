@@ -88,6 +88,9 @@ public partial class RoomPanel : GameWindow
             $"[color={Ui.Hex(Ui.Muted)}]{def.Description}[/color]",
             $"Size: {room.W} × {room.H} m ({room.W * room.H} m²)    Quality: {_sim.Db.QualityOrDefault(room.Quality).Name}",
             $"Status: [b][color={Ui.Hex(statusColor)}]{RoomOperationalSystem.StatusText(report.Status)}[/color][/b]",
+            def.TracksCleanliness
+                ? $"Cleanliness: [color={Ui.Hex(room.Cleanliness >= 70 ? Ui.Good : room.Cleanliness >= 40 ? Ui.Warn : Ui.Bad)}]{Sim.Shared.AmenitySystem.CleanlinessLabel(room.Cleanliness)} ({room.Cleanliness:F0}%)[/color]    Used {room.UsesToday} times today"
+                : "",
             "",
             "[b]Checklist[/b]"
         };

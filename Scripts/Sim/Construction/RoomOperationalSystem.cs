@@ -56,11 +56,12 @@ public sealed class RoomOperationalSystem
         // in red but does not close the room (it simply has nobody there during those hours).
         bool staffOk = true;
         var shifts = _sim.Shifts.Shifts;
+        var open = shifts.Where(sh => StaffAssignmentManager.RoomNeedsShift(def, sh.Id)).ToList();
         void AddStaffLine(string label, int need, System.Func<StaffMember, bool> member)
         {
-            var have = shifts.Select(sh => _sim.State.Staff.Count(s => s.Shift == sh.Id && member(s))).ToArray();
+            var have = open.Select(sh => _sim.State.Staff.Count(s => s.Shift == sh.Id && member(s))).ToArray();
             staffOk &= have.Any(h => h >= need);
-            string per = string.Join(", ", shifts.Select((sh, i) => $"{sh.Name.ToLowerInvariant()}s {have[i]}/{need}"));
+            string per = string.Join(", ", open.Select((sh, i) => $"{sh.Name.ToLowerInvariant()}s {have[i]}/{need}"));
             report.Items.Add(new ChecklistItem($"{label}: {per}", have.All(h => h >= need)));
         }
         foreach (var req in def.StationedStaff)

@@ -84,7 +84,7 @@ public partial class Hud
             CloseWindow();
             AddBuildTool("foundations", "Foundations\n& corridors", "Lay foundations and build corridors (B)");
             foreach (var dept in _sim.Db.Departments.Values.Where(d => _sim.Departments.IsUnlocked(d.Id)).OrderBy(d => d.Stage))
-                AddBuildTool("dept:" + dept.Id, dept.Name, $"{dept.Name} rooms");
+                AddBuildTool("dept:" + dept.Id, dept.Name.Replace(" and ", "\n& "), $"{dept.Name} rooms");
             int locked = _sim.Db.Departments.Values.Count(d => !_sim.Departments.IsUnlocked(d.Id));
             if (locked > 0) AddBuildTool("locked", $"Locked ({locked})", "Departments that unlock as the hospital grows");
             var divider = new VSeparator();
@@ -227,15 +227,25 @@ public partial class Hud
     private void OpenLockedTray()
     {
         var tray = OpenTray();
-        tray.AddChild(Ui.Label("These departments unlock as the hospital grows. Their rooms arrive in later phases.", 13, Ui.Muted));
+        tray.AddChild(Ui.Label("Departments unlock as the hospital grows. Click one to see every milestone on the Departments screen.", 13, Ui.Muted));
         var locked = _sim.Db.Departments.Values.Where(d => !_sim.Departments.IsUnlocked(d.Id)).OrderBy(d => d.Stage).ToList();
-        var cards = CardStrip(tray, locked.Count, 170);
+        var cards = CardStrip(tray, locked.Count, 190);
         var group = new ButtonGroup();
         foreach (var dept in locked)
         {
-            var card = Card($"{dept.Name}\nStage {dept.Stage}\nLocked", $"{dept.Description} Unlocks after: {string.Join(", ", dept.UnlockRequirements)}.",
-                Ui.Muted, 170, group, () => { });
-            card.Disabled = true;
+            var milestones = _sim.Departments.Milestones(dept);
+            int met = milestones.Count(m => m.Met);
+            string next = milestones.FirstOrDefault(m => !m.Met).Label ?? "";
+            string status = !_sim.Departments.IsAvailable(dept.Id) ? "In a later update" : $"{met}/{milestones.Count} milestones";
+            string tip = dept.Description + "\n\nTo unlock:\n" + string.Join("\n", milestones.Select(m =>
+                $"{(m.Met ? "✔" : "✘")} {m.Label}" + (m.Target > 1 && !m.Met ? $" ({m.Current:N0} of {m.Target:N0})" : "")));
+            string id = dept.Id;
+            var card = Card($"{dept.Name}\nStage {dept.Stage}: {status}\n{(next != "" ? "Next: " + next : "")}", tip,
+                _sim.Departments.IsAvailable(dept.Id) ? Ui.Accent : Ui.Muted, 190, group, () =>
+                {
+                    SetMode(false);
+                    ShowDepartment(id);
+                });
             cards.AddChild(card);
         }
     }
@@ -303,5 +313,19 @@ public partial class Hud
                 $"{where}. Upkeep {Ui.Money(def.MaintenancePerDay)}/day. Click inside a room to place, R rotates.",
                 new Color(def.Color), 170, group, () => GameRoot.I.Tools!.StartPlaceFurniture(id, _furnitureQuality)));
         }
+    }
+
+    /// <summary>Opens the Departments screen on one department (play mode).</summary>
+    public void ShowDepartment(string departmentId)
+    {
+        var w = new DepartmentsWindow(_sim);
+        OpenWindow(w);
+        w.Select(departmentId);
+    }
+
+    /// <summary>Rebuilds the build bar after a department unlocks, keeping the player's mode.</summary>
+    public void OnDepartmentUnlocked()
+    {
+        if (BuildMode) SetMode(true);
     }
 }

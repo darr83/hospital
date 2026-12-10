@@ -1,0 +1,163 @@
+[
+ {
+  "id": "toilet",
+  "name": "Toilet",
+  "category": "Washroom",
+  "width": 1,
+  "height": 1,
+  "cost": 450,
+  "maintenancePerDay": 0.3,
+  "tags": [
+   "toilet"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": 0,
+    "dy": 1,
+    "role": "user"
+   }
+  ],
+  "color": "#f4f6f7",
+  "label": "WC",
+  "comfort": 0,
+  "allowedRooms": [
+   "shared_toilet_male",
+   "shared_toilet_female",
+   "shared_toilet_accessible"
+  ]
+ },
+ {
+  "id": "cafe_counter",
+  "name": "Café Counter",
+  "category": "Catering",
+  "width": 3,
+  "height": 1,
+  "cost": 3200,
+  "maintenancePerDay": 2,
+  "tags": [
+   "cafe_counter"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": 1,
+    "dy": -1,
+    "role": "staff"
+   },
+   {
+    "dx": 1,
+    "dy": 1,
+    "role": "user"
+   }
+  ],
+  "color": "#8d5a35",
+  "label": "Café",
+  "comfort": 0,
+  "allowedRooms": [
+   "shared_cafe"
+  ]
+ },
+ {
+  "id": "cafe_table",
+  "name": "Café Table and Chairs",
+  "category": "Catering",
+  "width": 1,
+  "height": 1,
+  "cost": 260,
+  "maintenancePerDay": 0.1,
+  "tags": [
+   "cafe_seat"
+  ],
+  "blocking": false,
+  "accessOffsets": [],
+  "color": "#b0855a",
+  "label": "",
+  "comfort": 2,
+  "allowedRooms": [
+   "shared_cafe"
+  ]
+ },
+ {
+  "id": "vending_machine",
+  "name": "Vending Machine",
+  "category": "Catering",
+  "width": 1,
+  "height": 1,
+  "cost": 1800,
+  "maintenancePerDay": 1.2,
+  "tags": [
+   "vending",
+   "corridor_ok"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": 0,
+    "dy": 1,
+    "role": "user"
+   }
+  ],
+  "color": "#c62828",
+  "label": "Vend",
+  "comfort": 0
+ },
+ {
+  "id": "kitchenette",
+  "name": "Kitchenette",
+  "category": "Staff facilities",
+  "width": 2,
+  "height": 1,
+  "cost": 1400,
+  "maintenancePerDay": 0.6,
+  "tags": [
+   "kitchenette"
+  ],
+  "blocking": true,
+  "accessOffsets": [
+   {
+    "dx": 0,
+    "dy": 1,
+    "role": "staff"
+   }
+  ],
+  "color": "#e0e0e0",
+  "label": "Kitch",
+  "comfort": 0
+ },
+ {
+  "id": "coffee_table",
+  "name": "Coffee Table",
+  "category": "Staff facilities",
+  "width": 1,
+  "height": 1,
+  "cost": 150,
+  "maintenancePerDay": 0,
+  "tags": [
+   "coffee_table"
+  ],
+  "blocking": true,
+  "accessOffsets": [],
+  "color": "#a1887f",
+  "label": "",
+  "comfort": 0
+ },
+ {
+  "id": "water_cooler",
+  "name": "Water Cooler",
+  "category": "Staff facilities",
+  "width": 1,
+  "height": 1,
+  "cost": 200,
+  "maintenancePerDay": 0.2,
+  "tags": [
+   "water_cooler",
+   "corridor_ok"
+  ],
+  "blocking": true,
+  "accessOffsets": [],
+  "color": "#90caf9",
+  "label": "H2O",
+  "comfort": 0
+ }
+]

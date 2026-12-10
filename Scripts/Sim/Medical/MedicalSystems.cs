@@ -348,7 +348,7 @@ public sealed class PatientOutcomeSystem
 
     public double FinalSatisfaction(Patient p)
     {
-        double s = 75;
+        double s = 75 + Math.Clamp(p.SatisfactionAdjust, -25, 15);
         s -= Math.Min(40, OverTargetRatio(p) * 20);
         if (p.Standing) s -= 5;
         s -= p.ReassessCount * 10;

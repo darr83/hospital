@@ -11,7 +11,7 @@ public readonly record struct MoraleFactor(string Label, double Value);
 /// <summary>
 /// Morale is reviewed once a day. Each person drifts towards a target made of pay, workload, breaks, the staff
 /// room, department conditions, staffing levels and the hospital's reputation. Unhappy staff ask for pay rises
-/// and the most unhappy hand in their notice. HR arrives in a later stage and will soften all of this.
+/// and the most unhappy hand in their notice. An HR office softens all of this.
 /// </summary>
 public sealed class StaffMoraleSystem
 {
@@ -35,10 +35,16 @@ public sealed class StaffMoraleSystem
         double workload = -Math.Clamp(s.AverageFatigueYesterday - 35, 0, 65) * 0.35;
         list.Add(new MoraleFactor("Workload and tiredness", workload));
 
-        list.Add(new MoraleFactor(_sim.Fatigue.BreakRoom(s) != null ? "Has a staff room" : "No staff room", _sim.Fatigue.BreakRoom(s) != null ? 4 : -10));
+        var shared = _sim.Db.SharedFacilities;
+        bool hr = _sim.Offices.HrActive;
+        if (_sim.Fatigue.StaffRoom() != null) list.Add(new MoraleFactor("Proper staff room", shared.StaffRoomMorale));
+        else if (_sim.Fatigue.BreakRoom(s) != null) list.Add(new MoraleFactor("Makeshift staff room", shared.MakeshiftStaffRoomMorale));
+        else list.Add(new MoraleFactor("No staff room", shared.NoStaffRoomMorale));
 
         if (s.MissedBreaksYesterday > 0)
-            list.Add(new MoraleFactor($"Missed breaks ({s.MissedBreaksYesterday})", -Math.Min(16, 4 * s.MissedBreaksYesterday)));
+            list.Add(new MoraleFactor($"Missed breaks ({s.MissedBreaksYesterday})" + (hr ? ", HR follows up" : ""),
+                -Math.Min(16, 4 * s.MissedBreaksYesterday) * (hr ? shared.HrMissedBreakMultiplier : 1)));
+        if (hr) list.Add(new MoraleFactor("HR wellbeing support", shared.HrMoraleBonus));
 
         var deptRooms = _sim.State.Rooms.Where(r => _sim.Db.Rooms[r.DefId].DepartmentId == s.DepartmentId && s.DepartmentId != "").ToList();
         if (deptRooms.Count > 0)
@@ -74,14 +80,17 @@ public sealed class StaffMoraleSystem
             else if (s.PayRiseRequested <= 0 && !s.Leaving && s.Morale < Cfg.PayRiseMoraleThreshold
                      && today - s.LastPayDecisionDay >= Cfg.PayRiseCooldownDays && _sim.Rng.Chance(Cfg.PayRiseRequestChance))
             {
-                s.PayRiseRequested = Math.Max(500, Math.Round(s.Salary * Cfg.PayRiseFraction / 100) * 100);
+                // HR negotiates: asks are smaller when an HR office is open.
+                double fraction = Cfg.PayRiseFraction * (_sim.Offices.HrActive ? _sim.Db.SharedFacilities.HrPayRiseFraction : 1);
+                s.PayRiseRequested = Math.Max(500, Math.Round(s.Salary * fraction / 100) * 100);
                 s.PayRiseRequestedDay = today;
                 _sim.Events.Publish(new AlertEvent(
                     $"{s.Name} ({StaffMatcher.Title(_sim.Db, s)}) is asking for a pay rise of £{s.PayRiseRequested:N0} a year. Answer on the Staff screen.",
                     AlertLevel.Warning));
             }
 
-            if (!s.Leaving && s.Morale < Cfg.ResignMoraleThreshold && _sim.Rng.Chance(Cfg.ResignChancePerDay))
+            double resignChance = Cfg.ResignChancePerDay * (_sim.Offices.HrActive ? _sim.Db.SharedFacilities.HrResignChanceMultiplier : 1);
+            if (!s.Leaving && s.Morale < Cfg.ResignMoraleThreshold && _sim.Rng.Chance(resignChance))
             {
                 s.Leaving = true;
                 s.EmploymentStatus = "Working notice";
@@ -89,6 +98,15 @@ public sealed class StaffMoraleSystem
                 _sim.Events.Publish(new AlertEvent(
                     $"{s.Name} ({StaffMatcher.Title(_sim.Db, s)}) has resigned and will leave after their next shift.", AlertLevel.Problem));
             }
+        }
+        // HR keeps an eye on retention: a warning for anyone heading towards resigning.
+        if (_sim.Offices.HrActive)
+        {
+            var atRisk = AtRisk();
+            if (atRisk.Count > 0)
+                _sim.Events.Publish(new AlertEvent(
+                    $"HR: {atRisk.Count} staff are at risk of leaving ({string.Join(", ", atRisk.Take(3).Select(x => x.Name))}{(atRisk.Count > 3 ? "..." : "")}). See the HR report on the Staff screen.",
+                    AlertLevel.Warning));
         }
         // A contented workforce shows: staff morale nudges the hospital's reputation.
         if (_sim.State.Staff.Count > 0)
@@ -98,6 +116,10 @@ public sealed class StaffMoraleSystem
         }
         _sim.Events.Publish(new StaffChangedEvent());
     }
+
+    /// <summary>Staff whose morale is low enough that they may resign.</summary>
+    public List<StaffMember> AtRisk() => _sim.State.Staff
+        .Where(x => !x.Leaving && x.Morale < _sim.Db.SharedFacilities.HrAtRiskMorale).OrderBy(x => x.Morale).ToList();
 
     public (bool Ok, string Message) AcceptPayRise(int staffId)
     {

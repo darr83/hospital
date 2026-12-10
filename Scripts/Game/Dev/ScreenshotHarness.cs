@@ -360,6 +360,72 @@ public partial class ScreenshotHarness : Node
             await Shot("phase3_angel_wings");
         }
 
+        // ---- Phase 5: departments, shared facilities, HR and Finance.
+        root.Camera.Zoom = Vector2.One;
+        sim.Departments.CheckUnlocks();
+        GD.Print("phase5: shared unlocked by milestones=", sim.Departments.IsUnlocked("shared"), ", treated ", sim.State.Stats.Treated, ", reputation ", sim.State.Reputation.ToString("F1"));
+        hud.ShowDepartment("radiology");
+        await Frames(30);
+        await Shot("phase5_locked_department_progress");
+        hud.CloseWindow();
+        foreach (string line in DemoHospital.BuildShared(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffShared(sim);
+        while (sim.Clock.Hour != 11) sim.RunMinutes(10);
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Shared Facilities\n& Management");
+        GD.Print("input check: bar Shared -> tool=", hud.BuildTool);
+        root.Camera.CentreOn(50, 129);
+        await Frames(10);
+        await Shot("phase5_build_bar_shared");
+        await Click("Play");
+        sim.RunMinutes(60);
+        root.Camera.CentreOn(49, 128.5f);
+        root.Camera.Zoom = new Vector2(1.9f, 1.9f);
+        await Frames(30);
+        await Shot("phase5_shared_wing");
+        root.Camera.CentreOn(45, 130);
+        root.Camera.Zoom = new Vector2(2.6f, 2.6f);
+        await Frames(20);
+        await Shot("phase5_cafe_and_staff_room");
+        root.Camera.CentreOn(55, 128.5f);
+        await Frames(20);
+        await Shot("phase5_toilets_and_offices");
+        var toilet = sim.State.Rooms.First(r => r.DefId == "shared_toilet_female");
+        toilet.Cleanliness = 38;
+        hud.ShowRoom(toilet.Id);
+        await Frames(30);
+        await Shot("phase5_dirty_toilet_panel");
+        hud.CloseRight();
+        root.Camera.Zoom = Vector2.One;
+        root.Camera.CentreOn(70, 129);
+
+        hud.ShowDepartment("shared");
+        await Frames(30);
+        await Shot("phase5_departments_shared");
+        var fin = new FinanceWindow(sim);
+        hud.OpenWindow(fin);
+        fin.ShowTab("departments");
+        await Frames(30);
+        await Shot("phase5_finance_departments");
+        await Click("Advice");
+        GD.Print("input check: Finance Advice tab -> tab=", fin.CurrentTab);
+        await Shot("phase5_finance_advice");
+        fin.ShowTab("forecast");
+        await Frames(10);
+        await Shot("phase5_finance_forecast");
+        fin.ShowTab("staff");
+        await Frames(10);
+        await Shot("phase5_finance_staff_costs");
+        var hrWindow = new StaffWindow(sim);
+        hud.OpenWindow(hrWindow);
+        sim.State.Staff.First(s => s.RoleId == "porter").Morale = 22;
+        await Frames(10);
+        await Click("HR report");
+        await Frames(30);
+        await Shot("phase5_hr_report");
+        hud.CloseWindow();
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

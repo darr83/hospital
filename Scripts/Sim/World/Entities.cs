@@ -16,6 +16,10 @@ public enum RoomStatus
 
 public sealed class Room
 {
+    /// <summary>0 to 100, for rooms that track it. Use makes rooms dirty; cleaners restore them.</summary>
+    public double Cleanliness { get; set; } = 100;
+    public int UsesToday { get; set; }
+    public int UsesYesterday { get; set; }
     public int Id { get; set; }
     public string DefId { get; set; } = "";
     public int X { get; set; }

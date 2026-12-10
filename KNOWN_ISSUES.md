@@ -2,8 +2,12 @@
 
 ## Incomplete by design (later phases of the brief)
 
-- Only the A&E department exists. All other departments, wards, theatres, imaging, pharmacy and
-  outpatient clinics are later phases. Staff roles for them are in the data but cannot be hired yet.
+- A&E and Shared Facilities exist. All other departments, wards, theatres, imaging, pharmacy and
+  outpatient clinics are later phases: the Departments screen shows their unlock milestones, but they
+  stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
+- Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
+  Staff Room but not the toilets or café.
+- Comfort (seat quality) is not yet part of satisfaction.
 - No Mortuary room yet: the porter wheels a covered stretcher to the site exit and the farewell effect
   plays there. It will go to the Mortuary once that room exists.
 - No wards: patients who would be admitted are transferred out (income lost) or discharged.
@@ -15,7 +19,8 @@
   a later phase. Rooms still list them on the checklist as "site supply".
 - Staff work their shift every day (no days off or rotas yet), so a post needs exactly one day and one
   night person. Annual leave and rotas could come with HR.
-- HR, management quality and the HR department's effect on morale wait for the HR stage.
+- HR effects are hospital-wide switches while the office is operational; they do not scale with the
+  HR staff's skill yet.
 - No internal partition walls or windows; walls are derived from room edges.
 - Map art is the approved "Realistic Detailed" style, drawn in code (no image assets yet). Corridor
   wayfinding lines, trees, ambulances and the waiting-room extras from the mockup are not in yet. No sound.

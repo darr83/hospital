@@ -15,7 +15,7 @@ namespace BlueprintHospital.Game.UI;
 public partial class StaffWindow : GameWindow
 {
     private readonly Simulation _sim;
-    private readonly Button _rosterTab, _coverTab, _hireTab;
+    private readonly Button _rosterTab, _coverTab, _hrTab, _hireTab;
     private readonly VBoxContainer _page = Ui.VBox(8);
 
     // Roster page
@@ -29,7 +29,7 @@ public partial class StaffWindow : GameWindow
     private RichTextLabel? _shortages;
     private HBoxContainer? _shiftRow, _payRow;
     private readonly List<Button> _shiftButtons = new();
-    private RichTextLabel? _cover;
+    private RichTextLabel? _cover, _hr;
     private bool _hiring;
 
     public StaffWindow(Simulation sim) : base("Staff", new Vector2(1240, 660))
@@ -38,12 +38,15 @@ public partial class StaffWindow : GameWindow
         var tabs = Ui.HBox(6);
         _rosterTab = Ui.Button("Roster", ShowRoster);
         _coverTab = Ui.Button("Shift cover", ShowCover, "How well each post is covered on days and nights");
+        _hrTab = Ui.Button("HR report", ShowHr, "Morale, retention risks, sickness and pay: in full once an HR office is open");
         _hireTab = Ui.Button("Hire staff", ShowHireRoles);
+        _hrTab.ToggleMode = true;
         _rosterTab.ToggleMode = true;
         _coverTab.ToggleMode = true;
         _hireTab.ToggleMode = true;
         tabs.AddChild(_rosterTab);
         tabs.AddChild(_coverTab);
+        tabs.AddChild(_hrTab);
         tabs.AddChild(_hireTab);
         tabs.AddChild(Ui.Spacer());
         tabs.AddChild(Ui.Button("Auto-assign everyone", () =>
@@ -58,11 +61,13 @@ public partial class StaffWindow : GameWindow
         else ShowRoster();
     }
 
-    private void SetTab(bool hiring, bool cover = false)
+    private void SetTab(bool hiring, bool cover = false, bool hr = false)
     {
         _hiring = hiring;
-        _rosterTab.SetPressedNoSignal(!hiring && !cover);
+        _rosterTab.SetPressedNoSignal(!hiring && !cover && !hr);
         _coverTab.SetPressedNoSignal(cover);
+        _hrTab.SetPressedNoSignal(hr);
+        _hr = null;
         _hireTab.SetPressedNoSignal(hiring);
         Ui.Clear(_page);
         _cover = null;
@@ -172,6 +177,71 @@ public partial class StaffWindow : GameWindow
         Refresh();
     }
 
+    // ---------------------------------------------------------------- HR report
+
+    public void ShowHr()
+    {
+        SetTab(false, hr: true);
+        _hr = Ui.Rich();
+        _hr.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _hr.ScrollActive = true;
+        _page.AddChild(_hr);
+        Refresh();
+    }
+
+    private void RefreshHr()
+    {
+        if (_hr == null) return;
+        var sb = new System.Text.StringBuilder();
+        var staff = _sim.State.Staff;
+        var cfg = _sim.Db.SharedFacilities;
+        if (!_sim.Offices.HrActive)
+        {
+            sb.Append("[font_size=18][b]No HR office yet[/b][/font_size]\n\n");
+            sb.Append("An HR office (Shared Facilities and Management), staffed by an HR manager and an HR officer, would:\n");
+            sb.Append($"•  lift everyone's morale by {cfg.HrMoraleBonus:F0} and soften the hit from missed breaks\n");
+            sb.Append($"•  cut tiredness on shift by {1 - cfg.HrFatigueMultiplier:P0} and sick calls by {1 - cfg.HrSicknessMultiplier:P0}\n");
+            sb.Append($"•  negotiate pay rise requests down by {1 - cfg.HrPayRiseFraction:P0} and halve resignations\n");
+            sb.Append($"•  bring {cfg.HrExtraCandidates} more, better-screened candidates to every search\n");
+            sb.Append("•  warn you each morning about anyone at risk of leaving, with this full report\n\n");
+        }
+        else sb.Append($"[font_size=18][b]HR report[/b][/font_size]   [color={Ui.Hex(Ui.Good)}]HR office open: morale +{cfg.HrMoraleBonus:F0}, smaller pay asks, fewer resignations[/color]\n\n");
+
+        if (staff.Count == 0) { sb.Append("No staff yet."); Set(sb); return; }
+        sb.Append($"[b]Workforce[/b]: {staff.Count} staff, average morale {staff.Average(x => x.Morale):F0} ({StaffPerformance.MoraleLabel(staff.Average(x => x.Morale))}), average fatigue {staff.Average(x => x.Fatigue):F0}\n");
+        sb.Append($"Off sick now: {staff.Count(x => x.Duty == StaffDuty.Sick)}    Sick days so far: {_sim.State.Stats.SickDays}    Working notice: {staff.Count(x => x.Leaving)}    Pay rise requests: {staff.Count(x => x.PayRiseRequested > 0)}\n\n");
+
+        if (!_sim.Offices.HrActive) { sb.Append($"[color={Ui.Hex(Ui.Muted)}]Retention risks and the team breakdown need an HR office.[/color]"); Set(sb); return; }
+
+        var atRisk = _sim.Morale.AtRisk();
+        sb.Append($"[b]At risk of leaving[/b] (morale under {cfg.HrAtRiskMorale:F0})\n");
+        if (atRisk.Count == 0) sb.Append($"[color={Ui.Hex(Ui.Good)}]Nobody at the moment.[/color]\n");
+        foreach (var x in atRisk)
+        {
+            var worst = _sim.Morale.Factors(x).OrderBy(f => f.Value).First();
+            sb.Append($"[color={Ui.Hex(Ui.Bad)}]{x.Name}[/color], {StaffMatcher.Title(_sim.Db, x)}: morale {x.Morale:F0}, biggest worry: {worst.Label.ToLowerInvariant()}\n");
+        }
+        sb.Append("\n[b]By team[/b]\n[table=6][cell][b]Job[/b][/cell][cell][b]  Staff[/b][/cell][cell][b]  Morale[/b][/cell][cell][b]  Fatigue[/b][/cell][cell][b]  Skill[/b][/cell][cell][b]  Missed breaks[/b][/cell]");
+        foreach (var g in staff.GroupBy(x => _sim.Db.Roles[x.RoleId].Name).OrderBy(g => g.Average(x => x.Morale)))
+        {
+            double m = g.Average(x => x.Morale);
+            var c = m < cfg.HrAtRiskMorale ? Ui.Bad : m < 50 ? Ui.Warn : Ui.Good;
+            sb.Append($"[cell]{g.Key}[/cell][cell]  {g.Count()}[/cell][cell]  [color={Ui.Hex(c)}]{m:F0}[/color][/cell][cell]  {g.Average(x => x.Fatigue):F0}[/cell]" +
+                      $"[cell]  {g.Average(x => x.Skill) * 100:F0}%[/cell][cell]  {g.Sum(x => x.MissedBreaksYesterday)}[/cell]");
+        }
+        sb.Append("[/table]\n\n[b]Most common worries[/b]\n");
+        foreach (var f in staff.SelectMany(x => _sim.Morale.Factors(x)).Where(f => f.Value < 0)
+                     .GroupBy(f => f.Label.Split(" (")[0]).OrderBy(g => g.Sum(f => f.Value)).Take(4))
+            sb.Append($"{f.Key}: affects {f.Count()} staff\n");
+        Set(sb);
+    }
+
+    private void Set(System.Text.StringBuilder sb)
+    {
+        string text = sb.ToString();
+        if (_hr != null && _hr.Text != text) _hr.Text = text;
+    }
+
     // ---------------------------------------------------------------- shift cover
 
     public void ShowCover()
@@ -198,6 +268,7 @@ public partial class StaffWindow : GameWindow
             for (int i = 0; i < shifts.Count; i++)
             {
                 int have = line.Have[i], sick = line.Sick[i];
+                if (!line.NeededOn(i)) { sb.Append($"[cell]  [color={Ui.Hex(Ui.Muted)}]closed[/color][/cell]"); continue; }
                 var c = have < line.Need ? Ui.Bad : have - sick < line.Need ? Ui.Warn : Ui.Good;
                 string extra = sick > 0 ? $" ({sick} sick)" : "";
                 sb.Append($"[cell]  [color={Ui.Hex(c)}]{have}/{line.Need}{extra}[/color][/cell]");
@@ -278,6 +349,7 @@ public partial class StaffWindow : GameWindow
     public override void Refresh()
     {
         if (_cover != null) { RefreshCover(); return; }
+        if (_hr != null) { RefreshHr(); return; }
         if (_hiring || _list == null || _detail == null || _assignOptions == null) return;
         var staff = _sim.State.Staff.OrderBy(s => _sim.Db.Roles[s.RoleId].Category).ThenByDescending(s => s.GradeRank).ThenBy(s => s.Name).ToList();
         string Duty(StaffMember s) => s.Leaving ? "leaving" : s.PayRiseRequested > 0 ? "wants pay rise" : ShortDuty(s);

@@ -184,6 +184,10 @@ public sealed class RoomDefinition
     public string Accent { get; set; } = "";
     /// <summary>Short name painted on the corridor floor outside the room. Empty uses Name.</summary>
     public string SignName { get; set; } = "";
+    /// <summary>Shared rooms whose cleanliness is tracked and kept up by cleaners.</summary>
+    public bool TracksCleanliness { get; set; }
+    /// <summary>Shift ids that need cover in this room. Empty means every shift (24 hour service).</summary>
+    public List<string> Shifts { get; set; } = new();
     public List<TagRequirement> RequiredFurniture { get; set; } = new();
     public List<FurnishTemplateItem> FurnishTemplate { get; set; } = new();
     /// <summary>Staff who must be assigned to this specific room.</summary>
@@ -231,6 +235,8 @@ public sealed class StaffRoleDefinition
     public List<GradeDefinition> Grades { get; set; } = new();
     /// <summary>Departments that make this role hireable. "*" means always.</summary>
     public List<string> Departments { get; set; } = new();
+    /// <summary>Works anywhere in the hospital, taking jobs as they come (porters, cleaners).</summary>
+    public bool HospitalWide { get; set; }
     public string Color { get; set; } = "#3b82f6";
 }
 
@@ -360,4 +366,60 @@ public sealed class DepartmentDefinition
     public List<string> Illnesses { get; set; } = new();
     public List<string> Treatments { get; set; } = new();
     public List<string> Dependencies { get; set; } = new();
+    /// <summary>Configurable milestones; the department unlocks when all are met. Unlocking never builds anything.</summary>
+    public List<UnlockMilestone> UnlockMilestones { get; set; } = new();
+}
+
+/// <summary>
+/// One unlock condition. Types: departmentOperational (target), departmentUnlocked (target), patientsTreated,
+/// arrivals, reputation, balance, staff, rooms, days (value).
+/// </summary>
+public sealed class UnlockMilestone
+{
+    public string Type { get; set; } = "";
+    public string Target { get; set; } = "";
+    public double Value { get; set; }
+}
+
+/// <summary>Tuning for shared facilities, cleanliness and the HR office (Settings/shared_facilities.json).</summary>
+public sealed class SharedFacilitySettings
+{
+    public double StaffRoomRecoveryMultiplier { get; set; } = 1.3;
+    public double StaffRoomMorale { get; set; } = 8.0;
+    public double MakeshiftStaffRoomMorale { get; set; } = 4.0;
+    public double NoStaffRoomMorale { get; set; } = -10.0;
+    public double HrMoraleBonus { get; set; } = 5.0;
+    public double HrPayRiseFraction { get; set; } = 0.67;
+    public double HrResignChanceMultiplier { get; set; } = 0.5;
+    public double HrSicknessMultiplier { get; set; } = 0.75;
+    public double HrMissedBreakMultiplier { get; set; } = 0.5;
+    public double HrFatigueMultiplier { get; set; } = 0.92;
+    public double HrAtRiskMorale { get; set; } = 35.0;
+    public int HrExtraCandidates { get; set; } = 2;
+    public double HrCandidateSkillBonus { get; set; } = 0.05;
+    public int FirstErrandMinutesMin { get; set; } = 30;
+    public int FirstErrandMinutesMax { get; set; } = 110;
+    public int NextErrandMinutesMin { get; set; } = 70;
+    public int NextErrandMinutesMax { get; set; } = 160;
+    public double ToiletShare { get; set; } = 0.55;
+    public int ToiletMinutes { get; set; } = 4;
+    public int CafeMinutes { get; set; } = 5;
+    public int VendingMinutes { get; set; } = 1;
+    public double CafeSpend { get; set; } = 4.5;
+    public double VendingSpend { get; set; } = 2.0;
+    public double ToiletSatisfaction { get; set; } = 1.0;
+    public double NoToiletPenalty { get; set; } = 5.0;
+    public double CafeSatisfaction { get; set; } = 3.0;
+    public double VendingSatisfaction { get; set; } = 1.0;
+    public double NoRefreshmentPenalty { get; set; } = 1.0;
+    public double CleanlinessDecayPerMinute { get; set; } = 0.004;
+    public double CleanlinessPerOccupantPerMinute { get; set; } = 0.012;
+    public double ToiletUseDirt { get; set; } = 4.0;
+    public double CafeUseDirt { get; set; } = 1.2;
+    public double CleanBelow { get; set; } = 70.0;
+    public int CleanMinutes { get; set; } = 10;
+    public double UnusableBelow { get; set; } = 15.0;
+    public double DirtyBelow { get; set; } = 50.0;
+    public double DirtyPenaltyPerMinute { get; set; } = 0.03;
+    public double CleanlinessReputationPerDay { get; set; } = 0.02;
 }

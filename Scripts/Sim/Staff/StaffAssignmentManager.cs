@@ -22,6 +22,7 @@ public sealed class StaffAssignmentManager
     public StaffRequirement? OpenRequirementFor(StaffMember staff, Room room, string shiftId)
     {
         var def = _sim.Db.Rooms[room.DefId];
+        if (!RoomNeedsShift(def, shiftId)) return null;
         foreach (var req in def.StationedStaff)
         {
             if (!StaffMatcher.MatchesAny(_sim.Db, staff, req.AnyOf)) continue;
@@ -30,6 +31,9 @@ public sealed class StaffAssignmentManager
         }
         return null;
     }
+
+    /// <summary>Rooms such as offices and the café only open on some shifts; empty means around the clock.</summary>
+    public static bool RoomNeedsShift(RoomDefinition def, string shiftId) => def.Shifts.Count == 0 || def.Shifts.Contains(shiftId);
 
     public bool HasVacancyOnShift(StaffMember staff, Room room, string shiftId) => OpenRequirementFor(staff, room, shiftId) != null;
 
@@ -103,7 +107,7 @@ public sealed class StaffAssignmentManager
     public bool IsHospitalWide(StaffMember s)
     {
         var role = _sim.Db.Roles[s.RoleId];
-        return role.Kind == "other" && role.Departments.Contains("*");
+        return role.HospitalWide || (role.Kind == "other" && role.Departments.Contains("*"));
     }
 
     public bool IsUnassigned(StaffMember s) => s.RoomId == 0 && s.DepartmentId == "" && !IsHospitalWide(s);
@@ -165,7 +169,10 @@ public sealed class StaffAssignmentManager
                 var members = _sim.State.Staff.Where(s => s.RoomId == room.Id && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf)).ToList();
                 lines.Add(new CoverLine(def.Name, req.Label, def.DepartmentId, req.Count,
                     shifts.Select(sh => members.Count(m => m.Shift == sh.Id)).ToArray(),
-                    shifts.Select(sh => members.Count(m => m.Shift == sh.Id && m.Duty is StaffDuty.Sick)).ToArray(), room.Id));
+                    shifts.Select(sh => members.Count(m => m.Shift == sh.Id && m.Duty is StaffDuty.Sick)).ToArray(), room.Id)
+                {
+                    Needed = shifts.Select(sh => RoomNeedsShift(def, sh.Id)).ToArray()
+                });
             }
         }
         foreach (var dept in _sim.Db.Departments.Values.Where(d => _sim.State.UnlockedDepartments.Contains(d.Id)))
@@ -188,7 +195,7 @@ public sealed class StaffAssignmentManager
         var shifts = _sim.Shifts.Shifts;
         foreach (var line in Cover())
             for (int i = 0; i < shifts.Count; i++)
-                if (line.Have[i] < line.Need)
+                if (line.NeededOn(i) && line.Have[i] < line.Need)
                     list.Add($"{line.Post} ({shifts[i].Name.ToLowerInvariant()}s): needs {line.Need - line.Have[i]} × {line.Label}");
         return list;
     }
@@ -196,7 +203,7 @@ public sealed class StaffAssignmentManager
     public int ShortageCount(string departmentId)
     {
         if (departmentId == "") return 0;
-        return Cover().Where(l => l.DepartmentId == departmentId).Sum(l => l.Have.Sum(h => Math.Max(0, l.Need - h)));
+        return Cover().Where(l => l.DepartmentId == departmentId).Sum(l => l.Have.Select((h, i) => l.NeededOn(i) ? Math.Max(0, l.Need - h) : 0).Sum());
     }
 
     public string AssignmentText(StaffMember s)
@@ -209,4 +216,9 @@ public sealed class StaffAssignmentManager
 }
 
 /// <summary>One post on the cover table: how many it needs on each shift, and how many it has (and how many of those are off sick).</summary>
-public sealed record CoverLine(string Post, string Label, string DepartmentId, int Need, int[] Have, int[] Sick, int RoomId);
+public sealed record CoverLine(string Post, string Label, string DepartmentId, int Need, int[] Have, int[] Sick, int RoomId)
+{
+    /// <summary>Which shifts this post runs on. Null means every shift.</summary>
+    public bool[]? Needed { get; init; }
+    public bool NeededOn(int shiftIndex) => Needed == null || Needed[shiftIndex];
+}

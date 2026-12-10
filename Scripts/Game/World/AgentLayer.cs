@@ -63,6 +63,7 @@ public partial class AgentLayer : Node2D
     public override void _Draw()
     {
         _p.Reset();
+        DrawDirt();
         foreach (var p in _sim.State.Patients)
             if (p.State is PatientState.Deceased or PatientState.BeingRemoved) DrawStretcher(p);
         foreach (var p in _sim.State.Patients)
@@ -217,6 +218,27 @@ public partial class AgentLayer : Node2D
         {
             float d = Pos(a).DistanceTo(world);
             if (d < bestDist) { bestDist = d; best = a; }
+        }
+    }
+
+    /// <summary>Scuffs and spills in rooms that need a clean: more of them the dirtier the room.</summary>
+    private void DrawDirt()
+    {
+        foreach (var room in _sim.State.Rooms)
+        {
+            if (room.Cleanliness >= 70 || !_sim.Db.Rooms[room.DefId].TracksCleanliness) continue;
+            int marks = (int)((70 - room.Cleanliness) / 70 * room.W * room.H * 0.6f) + 1;
+            uint seed = (uint)room.Id * 2654435761u;
+            for (int i = 0; i < marks; i++)
+            {
+                seed = seed * 1664525u + 1013904223u;
+                float x = room.X + 0.2f + (seed % 1000) / 1000f * (room.W - 0.4f);
+                seed = seed * 1664525u + 1013904223u;
+                float y = room.Y + 0.2f + (seed % 1000) / 1000f * (room.H - 0.4f);
+                float r = 0.08f + (seed >> 20) % 10 * 0.012f;
+                var c = i % 3 == 0 ? new Color(0.45f, 0.36f, 0.22f, 0.35f) : new Color(0.3f, 0.28f, 0.25f, 0.22f);
+                _p.E(x, y, r * 1.4f, r, c, false, false);
+            }
         }
     }
 }

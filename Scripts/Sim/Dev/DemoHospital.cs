@@ -73,6 +73,42 @@ public static class DemoHospital
             Hire(shift, "phlebotomist", "standard", "");
             Hire(shift, "biomedical_scientist", "standard", "");
             Hire(shift, "porter", "standard", "");
+            Hire(shift, "cleaner", "standard", "");
+        }
+        sim.Assignment.AutoAssignAll();
+    }
+
+    /// <summary>
+    /// The Shared Facilities wing to the west of A&amp;E: staff room, toilets, café, waiting area and the HR and
+    /// Finance offices. Unlocks the department first, as the milestones would during play.
+    /// </summary>
+    public static List<string> BuildShared(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        sim.Departments.Unlock("shared");
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+        }
+        Room("corridor", 39, 128, 16, 2);
+        Room("shared_staff_room", 40, 123, 6, 5);
+        Room("shared_hr_office", 46, 124, 5, 4);
+        Room("shared_finance_office", 51, 124, 5, 4);
+        Room("shared_toilet_female", 56, 125, 4, 3);
+        Room("shared_cafe", 40, 130, 7, 5);
+        Room("shared_waiting_area", 47, 130, 6, 5);
+        Room("shared_toilet_accessible", 53, 130, 2, 3);
+        Room("shared_toilet_male", 55, 130, 3, 3);
+        return log;
+    }
+
+    public static void StaffShared(Simulation sim)
+    {
+        foreach (var role in new[] { "catering_staff", "hr_manager", "hr_officer", "finance_manager", "finance_officer" })
+        {
+            var s = sim.Recruitment.HireFirst(role, "standard", "");
+            if (s != null) s.Shift = "day";
         }
         sim.Assignment.AutoAssignAll();
     }

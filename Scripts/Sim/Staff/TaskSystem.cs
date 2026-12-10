@@ -9,7 +9,7 @@ namespace BlueprintHospital.Sim.Staff;
 public enum TaskType
 {
     CheckIn, Triage, Handover, Assess, Stabilise, BloodDrawBedside, BloodDrawRoom, BedsideTest, ProcessSample, Diagnose, Treat,
-    CollectDeceased, TransportDeceased
+    CollectDeceased, TransportDeceased, Clean
 }
 
 public enum TaskState { Pending, StaffTravelling, InProgress }
@@ -209,7 +209,7 @@ public sealed class TaskSystem
                 }
                 if (patient != null && patient.HasTarget) continue;
                 task.State = TaskState.InProgress;
-                _sim.AEFlow.OnTaskStarted(task, staff);
+                if (task.Type != TaskType.Clean) _sim.AEFlow.OnTaskStarted(task, staff);
             }
             else
             {
@@ -219,8 +219,9 @@ public sealed class TaskSystem
                 staff.TaskId = 0;
                 tasks.Remove(task);
                 // Exhausted staff are short with people, and patients notice.
-                if (staff.Fatigue >= 75 && _sim.PatientById(task.PatientId) is { } seen) seen.Satisfaction = Math.Max(0, seen.Satisfaction - 3);
-                _sim.AEFlow.OnTaskCompleted(task, staff);
+                if (staff.Fatigue >= 75 && _sim.PatientById(task.PatientId) is { } seen) seen.SatisfactionAdjust -= 3;
+                if (task.Type == TaskType.Clean) _sim.Amenities.OnCleaned(task);
+                else _sim.AEFlow.OnTaskCompleted(task, staff);
             }
         }
     }

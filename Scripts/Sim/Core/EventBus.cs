@@ -34,6 +34,7 @@ public readonly record struct MoneyChangedEvent(double Balance);
 public readonly record struct AlertEvent(string Message, AlertLevel Level);
 public readonly record struct DayRolledEvent(int Day);
 public readonly record struct StaffChangedEvent;
+public readonly record struct DepartmentUnlockedEvent(string DepartmentId);
 public readonly record struct PatientArrivedEvent(int PatientId);
 public readonly record struct PatientLeftEvent(int PatientId);
 

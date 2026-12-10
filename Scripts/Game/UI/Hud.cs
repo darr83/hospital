@@ -76,6 +76,7 @@ public partial class Hud : CanvasLayer
         _root.AddChild(_alerts);
 
         _sim.Events.Subscribe<AlertEvent>(e => Alert(e.Message, e.Level));
+        _sim.Events.Subscribe<DepartmentUnlockedEvent>(_ => OnDepartmentUnlocked());
         RefreshTopBar();
     }
 

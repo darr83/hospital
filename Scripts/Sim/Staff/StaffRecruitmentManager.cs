@@ -39,7 +39,11 @@ public sealed class StaffRecruitmentManager
         var grade = role.Grades.Find(g => g.Id == gradeId) ?? role.Grades[0];
         // Better reputation attracts stronger applicants.
         double reputationBoost = (_sim.State.Reputation - 50) / 500.0;
-        for (int i = 0; i < _sim.Db.Settings.CandidatesPerSearch; i++)
+        // An HR office widens the search and screens applicants better.
+        bool hr = _sim.Offices.HrActive;
+        if (hr) reputationBoost += _sim.Db.SharedFacilities.HrCandidateSkillBonus;
+        int count = _sim.Db.Settings.CandidatesPerSearch + (hr ? _sim.Db.SharedFacilities.HrExtraCandidates : 0);
+        for (int i = 0; i < count; i++)
         {
             double quality = _sim.Rng.NextDouble();
             double skill = Math.Clamp(grade.SkillMin + (grade.SkillMax - grade.SkillMin) * quality + reputationBoost, 0.05, 0.99);

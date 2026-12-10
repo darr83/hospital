@@ -113,7 +113,8 @@
   ],
   "utilities": [
    "Electricity"
-  ]
+  ],
+  "tracksCleanliness": true
  },
  {
   "id": "ae_triage",

@@ -65,14 +65,17 @@ public sealed class AEFlowSystem
                 break;
             case PatientState.ToDesk: UpdateAtDesk(p, TaskType.CheckIn, 3, PatientState.CheckingIn, PatientState.QueueReception); break;
             case PatientState.CheckingIn: RequireTask(p, PatientState.QueueReception); break;
-            case PatientState.WaitingTriage: EnsureWaitingSpot(p); CheckGiveUp(p); break;
+            case PatientState.WaitingTriage:
+                if (!p.OnErrand) EnsureWaitingSpot(p);
+                CheckGiveUp(p);
+                break;
             case PatientState.ToTriage: UpdateAtDesk(p, TaskType.Triage, 6, PatientState.InTriage, PatientState.WaitingTriage); break;
             case PatientState.InTriage: RequireTask(p, PatientState.WaitingTriage); break;
             case PatientState.AtAmbulanceBay: UpdateAtBay(p); break;
             case PatientState.ToHandover: UpdateToHandover(p); break;
             case PatientState.InHandover: RequireTask(p, PatientState.ToHandover); break;
             case PatientState.WaitingTreatment:
-                if (p.FurnitureId == 0 || !IsHandoverTrolley(p.FurnitureId)) EnsureWaitingSpot(p);
+                if (!p.OnErrand && (p.FurnitureId == 0 || !IsHandoverTrolley(p.FurnitureId))) EnsureWaitingSpot(p);
                 CheckGiveUp(p);
                 break;
             case PatientState.ToTreatmentSpace: UpdateToTreatmentSpace(p); break;
@@ -272,8 +275,9 @@ public sealed class AEFlowSystem
 
         ReleaseSpot(p);
         var room = _sim.RoomsWithFunction("waiting", operationalOnly: false)
-            .Where(r => r.Status != RoomStatus.UnderConstruction && !r.ClosedByPlayer && _sim.Db.Rooms[r.DefId].DepartmentId == Dept)
-            .OrderByDescending(r => FreeSeats(r)).FirstOrDefault();
+            .Where(r => r.Status != RoomStatus.UnderConstruction && !r.ClosedByPlayer && _sim.Db.Rooms[r.DefId].DepartmentId is Dept or "shared")
+            // Their own department's waiting room first; the shared waiting area takes the overflow.
+            .OrderByDescending(r => FreeSeats(r) > 0).ThenByDescending(r => _sim.Db.Rooms[r.DefId].DepartmentId == Dept).ThenByDescending(r => FreeSeats(r)).FirstOrDefault();
         if (room == null) { p.RoomId = 0; return; }
         p.RoomId = room.Id;
         if (!TryTakeSeat(p, room))
@@ -311,7 +315,7 @@ public sealed class AEFlowSystem
                 if (desk == null || desk.OccupantId != 0) continue;
                 var userTile = FurnitureGeometry.AccessTile(Def(desk), desk, "user");
                 if (!userTile.HasValue) continue;
-                var next = _sim.State.Patients.Where(x => x.State == PatientState.WaitingTriage)
+                var next = _sim.State.Patients.Where(x => x.State == PatientState.WaitingTriage && !x.OnErrand)
                     .OrderBy(x => x.RegisteredAt).FirstOrDefault();
                 if (next == null) return;
                 ReleaseSpot(next);
@@ -397,7 +401,7 @@ public sealed class AEFlowSystem
             Walk(p, BedsideTile(bed));
         }
 
-        var waiting = _sim.State.Patients.Where(x => x.State == PatientState.WaitingTreatment)
+        var waiting = _sim.State.Patients.Where(x => x.State == PatientState.WaitingTreatment && !x.OnErrand)
             .OrderBy(x => x.TriageCategory).ThenBy(x => x.TriagedAt).ToList();
         foreach (var p in waiting)
         {
@@ -565,7 +569,7 @@ public sealed class AEFlowSystem
         p.TestResults.RemoveAll(r => r.TestId == test.Id);
         p.TestResults.Add(result);
         p.PendingTestId = "";
-        _sim.Finance.Spend(FinanceCategory.Supplies, test.Cost);
+        _sim.Finance.Spend(FinanceCategory.Supplies, test.Cost, Dept);
         _sim.Clinical.Refresh(p);
         Log(p, $"{test.Name}: {(result.Positive ? "abnormal" : "normal")}");
         _sim.Events.Publish(new PatientMedicalEvent(p.Id, MedicalEventKind.TestResulted, test.Name));
@@ -831,7 +835,7 @@ public sealed class AEFlowSystem
         double tariff = _sim.Db.Settings.TariffByCategory[category - 1];
         if (!paid) _sim.State.Finance.LostToTransfers += tariff;
         else if (p.IsBounceBack) _sim.State.Finance.UnpaidRepeatAttendances += tariff; // repeat attendances are not paid for
-        else _sim.Finance.Earn(FinanceCategory.EmergencyActivity, tariff);
+        else _sim.Finance.Earn(FinanceCategory.EmergencyActivity, tariff, Dept);
 
         p.Satisfaction = _sim.Outcomes.FinalSatisfaction(p);
         _sim.State.Stats.Treated++;
@@ -1027,7 +1031,7 @@ public sealed class AEFlowSystem
 
             case TaskType.Stabilise:
                 var care = _sim.Db.Treatments[task.Param];
-                _sim.Finance.Spend(FinanceCategory.Supplies, care.Cost);
+                _sim.Finance.Spend(FinanceCategory.Supplies, care.Cost, Dept);
                 // It only helps if it suits what the patient really has.
                 if (_sim.Db.Illnesses[p.IllnessId].Stabilising.Contains(care.Id)) p.Stabilised = true;
                 Log(p, $"{care.Name} given by {staff.Name} while the workup continues");
@@ -1073,7 +1077,7 @@ public sealed class AEFlowSystem
 
             case TaskType.Treat:
                 var treatment = _sim.Db.Treatments[task.Param];
-                _sim.Finance.Spend(FinanceCategory.Supplies, treatment.Cost); // drawn from the A&E drug cupboard
+                _sim.Finance.Spend(FinanceCategory.Supplies, treatment.Cost, Dept); // drawn from the A&E drug cupboard
                 bool waived = staff.GradeRank < task.MinGradeRank;
                 bool matches = _sim.Db.Illnesses[p.IllnessId].Treatments.Any(t => t.Id == treatment.Id);
                 bool worked = _sim.Treatment.Apply(p, treatment, staff, waived);
@@ -1127,7 +1131,7 @@ public sealed class AEFlowSystem
     {
         _sim.Triage.Record(p, "reported");
         _sim.Triage.Record(p, "obs");
-        _sim.Finance.Spend(FinanceCategory.Supplies, _sim.Db.Tests.TryGetValue("obs", out var obs) ? obs.Cost : 0);
+        _sim.Finance.Spend(FinanceCategory.Supplies, _sim.Db.Tests.TryGetValue("obs", out var obs) ? obs.Cost : 0, Dept);
         p.TriageCategory = _sim.Triage.Assign(p, nurse);
         p.TriagedAt = Now;
         _sim.Clinical.Refresh(p);

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using BlueprintHospital.Sim.Core;
 using BlueprintHospital.Sim.Finance;
@@ -5,30 +7,95 @@ using Godot;
 
 namespace BlueprintHospital.Game.UI;
 
-/// <summary>Department checklists (what each needs to operate) and the clinical policy the player sets.</summary>
+/// <summary>
+/// Every department with its status: locked ones show unlock milestones with progress, unlocked ones their
+/// dependencies and operational checklist. The A&amp;E clinical policy sits on its own tab.
+/// </summary>
 public partial class DepartmentsWindow : GameWindow
 {
     private readonly Simulation _sim;
+    private readonly Tree _list;
     private readonly RichTextLabel _text = Ui.Rich(480);
     private readonly Label _thresholdLabel = Ui.Label("");
+    private readonly VBoxContainer _overview = Ui.VBox(8), _policy = Ui.VBox(8);
+    private readonly Button _overviewTab, _policyTab;
+    private readonly List<string> _ids = new();
+    private string _selected = "ae", _listSignature = "";
 
-    public DepartmentsWindow(Simulation sim) : base("Departments", new Vector2(1000, 620))
+    public DepartmentsWindow(Simulation sim) : base("Departments", new Vector2(1180, 640))
     {
         _sim = sim;
+        var tabs = Ui.HBox(6);
+        _overviewTab = Ui.Button("Departments", () => ShowTab(false), "Unlocks, dependencies and what each department needs");
+        _policyTab = Ui.Button("A&E clinical policy", () => ShowTab(true), "How careful doctors are and which tests they may order");
+        _overviewTab.ToggleMode = _policyTab.ToggleMode = true;
+        tabs.AddChild(_overviewTab);
+        tabs.AddChild(_policyTab);
+        Body.AddChild(tabs);
+
+        // ---- overview: list on the left, details on the right
+        _overview.SizeFlagsVertical = SizeFlags.ExpandFill;
         var split = Ui.HBox(12);
         split.SizeFlagsVertical = SizeFlags.ExpandFill;
-        Body.AddChild(split);
+        _overview.AddChild(split);
+        _list = new Tree
+        {
+            Columns = 2, HideRoot = true, ColumnTitlesVisible = true, SelectMode = Tree.SelectModeEnum.Row,
+            FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(430, 0), SizeFlagsVertical = SizeFlags.ExpandFill
+        };
+        _list.SetColumnTitle(0, "Department");
+        _list.SetColumnTitle(1, "Status");
+        _list.SetColumnTitleAlignment(0, HorizontalAlignment.Left);
+        _list.SetColumnTitleAlignment(1, HorizontalAlignment.Left);
+        _list.SetColumnExpand(0, true);
+        _list.SetColumnCustomMinimumWidth(1, 170);
+        _list.SetColumnExpand(1, false);
+        _list.ItemSelected += () =>
+        {
+            var item = _list.GetSelected();
+            if (item == null) return;
+            int i = (int)item.GetMetadata(0);
+            if (i >= 0 && i < _ids.Count) { _selected = _ids[i]; RefreshDetail(); }
+        };
+        split.AddChild(_list);
         split.AddChild(_text);
+        Body.AddChild(_overview);
 
-        var right = Ui.VBox(8);
-        right.CustomMinimumSize = new Vector2(380, 0);
-        split.AddChild(right);
+        // ---- policy
+        _policy.SizeFlagsVertical = SizeFlags.ExpandFill;
+        Body.AddChild(_policy);
+        BuildPolicy(_policy);
+
+        ShowTab(false);
+        Refresh();
+    }
+
+    public void ShowTab(bool policy)
+    {
+        _overview.Visible = !policy;
+        _policy.Visible = policy;
+        _overviewTab.SetPressedNoSignal(!policy);
+        _policyTab.SetPressedNoSignal(policy);
+    }
+
+    public void Select(string departmentId)
+    {
+        _selected = departmentId;
+        _listSignature = "";
+        ShowTab(false);
+        Refresh();
+    }
+
+    private void BuildPolicy(VBoxContainer right)
+    {
         right.AddChild(Ui.Label("A&E clinical policy", 17));
         right.AddChild(Ui.Label("Staff make the clinical decisions. You decide how careful they are.", 13, Ui.Muted, wrap: true));
 
-        var policy = sim.Clinical.Policy("ae");
+        var policy = _sim.Clinical.Policy("ae");
         right.AddChild(_thresholdLabel);
         var slider = new HSlider { MinValue = 50, MaxValue = 95, Step = 5, Value = policy.CertaintyThreshold * 100, FocusMode = FocusModeEnum.None };
+        slider.CustomMinimumSize = new Vector2(420, 0);
+        slider.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         slider.ValueChanged += value =>
         {
             policy.CertaintyThreshold = value / 100.0;
@@ -43,7 +110,7 @@ public partial class DepartmentsWindow : GameWindow
         right.AddChild(Ui.Label("When a needed test is not available here, the doctor may send a stable patient elsewhere (lost income, small reputation cost) instead of treating on a best guess.", 13, Ui.Muted, wrap: true));
 
         right.AddChild(Ui.Label("Tests doctors may order", 15));
-        foreach (var test in sim.Db.Tests.Values.Where(t => sim.Clinical.IsOrderable(t) && sim.State.UnlockedDepartments.Contains(t.Unlock)))
+        foreach (var test in _sim.Db.Tests.Values.Where(t => _sim.Clinical.IsOrderable(t) && _sim.State.UnlockedDepartments.Contains(t.Unlock)))
         {
             string id = test.Id;
             var box = new CheckBox { Text = $"{test.Name} ({Ui.Money(test.Cost)})", ButtonPressed = !policy.DisallowedTests.Contains(id), FocusMode = FocusModeEnum.None };
@@ -55,55 +122,189 @@ public partial class DepartmentsWindow : GameWindow
             right.AddChild(box);
         }
         UpdateThresholdLabel();
-        Refresh();
     }
 
     private void UpdateThresholdLabel() =>
         _thresholdLabel.Text = $"Certainty needed before diagnosing: {_sim.Clinical.Policy("ae").CertaintyThreshold * 100:F0}%";
 
+    private Color StatusColor(string id) => _sim.Departments.StatusText(id) switch
+    {
+        "Operational" => Ui.Good,
+        "Locked" or "Coming in a later update" => Ui.Muted,
+        _ => Ui.Warn
+    };
+
     public override void Refresh()
     {
-        var sb = new System.Text.StringBuilder();
-        foreach (var dept in _sim.Db.Departments.Values.OrderBy(d => d.Stage).ThenBy(d => d.Name))
+        var depts = _sim.Db.Departments.Values.OrderBy(d => d.Stage).ThenBy(d => d.Name).ToList();
+        string sig = string.Join("|", depts.Select(d => d.Id + _sim.Departments.StatusText(d.Id))) + _selected;
+        if (sig != _listSignature)
         {
-            var report = _sim.Departments.Evaluate(dept.Id);
-            string state = !report.Unlocked ? $"[color={Ui.Hex(Ui.Muted)}]Locked[/color]"
-                : report.Operational ? $"[color={Ui.Hex(Ui.Good)}]Operational[/color]" : $"[color={Ui.Hex(Ui.Warn)}]Not operational yet[/color]";
-            sb.Append($"[font_size=18][b]{dept.Name}[/b][/font_size]   {state}\n");
-            sb.Append($"[color={Ui.Hex(Ui.Muted)}]{dept.Description}[/color]\n");
-            if (!report.Unlocked)
+            _listSignature = sig;
+            _list.Clear();
+            _ids.Clear();
+            var root = _list.CreateItem();
+            foreach (var d in depts)
             {
-                if (dept.UnlockRequirements.Count > 0) sb.Append("Unlocks after: " + string.Join(", ", dept.UnlockRequirements) + "\n");
-                sb.Append('\n');
-                continue;
+                var item = _list.CreateItem(root);
+                item.SetText(0, $"{d.Stage}. {d.Name}");
+                item.SetMetadata(0, _ids.Count);
+                item.SetText(1, _sim.Departments.StatusText(d.Id));
+                item.SetCustomColor(1, StatusColor(d.Id));
+                if (d.Id == _selected) item.Select(0);
+                _ids.Add(d.Id);
             }
-            foreach (var item in report.Items) sb.Append($"{Ui.Tick(item.Ok)} {item.Text}\n");
-            sb.Append($"Running cost: {Ui.Money(dept.OperatingCostPerDay)}/day\n\n");
         }
-        var st = _sim.State.Stats;
-        sb.Append($"[b]Today[/b]: {st.ArrivalsToday} arrivals, {st.TreatedToday} completed care. Demand ×{_sim.Arrivals.DemandMultiplier:0.00} from reputation.\n");
+        RefreshDetail();
+    }
+
+    private void RefreshDetail()
+    {
+        if (!_sim.Db.Departments.TryGetValue(_selected, out var dept)) return;
+        var report = _sim.Departments.Evaluate(dept.Id);
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"[font_size=20][b]{dept.Name}[/b][/font_size]   [color={Ui.Hex(StatusColor(dept.Id))}]{_sim.Departments.StatusText(dept.Id)}[/color]\n");
+        sb.Append($"[color={Ui.Hex(Ui.Muted)}]Stage {dept.Stage}. {dept.Description}[/color]\n\n");
+
+        if (!report.Available)
+            sb.Append($"[color={Ui.Hex(Ui.Warn)}]Its rooms and staff arrive in a later update of the game. You can already see what it will take to unlock.[/color]\n\n");
+
+        if (report.Milestones.Count > 0)
+        {
+            sb.Append(report.Unlocked ? "[b]Unlocked[/b] after these milestones:\n" : "[b]To unlock[/b]\n");
+            foreach (var m in report.Milestones)
+            {
+                string progress = m.Target > 1 ? $"  {Ui.Bar(m.Fraction, m.Met ? Ui.Good : Ui.Accent, 14)}  {Fmt(m.Current, m.Label)} / {Fmt(m.Target, m.Label)}" : "";
+                sb.Append($"{Ui.Tick(m.Met)} {m.Label}{progress}\n");
+            }
+            sb.Append($"[color={Ui.Hex(Ui.Muted)}]Unlocking never builds anything: it makes the rooms available in the build bar.[/color]\n\n");
+        }
+        else if (dept.UnlockedAtStart) sb.Append("Available from the start.\n\n");
+
+        if (report.Unlocked && report.Available)
+        {
+            sb.Append("[b]To be operational[/b]\n");
+            foreach (var item in report.Items) sb.Append($"{Ui.Tick(item.Ok)} {item.Text}\n");
+            var optional = dept.OptionalRooms.Where(r => _sim.Db.Rooms.ContainsKey(r) && !dept.RequiredRooms.Any(g => g.Contains(r))).ToList();
+            if (optional.Count > 0)
+            {
+                sb.Append("\n[b]Optional rooms[/b]\n");
+                foreach (var id in optional)
+                {
+                    int built = _sim.State.Rooms.Count(r => r.DefId == id);
+                    sb.Append($"{(built > 0 ? Ui.Tick(true) : "·")} {_sim.Db.Rooms[id].Name}{(built > 1 ? $" ×{built}" : "")}\n");
+                }
+            }
+            var accounts = _sim.FinanceAnalysis.Profitability(7).FirstOrDefault(a => a.DepartmentId == dept.Id);
+            if (accounts != null)
+                sb.Append($"\nLast week: income {Ui.Money(accounts.Income)}, running costs {Ui.Money(accounts.Costs)}, net [color={Ui.Hex(accounts.Net >= 0 ? Ui.Good : Ui.Bad)}]{Ui.Money(accounts.Net)}[/color]\n");
+        }
+        else if (dept.Dependencies.Count > 0)
+        {
+            sb.Append("[b]Depends on[/b]\n");
+            foreach (var d in report.Dependencies) sb.Append($"{Ui.Tick(d.Ok)} {d.Text}\n");
+        }
+
+        if (dept.Id == "shared" && report.Unlocked)
+        {
+            sb.Append("\n[b]Facilities[/b]\n");
+            foreach (var line in _sim.Amenities.Summary()) sb.Append(line + "\n");
+            sb.Append($"HR office: {(_sim.Offices.HrActive ? "open" : "not open")}    Finance office: {(_sim.Offices.FinanceActive ? "open" : "not open")}\n");
+        }
+        if (dept.Id == "ae")
+        {
+            var st = _sim.State.Stats;
+            sb.Append($"\n[b]Today[/b]: {st.ArrivalsToday} arrivals, {st.TreatedToday} completed care. Demand ×{_sim.Arrivals.DemandMultiplier:0.00} from reputation.\n");
+        }
         string text = sb.ToString();
         if (_text.Text != text) _text.Text = text;
     }
+
+    private static string Fmt(double v, string label) => label.Contains('£') ? Ui.Money(v) : v.ToString("N0");
 }
 
-/// <summary>Money in and out: today so far, the running daily bills and the last week of accounts.</summary>
+/// <summary>
+/// Money in and out. The Accounts tab is always there; the detailed analysis tabs (department profitability,
+/// revenue and costs, staffing costs, forecast and advice) open once a Finance Office is running.
+/// </summary>
 public partial class FinanceWindow : GameWindow
 {
     private readonly Simulation _sim;
     private readonly RichTextLabel _text = Ui.Rich(500);
+    private readonly Dictionary<string, Button> _tabs = new();
+    private string _tab = "accounts";
 
-    public FinanceWindow(Simulation sim) : base("Finance", new Vector2(820, 600))
+    private static readonly (string Id, string Name, string Tip)[] Tabs =
+    {
+        ("accounts", "Accounts", "Balance, today's money and recent days"),
+        ("departments", "Departments", "Profit and loss by department"),
+        ("revenue", "Revenue and costs", "Where the money comes from and goes"),
+        ("staff", "Staff costs", "Pay bill by job"),
+        ("forecast", "Forecast", "Cash over the next week at the current rate"),
+        ("advice", "Advice", "Ways to improve cashflow"),
+    };
+
+    public FinanceWindow(Simulation sim) : base("Finance", new Vector2(900, 620))
     {
         _sim = sim;
+        var bar = Ui.HBox(6);
+        foreach (var (id, name, tip) in Tabs)
+        {
+            string tab = id;
+            var b = Ui.Button(name, () => ShowTab(tab), tip);
+            b.ToggleMode = true;
+            _tabs[id] = b;
+            bar.AddChild(b);
+        }
+        Body.AddChild(bar);
         Body.AddChild(_text);
+        ShowTab("accounts");
+    }
+
+    public string CurrentTab => _tab;
+
+    public void ShowTab(string id)
+    {
+        _tab = id;
+        foreach (var (key, b) in _tabs) b.SetPressedNoSignal(key == id);
         Refresh();
     }
 
     public override void Refresh()
     {
-        var f = _sim.State.Finance;
         var sb = new System.Text.StringBuilder();
+        if (_tab == "accounts") Accounts(sb);
+        else if (!_sim.Offices.FinanceActive)
+        {
+            sb.Append("[font_size=18][b]Detailed accounts need a Finance Office[/b][/font_size]\n\n");
+            sb.Append("Build a Finance Office (Shared Facilities and Management) and staff it with a finance manager and a finance officer. ");
+            sb.Append("They will produce department profit and loss, revenue and staffing breakdowns, a cash forecast and advice on saving money.\n\n");
+            sb.Append(_sim.Departments.IsUnlocked("shared")
+                ? $"[color={Ui.Hex(Ui.Good)}]Shared Facilities is unlocked: the Finance Office is in the build bar.[/color]"
+                : $"[color={Ui.Hex(Ui.Muted)}]Shared Facilities unlocks as A&E grows. See the Departments screen for progress.[/color]");
+        }
+        else
+        {
+            switch (_tab)
+            {
+                case "departments": Departments(sb); break;
+                case "revenue": Revenue(sb); break;
+                case "staff": StaffCosts(sb); break;
+                case "forecast": Forecast(sb); break;
+                case "advice": Advice(sb); break;
+            }
+        }
+        string text = sb.ToString();
+        if (_text.Text != text) _text.Text = text;
+    }
+
+    private static string Signed(double v) => $"[color={Ui.Hex(v >= 0 ? Ui.Good : Ui.Bad)}]{(v >= 0 ? "+" : "")}{Ui.Money(v)}[/color]";
+
+    private int Days(int n) => Math.Min(n, _sim.State.Finance.History.Count);
+
+    private void Accounts(System.Text.StringBuilder sb)
+    {
+        var f = _sim.State.Finance;
         sb.Append($"[font_size=20]Balance: [b][color={Ui.Hex(f.Balance < 0 ? Ui.Bad : Ui.Good)}]{Ui.Money(f.Balance)}[/color][/b][/font_size]\n\n");
 
         sb.Append($"[b]Today so far (day {_sim.Clock.Day})[/b]\n[table=2]");
@@ -120,6 +321,10 @@ public partial class FinanceWindow : GameWindow
         sb.Append($"[cell]{FinanceCategory.Utilities}[/cell][cell]   {Ui.Money(_sim.Finance.DailyUtilityBill)}[/cell]");
         sb.Append($"[cell]{FinanceCategory.BlockGrant} (income)[/cell][cell]   {Ui.Money(_sim.Db.Settings.DailyBlockGrant)}[/cell][/table]\n\n");
 
+        var month = _sim.FinanceAnalysis.LastDays(30);
+        if (month.Count > 0)
+            sb.Append($"[b]Last {month.Count} days[/b]: income {Ui.Money(month.Sum(d => d.TotalIncome))}, spending {Ui.Money(month.Sum(d => d.TotalExpenses))}, net {Signed(month.Sum(d => d.TotalIncome - d.TotalExpenses))}\n\n");
+
         sb.Append($"Income lost to return visits (not paid twice): {Ui.Money(f.UnpaidRepeatAttendances)}\n");
         sb.Append($"Income lost to transfers out: {Ui.Money(f.LostToTransfers)}\n\n");
 
@@ -131,12 +336,99 @@ public partial class FinanceWindow : GameWindow
             foreach (var day in Enumerable.Reverse(f.History).Take(10))
             {
                 double dayNet = day.TotalIncome - day.TotalExpenses;
-                sb.Append($"[cell]{day.Day}[/cell][cell]   {Ui.Money(day.TotalIncome)}[/cell][cell]   {Ui.Money(day.TotalExpenses)}[/cell]" +
-                          $"[cell]   [color={Ui.Hex(dayNet >= 0 ? Ui.Good : Ui.Bad)}]{(dayNet >= 0 ? "+" : "")}{Ui.Money(dayNet)}[/color][/cell]");
+                sb.Append($"[cell]{day.Day}[/cell][cell]   {Ui.Money(day.TotalIncome)}[/cell][cell]   {Ui.Money(day.TotalExpenses)}[/cell][cell]   {Signed(dayNet)}[/cell]");
             }
             sb.Append("[/table]");
         }
-        string text = sb.ToString();
-        if (_text.Text != text) _text.Text = text;
+        if (!_sim.Offices.FinanceActive)
+            sb.Append($"\n\n[color={Ui.Hex(Ui.Muted)}]A Finance Office unlocks department profit and loss, forecasts and advice.[/color]");
+    }
+
+    private void NoHistory(System.Text.StringBuilder sb) =>
+        sb.Append($"[color={Ui.Hex(Ui.Muted)}]The finance team needs at least one closed day of accounts. Check back after midnight.[/color]");
+
+    private void Departments(System.Text.StringBuilder sb)
+    {
+        int days = Days(7);
+        sb.Append($"[font_size=18][b]Department profit and loss[/b][/font_size]   [color={Ui.Hex(Ui.Muted)}]last {days} days, running costs only[/color]\n\n");
+        if (days == 0) { NoHistory(sb); return; }
+        var accounts = _sim.FinanceAnalysis.Profitability(7);
+        double max = Math.Max(1, accounts.Max(a => Math.Max(a.Income, a.Costs)));
+        sb.Append("[table=5][cell][b]Department[/b][/cell][cell][b]   Income[/b][/cell][cell][b]   Running costs[/b][/cell][cell][b]   Net[/b][/cell][cell][b]   Per day[/b][/cell]");
+        foreach (var a in accounts)
+            sb.Append($"[cell]{a.Name}[/cell][cell]   {Ui.Money(a.Income)}[/cell][cell]   {Ui.Money(a.Costs)}[/cell][cell]   {Signed(a.Net)}[/cell][cell]   {Signed(a.Net / days)}[/cell]");
+        sb.Append("[/table]\n\n");
+        foreach (var a in accounts)
+        {
+            sb.Append($"{a.Name}\n  in   {Ui.Bar(a.Income / max, Ui.Good, 30)}\n  out {Ui.Bar(a.Costs / max, Ui.Bad, 30)}\n");
+        }
+        sb.Append($"\n[color={Ui.Hex(Ui.Muted)}]Salaries are charged to the department each person works for. Porters, cleaners and unassigned staff count as hospital-wide. Building work and equipment purchases are one-off investments and are left out.[/color]");
+    }
+
+    private void Revenue(System.Text.StringBuilder sb)
+    {
+        int days = Days(7);
+        sb.Append($"[font_size=18][b]Revenue and costs[/b][/font_size]   [color={Ui.Hex(Ui.Muted)}]last {days} days[/color]\n\n");
+        if (days == 0) { NoHistory(sb); return; }
+        var revenue = _sim.FinanceAnalysis.Revenue(7);
+        double total = Math.Max(1, revenue.Sum(r => r.Amount));
+        sb.Append("[b]Revenue[/b]\n[table=3]");
+        foreach (var (cat, amount) in revenue)
+            sb.Append($"[cell]{cat}[/cell][cell]   {Ui.Money(amount)}[/cell][cell]   {Ui.Bar(amount / total, Ui.Good, 20)} {amount / total:P0}[/cell]");
+        sb.Append("[/table]\n\n");
+        var costs = _sim.FinanceAnalysis.Costs(7);
+        double totalCost = Math.Max(1, costs.Sum(r => r.Amount));
+        sb.Append("[b]Costs[/b]\n[table=3]");
+        foreach (var (cat, amount) in costs)
+            sb.Append($"[cell]{cat}{(FinanceCategory.IsCapital(cat) ? " (investment)" : "")}[/cell][cell]   {Ui.Money(amount)}[/cell][cell]   {Ui.Bar(amount / totalCost, Ui.Bad, 20)} {amount / totalCost:P0}[/cell]");
+        sb.Append("[/table]\n\n");
+        var records = _sim.FinanceAnalysis.LastDays(7);
+        sb.Append($"Cash flow: {Ui.Money(records.Sum(r => r.TotalIncome))} in, {Ui.Money(records.Sum(r => r.TotalExpenses))} out, net {Signed(records.Sum(r => r.TotalIncome - r.TotalExpenses))}\n");
+        long since = (long)(records[0].Day - 1) * 86400;
+        int seen = _sim.State.PatientRecords.Count(r => r.LeftAt >= since && r.LeftAt < (long)(records[^1].Day) * 86400);
+        double tariff = records.Sum(r => r.Income.GetValueOrDefault(FinanceCategory.EmergencyActivity));
+        if (seen > 0) sb.Append($"Average tariff per patient: {Ui.Money(tariff / seen)} ({seen} patients)\n");
+    }
+
+    private void StaffCosts(System.Text.StringBuilder sb)
+    {
+        var rows = _sim.FinanceAnalysis.StaffCosts();
+        double total = rows.Sum(r => r.AnnualCost);
+        sb.Append($"[font_size=18][b]Staffing costs[/b][/font_size]   {_sim.State.Staff.Count} staff, {Ui.Money(total)} a year ({Ui.Money(total / 365)} a day)\n\n");
+        sb.Append("[table=5][cell][b]Job[/b][/cell][cell][b]   Staff[/b][/cell][cell][b]   Per year[/b][/cell][cell][b]   Average[/b][/cell][cell][b]   Share[/b][/cell]");
+        foreach (var (role, count, cost) in rows)
+            sb.Append($"[cell]{role}[/cell][cell]   {count}[/cell][cell]   {Ui.Money(cost)}[/cell][cell]   {Ui.Money(cost / count)}[/cell][cell]   {Ui.Bar(cost / Math.Max(1, total), Ui.Accent, 16)} {cost / Math.Max(1, total):P0}[/cell]");
+        sb.Append("[/table]\n\n");
+        sb.Append("[b]By department[/b]\n");
+        foreach (var g in _sim.State.Staff.GroupBy(_sim.Finance.CostCentre).OrderByDescending(g => g.Sum(x => x.Salary)))
+            sb.Append($"{_sim.FinanceAnalysis.DepartmentName(g.Key)}: {g.Count()} staff, {Ui.Money(g.Sum(x => x.Salary))} a year\n");
+        int pending = _sim.State.Staff.Count(x => x.PayRiseRequested > 0);
+        if (pending > 0) sb.Append($"\n{pending} pay rise requests waiting, worth {Ui.Money(_sim.State.Staff.Sum(x => x.PayRiseRequested))} a year in total.\n");
+    }
+
+    private void Forecast(System.Text.StringBuilder sb)
+    {
+        double rate = _sim.FinanceAnalysis.AverageDailyNet();
+        var forecast = _sim.FinanceAnalysis.Forecast(7);
+        sb.Append("[font_size=18][b]Seven-day cash forecast[/b][/font_size]\n\n");
+        sb.Append($"Running net per day (average of the last {Math.Max(1, Days(7))} days): {Signed(rate)}\n");
+        sb.Append($"[color={Ui.Hex(Ui.Muted)}]Running income and costs only: new building work is not forecast.[/color]\n\n");
+        double max = Math.Max(1, forecast.Concat(new[] { _sim.Finance.Balance }).Max(Math.Abs));
+        sb.Append("[table=3]");
+        sb.Append($"[cell]Today[/cell][cell]   {Ui.Money(_sim.Finance.Balance)}[/cell][cell]   {Ui.Bar(_sim.Finance.Balance / max, Ui.Accent, 30)}[/cell]");
+        for (int i = 0; i < forecast.Count; i++)
+        {
+            int day = _sim.Clock.Day + i + 1;
+            sb.Append($"[cell]Day {day}[/cell][cell]   {Ui.Money(forecast[i])}[/cell][cell]   {Ui.Bar(forecast[i] / max, forecast[i] >= 0 ? Ui.Good : Ui.Bad, 30)}[/cell]");
+        }
+        sb.Append("[/table]\n\n");
+        sb.Append($"In 30 days: {Ui.Money(_sim.Finance.Balance + rate * 30)}    In 90 days: {Ui.Money(_sim.Finance.Balance + rate * 90)}\n");
+        if (rate < 0) sb.Append($"[color={Ui.Hex(Ui.Bad)}]At this rate the money runs out in about {(int)(_sim.Finance.Balance / -rate)} days.[/color]\n");
+    }
+
+    private void Advice(System.Text.StringBuilder sb)
+    {
+        sb.Append("[font_size=18][b]Advice from the finance team[/b][/font_size]\n\n");
+        foreach (var tip in _sim.FinanceAnalysis.Advice()) sb.Append($"•  {tip}\n\n");
     }
 }

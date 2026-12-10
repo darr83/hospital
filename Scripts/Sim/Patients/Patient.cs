@@ -118,6 +118,17 @@ public sealed class Patient : Agent
     public long DiedAt { get; set; }
     public bool IsBounceBack { get; set; }
     public double Satisfaction { get; set; } = 75;
+    /// <summary>Running adjustment to satisfaction from the visit itself: toilets, café, cleanliness, tired staff.</summary>
+    public double SatisfactionAdjust { get; set; }
+
+    // ---- errands while waiting (toilet, café, vending machine)
+    /// <summary>"toilet", "cafe" or "vending" while away from their seat; empty otherwise.</summary>
+    public string Errand { get; set; } = "";
+    public int ErrandFurnitureId { get; set; }
+    /// <summary>When the errand ends; 0 while still walking there.</summary>
+    public long ErrandUntil { get; set; }
+    public long NextErrandAt { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public bool OnErrand => Errand != "";
     public PatientOutcome Outcome { get; set; }
     public List<HistoryEntry> History { get; set; } = new();
 }

@@ -8,6 +8,7 @@ using BlueprintHospital.Sim.Finance;
 using BlueprintHospital.Sim.Management;
 using BlueprintHospital.Sim.Medical;
 using BlueprintHospital.Sim.Patients;
+using BlueprintHospital.Sim.Shared;
 using BlueprintHospital.Sim.Staff;
 using BlueprintHospital.Sim.World;
 
@@ -53,6 +54,9 @@ public sealed class Simulation
     public TreatmentRunner Treatment { get; }
     public PatientOutcomeSystem Outcomes { get; }
     public HospitalReputationSystem Reputation { get; }
+    public AmenitySystem Amenities { get; }
+    public ManagementOffices Offices { get; }
+    public FinanceAnalyst FinanceAnalysis { get; }
 
     /// <summary>Index into SpeedMultipliers: 0 paused, 1 normal, 2 fast, 3 faster, 4 fastest.</summary>
     public int SpeedIndex { get; set; } = 1;
@@ -98,6 +102,9 @@ public sealed class Simulation
         Treatment = new TreatmentRunner(this);
         Outcomes = new PatientOutcomeSystem(this);
         Reputation = new HospitalReputationSystem(this);
+        Amenities = new AmenitySystem(this);
+        Offices = new ManagementOffices(this);
+        FinanceAnalysis = new FinanceAnalyst(this);
 
         RebuildLayout(publish: false);
         Operational.UpdateAll();
@@ -157,6 +164,7 @@ public sealed class Simulation
         Arrivals.UpdateMinute();
         Condition.UpdateMinute();
         AEFlow.UpdateMinute();
+        Amenities.UpdateMinute();
         Tasks.DispatchMinute();
         StaffBehaviour.UpdateMinute();
         Fatigue.UpdateMinute();
@@ -165,6 +173,7 @@ public sealed class Simulation
         {
             int ended = Clock.Day - 1;
             Morale.EndOfDay();
+            Amenities.EndOfDay();
             Finance.EndOfDay(ended);
             State.Stats.ArrivalsToday = 0;
             State.Stats.TreatedToday = 0;
