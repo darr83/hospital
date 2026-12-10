@@ -274,6 +274,15 @@ public partial class ScreenshotHarness : Node
         root.Camera.CentreOn(78, 129);
         await Frames(30);
         await Shot("phase3_ae_running");
+        foreach (var (name, x, y) in new[] { ("art_closeup_triage_resus", 86f, 126f), ("art_closeup_minors_waiting", 67f, 129f) })
+        {
+            root.Camera.CentreOn(x, y);
+            root.Camera.Zoom = new Vector2(2.4f, 2.4f);
+            await Frames(20);
+            await Shot(name);
+        }
+        root.Camera.CentreOn(78, 129);
+        root.Camera.Zoom = Vector2.One;
 
         // ---- Phase 4: shifts, fatigue and morale.
         var porter = sim.State.Staff.First(s => s.RoleId == "porter" && s.Shift == "day");

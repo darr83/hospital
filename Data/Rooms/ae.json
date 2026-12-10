@@ -10,6 +10,9 @@
   "minHeight": 1,
   "costPerTile": 150,
   "color": "#cfd8dc",
+  "floor": "corridor",
+  "floorColor": "#dcdcda",
+  "accent": "",
   "utilities": [
    "Electricity"
   ]
@@ -25,6 +28,10 @@
   "baseCost": 2000,
   "costPerTile": 420,
   "color": "#ffe0b2",
+  "floor": "lobby",
+  "floorColor": "#e3e1dc",
+  "accent": "#005eb8",
+  "signName": "A&E Reception",
   "requiredFurniture": [
    {
     "tag": "reception_desk",
@@ -79,6 +86,10 @@
   "baseCost": 1000,
   "costPerTile": 380,
   "color": "#bbdefb",
+  "floor": "wood",
+  "floorColor": "#cdb08a",
+  "accent": "#005eb8",
+  "signName": "Waiting Room",
   "requiredFurniture": [
    {
     "tag": "seat",
@@ -115,6 +126,9 @@
   "baseCost": 2000,
   "costPerTile": 480,
   "color": "#c8e6c9",
+  "floor": "vinyl",
+  "floorColor": "#e3dcef",
+  "accent": "#7b4fb0",
   "requiredFurniture": [
    {
     "tag": "triage_desk",
@@ -175,6 +189,10 @@
   "baseCost": 1500,
   "costPerTile": 520,
   "color": "#b2dfdb",
+  "floor": "vinyl",
+  "floorColor": "#d3eadb",
+  "accent": "#2f9e5b",
+  "signName": "Minors",
   "capacityTag": "minors_space",
   "acceptsCategories": [
    4,
@@ -240,6 +258,10 @@
   "baseCost": 3000,
   "costPerTile": 500,
   "color": "#a5d6a7",
+  "floor": "vinyl",
+  "floorColor": "#d3eadb",
+  "accent": "#2f9e5b",
+  "signName": "Minors 4 Bed",
   "capacityTag": "minors_space",
   "acceptsCategories": [
    4,
@@ -310,6 +332,9 @@
   "baseCost": 5000,
   "costPerTile": 650,
   "color": "#fff9c4",
+  "floor": "vinyl",
+  "floorColor": "#f3e2c2",
+  "accent": "#e89a1c",
   "capacityTag": "majors_space",
   "acceptsCategories": [
    2,
@@ -403,6 +428,9 @@
   "baseCost": 8000,
   "costPerTile": 800,
   "color": "#ffcdd2",
+  "floor": "vinyl",
+  "floorColor": "#f0d3d0",
+  "accent": "#d23a32",
   "capacityTag": "resus_space",
   "acceptsCategories": [
    1
@@ -507,6 +535,9 @@
   "baseCost": 1500,
   "costPerTile": 480,
   "color": "#e1bee7",
+  "floor": "vinyl",
+  "floorColor": "#d5ebee",
+  "accent": "#2a8c9c",
   "requiredFurniture": [
    {
     "tag": "phlebotomy_chair",
@@ -568,6 +599,10 @@
   "baseCost": 6000,
   "costPerTile": 700,
   "color": "#c5cae9",
+  "floor": "vinyl",
+  "floorColor": "#e1e8ea",
+  "accent": "#2a8c9c",
+  "signName": "Pathology",
   "requiredFurniture": [
    {
     "tag": "lab_bench",
@@ -630,6 +665,10 @@
   "baseCost": 1000,
   "costPerTile": 400,
   "color": "#d7ccc8",
+  "floor": "carpet",
+  "floorColor": "#7f8b99",
+  "accent": "#5b6b80",
+  "signName": "Doctors' Office",
   "requiredFurniture": [
    {
     "tag": "office_desk",
@@ -669,6 +708,10 @@
   "baseCost": 1000,
   "costPerTile": 400,
   "color": "#f8bbd0",
+  "floor": "carpet",
+  "floorColor": "#8b8fa3",
+  "accent": "#5b6b80",
+  "signName": "Nurses Room",
   "requiredFurniture": [
    {
     "tag": "office_desk",
@@ -709,6 +752,9 @@
   "baseCost": 2000,
   "costPerTile": 120,
   "color": "#616161",
+  "floor": "tarmac",
+  "floorColor": "#55585e",
+  "accent": "",
   "requiredFurniture": [
    {
     "tag": "ambulance_space",
@@ -738,6 +784,10 @@
   "baseCost": 2500,
   "costPerTile": 520,
   "color": "#dcedc8",
+  "floor": "vinyl",
+  "floorColor": "#f3e2c2",
+  "accent": "#e89a1c",
+  "signName": "Handover",
   "capacityTag": "handover_space",
   "requiredFurniture": [
    {

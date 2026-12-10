@@ -1,0 +1,319 @@
+using System;
+using BlueprintHospital.Sim.Data;
+using BlueprintHospital.Sim.World;
+using Godot;
+
+namespace BlueprintHospital.Game.World;
+
+/// <summary>
+/// Furniture in the approved "Realistic Detailed" style, ported from the art mockups. Each item is drawn in
+/// metres around the centre of its unrotated footprint, then turned with the item. Items without their own
+/// drawing get a neat shadowed block in their data colour.
+/// </summary>
+public static class FurnitureArt
+{
+    private static Color H(string hex) => new(hex);
+
+    public static void Draw(Painter p, FurnitureDefinition def, FurnitureInstance f)
+    {
+        var (fw, fh) = FurnitureGeometry.Size(def, f.Rotation);
+        float cx = f.X + fw / 2f, cy = f.Y + fh / 2f;
+        float w = def.Width, h = def.Height;
+        p.At(cx, cy, 90 * (f.Rotation & 3), () =>
+        {
+            switch (def.Id)
+            {
+                case "trolley_bed": Bed(p, w, h, H("#cfe0f0"), H("#6d7b8c")); break;
+                case "resus_bed": Bed(p, w, h, H("#f3d6d4"), H("#7b3b3b")); WallGases(p, 0, -h / 2 - 0.02f, 0.8f); break;
+                case "exam_couch": Couch(p, h); break;
+                case "handover_trolley": Stretcher(p, h); break;
+                case "triage_desk": Desk(p, w, h, true); Chair(p, 0, h / 2 + 0.3f, 180, H("#2f6db3"), arms: false); break;
+                case "reception_desk": Reception(p, w, h); break;
+                case "office_desk": Desk(p, w, h, false); Papers(p, w / 2 - 0.3f, 0.05f, 8); break;
+                case "lab_bench": LabBench(p, w, h); break;
+                case "waiting_chair": Chair(p, 0, 0, 0, H("#2f6db3")); break;
+                case "sofa": Sofa(p, w, h); break;
+                case "phlebotomy_chair": PhlebChair(p, w, h); break;
+                case "patient_monitor": Vitals(p, 0, 0); break;
+                case "obs_machine": Vitals(p, 0, 0); p.R(-0.12f, 0.18f, 0.24f, 0.12f, 0.03f, H("#3c8fd6")); break;
+                case "ecg_machine": Ecg(p); break;
+                case "defibrillator": CrashTrolley(p); break;
+                case "oxygen_supply": Oxygen(p); break;
+                case "sample_fridge": Fridge(p, w, h); break;
+                case "blood_analyser": Analyser(p); break;
+                case "centrifuge": Centrifuge(p); break;
+                case "filing_cabinet": Cabinet(p, w, h, H("#8a96a3")); break;
+                case "lockers": Lockers(p, w, h); break;
+                case "plant": Plant(p, 0.36f); break;
+                case "hand_sink": Sink(p); break;
+                case "supply_trolley": Trolley(p, 0.7f, 0.5f, H("#e5eaef")); break;
+                case "medicine_cabinet": MedCabinet(p, w, h); break;
+                default: Generic(p, def, w, h); break;
+            }
+            if (f.Quality == "advanced") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#ffd54a"));
+            else if (f.Quality == "basic") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#a0622d"));
+        });
+    }
+
+    private static void Generic(Painter p, FurnitureDefinition def, float w, float h)
+    {
+        var c = new Color(def.Color);
+        p.R(-w / 2 + 0.08f, -h / 2 + 0.08f, w - 0.16f, h - 0.16f, 0.06f, c, 6);
+        p.R(-w / 2 + 0.14f, -h / 2 + 0.14f, w - 0.28f, h - 0.28f, 0.04f, Painter.Lt(c, 0.25f), 0, false);
+        if (def.Label != "") p.Text(def.Label, 0, 0, 0.26f, c.Luminance > 0.55f ? new Color(0, 0, 0, 0.75f) : Colors.White);
+    }
+
+    public static void Bed(Painter p, float w, float h, Color blanket, Color ends)
+    {
+        float bw = Math.Min(0.95f, w - 0.05f), l = Math.Min(2.1f, h - 0.04f);
+        p.R(-bw / 2, -l / 2, bw, l, 0.08f, H("#c9ced5"), 8);
+        p.R(-bw / 2 - 0.02f, -l / 2 - 0.02f, bw + 0.04f, 0.13f, 0.05f, ends);
+        p.R(-bw / 2 - 0.02f, l / 2 - 0.11f, bw + 0.04f, 0.13f, 0.05f, ends);
+        p.R(-bw / 2 - 0.03f, -l / 2 + 0.2f, 0.05f, 0.75f, 0.02f, H("#a2abb6"));
+        p.R(bw / 2 - 0.02f, -l / 2 + 0.2f, 0.05f, 0.75f, 0.02f, H("#a2abb6"));
+        p.R(-bw / 2 + 0.07f, -l / 2 + 0.12f, bw - 0.14f, l - 0.25f, 0.07f, H("#f4f6f8"));
+        p.R(-0.31f, -l / 2 + 0.17f, 0.62f, 0.3f, 0.1f, Colors.White);
+        p.R(-bw / 2 + 0.1f, l / 2 - 0.62f, bw - 0.2f, 0.4f, 0.05f, blanket);
+        p.R(bw / 2 - 0.12f, -0.1f, 0.07f, 0.16f, 0.02f, H("#e9edf1"));
+    }
+
+    private static void Couch(Painter p, float h)
+    {
+        float l = Math.Min(1.9f, h - 0.08f);
+        p.R(-0.35f, -l / 2, 0.7f, l, 0.06f, H("#8a96a3"), 6);
+        p.R(-0.32f, -l / 2 + 0.03f, 0.64f, l - 0.06f, 0.06f, H("#2f6f8f"));
+        p.R(-0.32f, -l / 2 + 0.03f, 0.64f, 0.5f, 0.06f, H("#367b9e"));
+        p.R(-0.24f, -l / 2 + 0.55f, 0.48f, l - 0.7f, 0.02f, new Color(1, 1, 1, 0.92f), 0, false);
+    }
+
+    private static void Stretcher(Painter p, float h)
+    {
+        float l = Math.Min(2f, h - 0.05f);
+        p.R(-0.32f, -l / 2, 0.64f, l, 0.08f, H("#2a2f36"), 6);
+        p.R(-0.27f, -l / 2 + 0.05f, 0.54f, l - 0.1f, 0.08f, H("#f6c40e"));
+        p.R(-0.24f, -l / 2 + 0.1f, 0.48f, l - 0.2f, 0.07f, H("#f4f6f8"));
+        p.R(-0.2f, -l / 2 + 0.12f, 0.4f, 0.26f, 0.08f, Colors.White);
+    }
+
+    public static void Chair(Painter p, float x, float y, float rot, Color c, bool arms = true)
+    {
+        p.At(x, y, rot, () =>
+        {
+            p.R(-0.25f, -0.24f, 0.5f, 0.48f, 0.07f, c, 4);
+            p.R(-0.26f, -0.3f, 0.52f, 0.12f, 0.05f, Painter.Dk(c, 0.22f));
+            if (!arms) return;
+            p.R(-0.3f, -0.24f, 0.06f, 0.44f, 0.03f, H("#9aa4ae"));
+            p.R(0.24f, -0.24f, 0.06f, 0.44f, 0.03f, H("#9aa4ae"));
+        });
+    }
+
+    private static void Sofa(Painter p, float w, float h)
+    {
+        var c = H("#6d5a9e");
+        p.R(-w / 2 + 0.05f, -h / 2 + 0.08f, w - 0.1f, h - 0.16f, 0.1f, c, 6);
+        p.R(-w / 2 + 0.05f, -h / 2 + 0.08f, w - 0.1f, 0.2f, 0.08f, Painter.Dk(c, 0.2f));
+        int seats = Math.Max(1, (int)Math.Round(w));
+        float sw = (w - 0.3f) / seats;
+        for (int i = 0; i < seats; i++)
+            p.R(-w / 2 + 0.15f + i * sw + 0.02f, -h / 2 + 0.3f, sw - 0.04f, h - 0.5f, 0.06f, Painter.Lt(c, 0.12f));
+    }
+
+    private static void Desk(Painter p, float w, float h, bool staffAtTop)
+    {
+        float dw = w - 0.1f, dh = Math.Min(0.8f, h - 0.1f);
+        p.R(-dw / 2, -dh / 2, dw, dh, 0.03f, H("#cdb592"), 5);
+        for (float i = -dh / 2 + 0.06f; i < dh / 2; i += 0.07f) p.L(-dw / 2 + 0.02f, i, dw / 2 - 0.02f, i + 0.01f, new Color(0.43f, 0.31f, 0.16f, 0.12f), 0.01f);
+        p.At(-dw / 4, 0, staffAtTop ? 180 : 0, () => Workstation(p));
+        if (staffAtTop) Chair(p, -dw / 4, -dh / 2 - 0.28f, 0, H("#30353d"), false);
+        else Chair(p, -dw / 4, dh / 2 + 0.28f, 180, H("#30353d"), false);
+        Papers(p, dw / 4, 0, -6);
+    }
+
+    private static void Workstation(Painter p)
+    {
+        p.R(-0.26f, -0.15f, 0.52f, 0.05f, 0.01f, H("#23272e"));
+        p.R(-0.06f, -0.1f, 0.12f, 0.08f, 0.02f, H("#4a505a"));
+        p.R(-0.24f, -0.1f, 0.48f, 0.2f, 0, new Color(0.47f, 0.75f, 1f, 0.22f), 0, false);
+        p.R(-0.2f, 0.09f, 0.4f, 0.12f, 0.01f, H("#3a3f47"));
+        p.R(0.25f, 0.1f, 0.06f, 0.09f, 0.03f, H("#3a3f47"));
+    }
+
+    private static void Papers(Painter p, float x, float y, float rot) =>
+        p.At(x, y, rot, () =>
+        {
+            p.R(-0.105f, -0.15f, 0.21f, 0.297f, 0.005f, Colors.White, 2);
+            for (int i = 0; i < 6; i++) p.R(-0.08f, -0.12f + i * 0.04f, 0.12f + (i % 3) * 0.02f, 0.008f, 0, H("#b8c0c8"), 0, false);
+        });
+
+    private static void Reception(Painter p, float w, float h)
+    {
+        float dh = Math.Min(0.7f, h - 0.1f);
+        p.R(-w / 2 + 0.05f, -dh / 2, w - 0.1f, dh, 0.04f, H("#d2bc98"), 6);
+        p.R(-w / 2 + 0.05f, dh / 2 - 0.12f, w - 0.1f, 0.12f, 0.02f, H("#005eb8"));
+        p.R(-w / 2 + 0.05f, dh / 2 - 0.15f, w - 0.1f, 0.03f, 0, Colors.White, 0, false);
+        p.At(-w / 4, -0.05f, 180, () => Workstation(p));
+        Papers(p, w / 4, -0.05f, 4);
+        p.R(w / 4 + 0.2f, -0.15f, 0.18f, 0.14f, 0.03f, H("#2e333a"));
+    }
+
+    private static void LabBench(Painter p, float w, float h)
+    {
+        float dh = Math.Min(0.75f, h - 0.1f);
+        p.R(-w / 2 + 0.05f, -dh / 2, w - 0.1f, dh, 0.03f, H("#e9edf0"), 6);
+        p.R(-w / 2 + 0.05f, -dh / 2, w - 0.1f, 0.06f, 0.02f, H("#b5bec7"));
+        for (int i = 0; i < 4; i++) p.C(-w / 2 + 0.35f + i * 0.12f, 0.05f, 0.04f, i % 2 == 0 ? H("#c62828") : H("#7e57c2"));
+        p.R(0.05f, -0.15f, 0.36f, 0.26f, 0.03f, H("#cfd8dc"));
+        p.C(0.23f, -0.02f, 0.08f, H("#90a4ae"));
+    }
+
+    private static void PhlebChair(Painter p, float w, float h)
+    {
+        p.R(-0.4f, -0.55f, 0.8f, 1.1f, 0.15f, H("#4a6d8c"), 6);
+        p.R(-0.32f, -0.45f, 0.64f, 0.9f, 0.12f, H("#5b84a8"));
+        p.R(-0.5f, -0.2f, 0.12f, 0.6f, 0.04f, H("#e6eaee"));
+        p.R(0.38f, -0.2f, 0.12f, 0.6f, 0.04f, H("#e6eaee"));
+        _ = w; _ = h;
+    }
+
+    public static void Vitals(Painter p, float x, float y)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            float a = i / 5f * Mathf.Tau;
+            p.L(x, y, x + Mathf.Cos(a) * 0.25f, y + Mathf.Sin(a) * 0.25f, H("#7b8590"), 0.035f);
+            p.C(x + Mathf.Cos(a) * 0.25f, y + Mathf.Sin(a) * 0.25f, 0.03f, H("#2b2f35"), false, false);
+        }
+        p.R(x - 0.22f, y - 0.12f, 0.44f, 0.22f, 0.03f, H("#f1f3f5"), 4);
+        p.R(x - 0.18f, y - 0.06f, 0.36f, 0.12f, 0.01f, H("#101418"), 0, false);
+        var g = H("#3cff7a");
+        float px = x - 0.17f, py = y;
+        for (int i = 0; i < 16; i++)
+        {
+            float ny = y + (i % 6 == 2 ? -0.035f : i % 6 == 3 ? 0.02f : 0);
+            p.L(px, py, x - 0.15f + i * 0.02f, ny, g, 0.008f);
+            px = x - 0.15f + i * 0.02f;
+            py = ny;
+        }
+    }
+
+    private static void Ecg(Painter p)
+    {
+        p.R(-0.3f, -0.3f, 0.6f, 0.6f, 0.05f, H("#eceff1"), 5);
+        p.R(-0.22f, -0.22f, 0.44f, 0.22f, 0.02f, H("#101418"), 0, false);
+        for (int i = 0; i < 5; i++) p.L(-0.2f + i * 0.08f, -0.1f, -0.16f + i * 0.08f, -0.18f, H("#3cff7a"), 0.01f);
+        p.R(-0.22f, 0.06f, 0.44f, 0.16f, 0.02f, Colors.White);
+        for (int i = 0; i < 4; i++) p.C(-0.15f + i * 0.1f, 0.14f, 0.025f, new[] { H("#e53935"), H("#fdd835"), H("#43a047"), H("#212121") }[i], false, false);
+    }
+
+    private static void CrashTrolley(Painter p)
+    {
+        p.R(-0.4f, -0.3f, 0.8f, 0.6f, 0.05f, H("#d32f2f"), 6);
+        p.R(-0.36f, -0.26f, 0.72f, 0.52f, 0.03f, H("#e04848"));
+        p.R(-0.25f, -0.2f, 0.42f, 0.34f, 0.04f, H("#f5f5f5"));
+        p.R(-0.21f, -0.16f, 0.2f, 0.12f, 0.01f, H("#1b1f24"));
+        p.C(0.07f, -0.08f, 0.035f, H("#e6b800"));
+        p.R(0.22f, -0.22f, 0.12f, 0.42f, 0.02f, H("#ffd54a"));
+    }
+
+    private static void Oxygen(Painter p)
+    {
+        p.C(0, 0, 0.2f, Colors.White, true);
+        p.C(0, 0, 0.13f, H("#1b5e20"));
+        p.C(0, 0, 0.05f, H("#c0c6cc"));
+        WallGases(p, 0, -0.38f, 0.7f);
+    }
+
+    private static void WallGases(Painter p, float x, float y, float w)
+    {
+        p.R(x - w / 2, y - 0.06f, w, 0.12f, 0.02f, H("#e7ebef"), 2);
+        Color[] cs = { Colors.White, H("#1b5e20"), H("#f2c400"), Colors.White, H("#1e88e5"), H("#d32f2f") };
+        for (int i = 0; i < 6; i++) p.C(x - w / 2 + 0.1f + i * (w - 0.2f) / 5, y, 0.03f, cs[i], false, false);
+    }
+
+    private static void Fridge(Painter p, float w, float h)
+    {
+        p.R(-w / 2 + 0.1f, -h / 2 + 0.1f, w - 0.2f, h - 0.2f, 0.03f, H("#f6f7f8"), 6);
+        p.R(-w / 2 + 0.15f, h / 2 - 0.24f, w - 0.3f, 0.06f, 0.02f, H("#a9b4bf"));
+        p.R(-0.12f, -0.12f, 0.24f, 0.14f, 0.02f, H("#cfe8fb"));
+    }
+
+    private static void Analyser(Painter p)
+    {
+        p.R(-0.4f, -0.35f, 0.8f, 0.7f, 0.05f, H("#eef1f4"), 6);
+        p.R(-0.32f, -0.27f, 0.36f, 0.24f, 0.02f, H("#1a2a3a"));
+        p.R(-0.29f, -0.22f, 0.2f, 0.02f, 0, H("#4fd1ff"), 0, false);
+        p.R(-0.29f, -0.16f, 0.26f, 0.02f, 0, H("#ffd44d"), 0, false);
+        for (int i = 0; i < 6; i++) p.C(0.12f + (i % 3) * 0.08f, 0.05f + (i / 3) * 0.1f, 0.03f, H("#c62828"), false, false);
+    }
+
+    private static void Centrifuge(Painter p)
+    {
+        p.R(-0.32f, -0.32f, 0.64f, 0.64f, 0.08f, H("#e3e7eb"), 6);
+        p.C(0, 0, 0.22f, H("#b0bec5"));
+        p.C(0, 0, 0.16f, H("#78909c"));
+        for (int i = 0; i < 6; i++) { float a = i / 6f * Mathf.Tau; p.C(Mathf.Cos(a) * 0.1f, Mathf.Sin(a) * 0.1f, 0.025f, H("#eceff1"), false, false); }
+    }
+
+    private static void Cabinet(Painter p, float w, float h, Color c)
+    {
+        p.R(-w / 2 + 0.1f, -h / 2 + 0.12f, w - 0.2f, h - 0.24f, 0.03f, c, 5);
+        int drawers = 3;
+        for (int i = 0; i < drawers; i++)
+        {
+            float y = -h / 2 + 0.18f + i * (h - 0.36f) / drawers;
+            p.R(-w / 2 + 0.16f, y, w - 0.32f, (h - 0.36f) / drawers - 0.04f, 0.02f, Painter.Lt(c, 0.2f));
+            p.R(-0.08f, y + 0.04f, 0.16f, 0.03f, 0.01f, H("#4a505a"), 0, false);
+        }
+    }
+
+    private static void Lockers(Painter p, float w, float h)
+    {
+        int n = Math.Max(2, (int)Math.Round(w * 2));
+        float lw = (w - 0.1f) / n;
+        for (int i = 0; i < n; i++)
+        {
+            float x = -w / 2 + 0.05f + i * lw;
+            p.R(x, -h / 2 + 0.2f, lw - 0.02f, h - 0.4f, 0.02f, H("#e8e2d6"), i == 0 ? 5 : 0);
+            p.R(x + lw / 2 - 0.05f, -h / 2 + 0.3f, 0.08f, 0.03f, 0.01f, H("#8a8f98"), 0, false);
+        }
+    }
+
+    public static void Plant(Painter p, float r)
+    {
+        p.C(0, 0, r * 0.75f, H("#7d6b5a"), true);
+        Color[] leaves = { H("#3f7d3a"), H("#4f9447"), H("#5fa555"), H("#367034") };
+        for (int i = 0; i < 9; i++)
+        {
+            float a = i / 9f * 360 + i * 17;
+            int k = i;
+            p.At(0, 0, a, () => p.E(r * 0.5f, 0, r * 0.55f, r * 0.17f, leaves[k % 4], false, false));
+        }
+        p.C(0, 0, r * 0.15f, H("#2e5e2a"), false, false);
+    }
+
+    private static void Sink(Painter p)
+    {
+        p.R(-0.35f, -0.25f, 0.7f, 0.5f, 0.04f, H("#e9edf1"), 5);
+        p.E(0, 0.03f, 0.24f, 0.16f, H("#cfd8e0"));
+        p.C(0, 0.03f, 0.03f, H("#7d8894"), false, false);
+        p.R(-0.03f, -0.24f, 0.06f, 0.16f, 0.02f, H("#b0b8c1"));
+        p.R(0.22f, -0.2f, 0.08f, 0.1f, 0.02f, H("#3c8fd6"));
+    }
+
+    private static void Trolley(Painter p, float w, float h, Color c)
+    {
+        p.R(-w / 2, -h / 2, w, h, 0.04f, c, 5);
+        p.R(-w / 2 + 0.05f, -h / 2 + 0.05f, w - 0.1f, h - 0.1f, 0.02f, Painter.Lt(c, 0.3f));
+        p.R(-w / 2 + 0.1f, -h / 2 + 0.1f, 0.2f, 0.14f, 0.02f, H("#90caf9"));
+        p.R(-0.02f, -h / 2 + 0.1f, 0.2f, 0.14f, 0.02f, H("#a5d6a7"));
+        p.R(-w / 2 + 0.1f, 0.02f, 0.35f, 0.12f, 0.02f, Colors.White);
+    }
+
+    private static void MedCabinet(Painter p, float w, float h)
+    {
+        p.R(-w / 2 + 0.08f, -h / 2 + 0.15f, w - 0.16f, h - 0.3f, 0.03f, H("#f2f4f6"), 5);
+        p.R(-0.04f, -0.13f, 0.08f, 0.26f, 0, H("#2e7d32"), 0, false);
+        p.R(-0.13f, -0.04f, 0.26f, 0.08f, 0, H("#2e7d32"), 0, false);
+        p.R(w / 2 - 0.22f, -0.05f, 0.04f, 0.1f, 0.01f, H("#8a8f98"), 0, false);
+    }
+}

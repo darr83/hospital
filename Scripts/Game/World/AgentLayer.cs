@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BlueprintHospital.Sim.Core;
 using BlueprintHospital.Sim.Patients;
 using BlueprintHospital.Sim.Staff;
@@ -8,7 +9,7 @@ using Godot;
 
 namespace BlueprintHospital.Game.World;
 
-/// <summary>Draws staff and patients (placeholder tokens), covered stretchers and the farewell effect.</summary>
+/// <summary>Draws staff and patients as top-down people in uniform or everyday clothes, covered stretchers and the farewell effect.</summary>
 public partial class AgentLayer : Node2D
 {
     private const int T = GameRoot.Tile;
@@ -27,6 +28,8 @@ public partial class AgentLayer : Node2D
     private readonly Simulation _sim;
     private readonly List<Farewell> _farewells = new();
     private Font _font = null!;
+    private Painter _p = null!;
+    private readonly Dictionary<int, (Vector2 Last, float Deg, float Phase)> _facing = new();
 
     public int SelectedPatientId { get; set; }
     public int SelectedStaffId { get; set; }
@@ -40,6 +43,7 @@ public partial class AgentLayer : Node2D
     public override void _Ready()
     {
         _font = ThemeDB.FallbackFont;
+        _p = new Painter(this) { Font = _font };
         _sim.Events.Subscribe<BodyRemovedEvent>(e => AddFarewell(e.X, e.Y));
     }
 
@@ -58,30 +62,73 @@ public partial class AgentLayer : Node2D
 
     public override void _Draw()
     {
+        _p.Reset();
         foreach (var p in _sim.State.Patients)
             if (p.State is PatientState.Deceased or PatientState.BeingRemoved) DrawStretcher(p);
         foreach (var p in _sim.State.Patients)
             if (p.State is not (PatientState.Deceased or PatientState.BeingRemoved)) DrawPatient(p);
         foreach (var s in _sim.State.Staff) if (s.OnSite) DrawStaff(s);
+        _p.Reset();
         foreach (var f in _farewells) DrawWings(f);
     }
 
     private static Vector2 Pos(Agent a) => new(a.X * T, a.Y * T);
 
+    /// <summary>Which way someone faces: the way they last walked, with a little step animation while moving.</summary>
+    private (float Deg, float Walk) Facing(Agent a)
+    {
+        var pos = new Vector2(a.X, a.Y);
+        if (!_facing.TryGetValue(a.Id, out var f)) f = (pos, 0, 0);
+        var d = pos - f.Last;
+        float walk = 0;
+        if (d.LengthSquared() > 0.0004f)
+        {
+            f.Deg = Mathf.RadToDeg(Mathf.Atan2(d.Y, d.X)) - 90;
+            f.Phase += d.Length() * 9;
+            walk = Mathf.Sin(f.Phase);
+        }
+        else if (a.HasTarget) walk = Mathf.Sin(f.Phase);
+        f.Last = pos;
+        _facing[a.Id] = f;
+        return (f.Deg, walk);
+    }
+
     private void DrawPatient(Patient p)
     {
         var pos = Pos(p);
         var color = TriageColors[Math.Clamp(p.TriageCategory, 0, 5)];
-        if (p.Id == SelectedPatientId) DrawArc(pos, 14, 0, Mathf.Tau, 24, Colors.White, 3);
-        DrawCircle(pos + new Vector2(1, 2), 8.5f, new Color(0, 0, 0, 0.25f));
-        DrawCircle(pos, 8.5f, color);
-        DrawArc(pos, 8.5f, 0, Mathf.Tau, 20, new Color(0, 0, 0, 0.65f), 1.5f);
-        // Head, so patients read differently from staff tokens.
-        DrawCircle(pos, 3.5f, new Color("#f1d3b8"));
+        if (p.Id == SelectedPatientId) DrawArc(pos, 15, 0, Mathf.Tau, 24, Colors.White, 3);
+        var (deg, walk) = Facing(p);
+        var skin = PersonArt.SkinFor(p.Id);
+        var hair = PersonArt.HairFor(p.Id);
+        var furniture = p.HasTarget ? null : _sim.FurnitureById(p.FurnitureId != 0 ? p.FurnitureId : p.TreatmentFurnitureId);
+        var fdef = furniture == null ? null : _sim.Db.Furniture[furniture.DefId];
+        bool onIt = furniture != null && fdef != null && FurnitureGeometry.Footprint(fdef, furniture.X, furniture.Y, furniture.Rotation).Contains(p.Tile);
+        if (onIt && fdef!.Category == "Beds")
+        {
+            var (fw, fh) = FurnitureGeometry.Size(fdef, furniture!.Rotation);
+            _p.At(furniture.X + fw / 2f, furniture.Y + fh / 2f, 90 * (furniture.Rotation & 3), () =>
+                PersonArt.InBed(_p, Math.Min(2.1f, fdef.Height - 0.04f), skin, hair, new Color("#cfe0f0")));
+            if (p.TriageCategory > 0)
+            {
+                _p.Reset();
+                DrawCircle(pos + new Vector2(10, -10), 4, color);
+                DrawArc(pos + new Vector2(10, -10), 4, 0, Mathf.Tau, 12, new Color(0, 0, 0, 0.5f), 1);
+            }
+        }
+        else
+        {
+            bool sitting = onIt && fdef!.Category == "Seating";
+            if (sitting) deg = 90 * (furniture!.Rotation & 3);
+            // The triage colour shows as a ring on the floor around them.
+            if (p.TriageCategory > 0) DrawArc(pos, 10.5f, 0, Mathf.Tau, 24, new Color(color, 0.9f), 2.5f);
+            PersonArt.Draw(_p, p.X, p.Y, deg, PersonArt.Civilian(p.Id), skin, hair, sitting, gown: p.TreatmentFurnitureId != 0, walk: sitting ? 0 : walk);
+            _p.Reset();
+        }
         // A thin condition bar appears once a patient is poorly.
         if (p.Condition < 60 && p.State != PatientState.Leaving)
         {
-            var bar = new Rect2(pos.X - 10, pos.Y - 16, 20, 4);
+            var bar = new Rect2(pos.X - 10, pos.Y - 18, 20, 4);
             DrawRect(bar, new Color(0, 0, 0, 0.6f));
             var fill = p.Condition < 30 ? new Color("#e53935") : new Color("#fb8c00");
             DrawRect(new Rect2(bar.Position, new Vector2(20 * (float)Math.Clamp(p.Condition / 100.0, 0, 1), 4)), fill);
@@ -105,17 +152,12 @@ public partial class AgentLayer : Node2D
 
     private void DrawStaff(StaffMember s)
     {
-        var role = _sim.Db.Roles[s.RoleId];
         var pos = Pos(s);
-        var color = new Color(role.Color);
         if (s.Id == SelectedStaffId) DrawArc(pos, 15, 0, Mathf.Tau, 24, Colors.White, 3);
-        var body = new Rect2(pos.X - 8, pos.Y - 8, 16, 16);
-        DrawRect(new Rect2(body.Position + new Vector2(1, 2), body.Size), new Color(0, 0, 0, 0.25f));
-        DrawRect(body, color);
-        DrawRect(body, new Color(0, 0, 0, 0.75f), false, 1.5f);
-        string letter = role.Name.Length > 0 ? role.Name[..1] : "?";
-        var text = color.Luminance > 0.6f ? new Color(0.1f, 0.1f, 0.15f) : Colors.White;
-        DrawString(_font, new Vector2(pos.X - 8, pos.Y + 4.5f), letter, HorizontalAlignment.Center, 16, 12, text);
+        var (deg, walk) = Facing(s);
+        bool sitting = !s.HasTarget && s.Duty == StaffDuty.OnBreak;
+        PersonArt.Draw(_p, s.X, s.Y, deg, PersonArt.Staff(s.RoleId, s.GradeId), PersonArt.SkinFor(s.Id), PersonArt.HairFor(s.Id), sitting, walk: walk);
+        _p.Reset();
 
         // On a break: a small cup of tea beside them. Very tired: a sleepy "z".
         if (s.Duty == StaffDuty.OnBreak)

@@ -86,6 +86,15 @@ minutes, nobody stuck. Waits build at night when the smaller night team gets bus
 
 See `KNOWN_ISSUES.md` for what is incomplete.
 
+## Map art
+
+"Realistic Detailed" (Darren's choice B): textured floors generated at start-up (speckled vinyl, wood,
+tiles, carpet, paving, grass, tarmac; `Scripts/Game/World/Art.cs`), lighting pools, shadowed walls
+with windows, department colours on floors, inner wall bands and door frames (`floor`, `floorColor`,
+`accent` and `signName` in the room data), room names painted on the corridor floor outside each door
+with the top of the text towards the room, furniture ported from the mockup code (`FurnitureArt.cs`)
+and top-down people in NHS uniform colours (`PersonArt.cs`).
+
 ## Interface
 
 NHS Blue style (white panels, NHS-blue header), chosen from four styles (`UiPalette`, `--theme=N`).

@@ -17,7 +17,8 @@
   night person. Annual leave and rotas could come with HR.
 - HR, management quality and the HR department's effect on morale wait for the HR stage.
 - No internal partition walls or windows; walls are derived from room edges.
-- All art is placeholder (coloured shapes and labels). No sound.
+- Map art is the approved "Realistic Detailed" style, drawn in code (no image assets yet). Corridor
+  wayfinding lines, trees, ambulances and the waiting-room extras from the mockup are not in yet. No sound.
 
 ## Balance (first pass, not tuned)
 

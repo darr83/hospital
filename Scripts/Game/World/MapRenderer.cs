@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using BlueprintHospital.Sim.Construction;
 using BlueprintHospital.Sim.Core;
 using BlueprintHospital.Sim.World;
@@ -7,8 +9,9 @@ using Godot;
 namespace BlueprintHospital.Game.World;
 
 /// <summary>
-/// Draws the plot: grass, road, grid, room floors, walls, doors and furniture. Everything is placeholder
-/// art drawn from the data files' colours and labels. It only redraws when the layout changes.
+/// Draws the plot in the approved "Realistic Detailed" style: textured floors with department colours,
+/// lighting, shadowed walls, coloured door frames, windows, furniture and room names painted on the
+/// corridor floor. It only redraws when the layout changes.
 /// </summary>
 public partial class MapRenderer : Node2D
 {
@@ -21,6 +24,7 @@ public partial class MapRenderer : Node2D
 
     private readonly Simulation _sim;
     private Font _font = null!;
+    private Painter _p = null!;
 
     public bool ShowGrid { get; set; } = true;
 
@@ -33,6 +37,13 @@ public partial class MapRenderer : Node2D
     public override void _Ready()
     {
         _font = ThemeDB.FallbackFont;
+        TextureRepeat = TextureRepeatEnum.Enabled;
+        TextureFilter = TextureFilterEnum.Linear;
+        _p = new Painter(this)
+        {
+            Font = _font,
+            Bold = new FontVariation { BaseFont = _font, VariationEmbolden = 0.9f, SpacingGlyph = 1 }
+        };
         _sim.Events.Subscribe<GridChangedEvent>(_ => QueueRedraw());
         _sim.Events.Subscribe<RoomStatusChangedEvent>(_ => QueueRedraw());
     }
@@ -46,14 +57,16 @@ public partial class MapRenderer : Node2D
 
     public override void _Draw()
     {
+        _p.Reset();
         var s = _sim.Db.Settings;
         int w = s.MapWidth, h = s.MapHeight;
-        DrawRect(new Rect2(-T * 4, -T * 4, (w + 8) * T, (h + 8) * T), GrassEdge);
-        DrawRect(new Rect2(0, 0, w * T, h * T), Grass);
+        var all = new Rect2(-T * 4, -T * 4, (w + 8) * T, (h + 8) * T);
+        Tiled("grass", new Color("#7fa463"), all);
 
         // The public road along the bottom of the plot, where patients, staff and ambulances arrive.
         int roadY = h - s.RoadRows;
-        DrawRect(new Rect2(-T * 4, roadY * T, (w + 8) * T, s.RoadRows * T), Road);
+        Tiled("tarmac", new Color("#55585e"), new Rect2(-T * 4, roadY * T, (w + 8) * T, s.RoadRows * T));
+        DrawRect(new Rect2(-T * 4, roadY * T - 3, (w + 8) * T, 3), new Color("#a9a59d"));
         for (int x = 0; x < w; x += 2)
             DrawRect(new Rect2(x * T + 8, (roadY + s.RoadRows / 2f) * T - 2, T - 6, 4), new Color(1, 1, 1, 0.55f));
         var entrance = _sim.SiteEntrance;
@@ -62,10 +75,11 @@ public partial class MapRenderer : Node2D
 
         DrawFoundations();
         foreach (var room in _sim.State.Rooms) DrawFloor(room);
+        foreach (var room in _sim.State.Rooms) DrawLights(room);
 
         if (ShowGrid)
         {
-            var line = new Color(0, 0, 0, 0.07f);
+            var line = new Color(0, 0, 0, 0.045f);
             for (int x = 0; x <= w; x++) DrawLine(new Vector2(x * T, 0), new Vector2(x * T, h * T), line, 1);
             for (int y = 0; y <= h; y++) DrawLine(new Vector2(0, y * T), new Vector2(w * T, y * T), line, 1);
         }
@@ -73,16 +87,23 @@ public partial class MapRenderer : Node2D
         DrawRect(new Rect2(area.X * T, area.Y * T, area.W * T, area.H * T), new Color(1, 1, 1, 0.25f), false, 2);
 
         foreach (var f in _sim.State.Furniture) DrawFurniture(f);
+        _p.Reset();
         DrawWallsAndDoors();
-        foreach (var room in _sim.State.Rooms) DrawRoomLabel(room);
+        DrawFloorSigns();
+        _p.Reset();
+        foreach (var room in _sim.State.Rooms) DrawRoomStatus(room);
     }
 
-    /// <summary>Concrete slabs: a pale grey surface with a darker kerb where the slab meets the grass.</summary>
+    /// <summary>Fills a rectangle with a surface texture, aligned to the world so neighbouring areas join up.</summary>
+    private void Tiled(string kind, Color colour, Rect2 rect) =>
+        DrawTextureRectRegion(Surfaces.Get(kind, colour), rect, rect);
+
+    /// <summary>Concrete slabs not yet built on: paving with a kerb where the slab meets the grass.</summary>
     private void DrawFoundations()
     {
         var grid = _sim.Grid;
-        var slab = new Color("#cfccc4");
-        var kerb = new Color("#9c978c");
+        var paving = new Color("#cbc6bd");
+        var kerb = new Color("#a9a59d");
         for (int y = 0; y < grid.Height; y++)
         {
             int runStart = -1;
@@ -92,7 +113,7 @@ public partial class MapRenderer : Node2D
                 if (on && runStart < 0) runStart = x;
                 if (!on && runStart >= 0)
                 {
-                    DrawRect(new Rect2(runStart * T, y * T, (x - runStart) * T, T), slab);
+                    Tiled("paving", paving, new Rect2(runStart * T, y * T, (x - runStart) * T, T));
                     runStart = -1;
                 }
             }
@@ -113,10 +134,9 @@ public partial class MapRenderer : Node2D
     {
         var def = _sim.Db.Rooms[room.DefId];
         var rect = new Rect2(room.X * T, room.Y * T, room.W * T, room.H * T);
-        var color = new Color(def.Color);
         if (room.Status == RoomStatus.UnderConstruction)
         {
-            DrawRect(rect, color.Lerp(new Color("#8a8f98"), 0.6f));
+            Tiled("tarmac", new Color("#a7a49d"), rect);
             // Builder's hazard stripes while the room is under construction.
             for (float d = -rect.Size.Y; d < rect.Size.X; d += 24)
             {
@@ -124,51 +144,48 @@ public partial class MapRenderer : Node2D
                 float len = Math.Min(rect.Size.X - Math.Max(d, 0), rect.Size.Y - Math.Max(-d, 0));
                 if (len > 0) DrawLine(a, a + new Vector2(len, len), new Color(1f, 0.8f, 0.1f, 0.35f), 3);
             }
+            return;
         }
-        else
+        string kind = def.Floor switch { "lobby" or "corridor" or "vinyl" => "vinyl", var k => k };
+        Tiled(kind, new Color(def.FloorColor), rect);
+        if (def.IsOutdoor) return;
+        // Vinyl coving: a soft shade where the floor meets the walls, then the department colour band.
+        DrawRect(rect.Grow(-0.08f * T), new Color(0, 0, 0, 0.10f), false, 0.16f * T);
+        if (def.Accent != "")
+            DrawRect(rect.Grow(-0.17f * T), new Color(new Color(def.Accent), 0.75f), false, 0.1f * T);
+    }
+
+    /// <summary>Pools of ceiling light every few metres, which give the floors their depth.</summary>
+    private void DrawLights(Room room)
+    {
+        var def = _sim.Db.Rooms[room.DefId];
+        if (def.IsOutdoor || room.Status == RoomStatus.UnderConstruction) return;
+        var tex = Surfaces.Light;
+        float step = def.IsCorridor ? 5 : 4;
+        int nx = Math.Max(1, (int)Math.Round(room.W / step)), ny = Math.Max(1, (int)Math.Round(room.H / step));
+        for (int i = 0; i < nx; i++)
+        for (int j = 0; j < ny; j++)
         {
-            DrawRect(rect, color);
+            var c = new Vector2(room.X + room.W * (i + 0.5f) / nx, room.Y + room.H * (j + 0.5f) / ny) * T;
+            DrawTextureRect(tex, new Rect2(c - Vector2.One * 2.6f * T, Vector2.One * 5.2f * T), false);
         }
-        if (def.IsOutdoor)
-            DrawRect(rect.Grow(-2), new Color(1, 1, 1, 0.6f), false, 2);
     }
 
     private void DrawFurniture(FurnitureInstance f)
     {
         var def = _sim.Db.Furniture[f.DefId];
-        var (fw, fh) = FurnitureGeometry.Size(def, f.Rotation);
-        var rect = new Rect2(f.X * T, f.Y * T, fw * T, fh * T);
-        var color = new Color(def.Color);
-        if (!def.Blocking && def.Category != "Outdoor")
+        if (!def.Blocking && def.Category == "Outdoor")
         {
-            // Seats and other small items people can walk past: drawn smaller than solid furniture.
-            var seat = rect.Grow(-6);
-            DrawRect(seat, color);
-            DrawRect(seat, color.Darkened(0.4f), false, 2);
-            DrawRect(new Rect2(seat.Position, new Vector2(seat.Size.X, 4)), color.Darkened(0.4f));
-            DrawLabel(def.Label, rect, color.Luminance > 0.55f ? new Color(0, 0, 0, 0.8f) : new Color(1, 1, 1, 0.92f), 10);
+            _p.Reset();
+            var (fw, fh) = FurnitureGeometry.Size(def, f.Rotation);
+            var rect = new Rect2(f.X * T, f.Y * T, fw * T, fh * T);
+            // Floor markings (for example an ambulance parking space) are painted lines people can walk over.
+            var yellow = new Color("#f2c41c");
+            DrawRect(rect.Grow(-4), yellow, false, 0.12f * T);
+            DrawLabel(def.Label, rect, yellow, 15);
             return;
         }
-        if (!def.Blocking)
-        {
-            // Floor markings (for example an ambulance parking space) are outlines people can walk over.
-            DrawRect(rect.Grow(-4), new Color(1f, 0.85f, 0.2f, 0.9f), false, 3);
-            DrawLabel(def.Label, rect, new Color(1f, 0.9f, 0.4f), 13);
-            return;
-        }
-        var body = rect.Grow(-3);
-        DrawRect(body, color);
-        DrawRect(body, color.Darkened(0.45f), false, 2);
-        if (def.Category == "Beds")
-        {
-            // A pillow at the head end so beds read as beds.
-            var head = FurnitureGeometry.Transform(def, f.X, f.Y, f.Rotation, 0, 0);
-            DrawRect(new Rect2(head.X * T + 8, head.Y * T + 6, T - 16, T - 18), new Color(1, 1, 1, 0.85f));
-        }
-        // Quality pip: bronze for Basic, none for Standard, gold for Advanced.
-        if (f.Quality == "basic") DrawCircle(body.Position + new Vector2(6, 6), 3.5f, new Color("#a0622d"));
-        else if (f.Quality == "advanced") DrawCircle(body.Position + new Vector2(6, 6), 3.5f, new Color("#ffd54a"));
-        DrawLabel(def.Label, rect, color.Luminance > 0.55f ? new Color(0, 0, 0, 0.8f) : new Color(1, 1, 1, 0.92f), 10);
+        FurnitureArt.Draw(_p, def, f);
     }
 
     private void DrawLabel(string text, Rect2 rect, Color color, int size)
@@ -188,68 +205,213 @@ public partial class MapRenderer : Node2D
         }
     }
 
+    private bool IsExterior(EdgePos e)
+    {
+        var grid = _sim.Grid;
+        var (a, b) = Sides(e);
+        return grid.RoomIdAt(a.X, a.Y) == 0 || grid.RoomIdAt(b.X, b.Y) == 0;
+    }
+
+    /// <summary>The tiles either side of an edge: above/below for horizontal edges, left/right for vertical ones.</summary>
+    private static (TilePos A, TilePos B) Sides(EdgePos e) =>
+        e.Dir == EdgeDir.Horizontal ? (new TilePos(e.X, e.Y - 1), new TilePos(e.X, e.Y)) : (new TilePos(e.X - 1, e.Y), new TilePos(e.X, e.Y));
+
     private void DrawWallsAndDoors()
     {
         var grid = _sim.Grid;
+        var walls = new List<(EdgePos Edge, bool Door, bool Ext)>();
         for (int y = 0; y <= grid.Height; y++)
+        for (int x = 0; x <= grid.Width; x++)
         {
-            for (int x = 0; x <= grid.Width; x++)
-            {
-                var top = new EdgePos(x, y, EdgeDir.Horizontal);
-                if (x < grid.Width && grid.HasWall(top))
-                    DrawEdge(top, grid.HasDoor(top));
-                var left = new EdgePos(x, y, EdgeDir.Vertical);
-                if (y < grid.Height && grid.HasWall(left))
-                    DrawEdge(left, grid.HasDoor(left));
-            }
+            var top = new EdgePos(x, y, EdgeDir.Horizontal);
+            if (x < grid.Width && grid.HasWall(top)) walls.Add((top, grid.HasDoor(top), IsExterior(top)));
+            var left = new EdgePos(x, y, EdgeDir.Vertical);
+            if (y < grid.Height && grid.HasWall(left)) walls.Add((left, grid.HasDoor(left), IsExterior(left)));
         }
+        // Painted in passes like the mockups: a soft shadow, a dark outline, the pale wall top, a highlight.
+        float Thick(bool ext) => (ext ? 0.26f : 0.14f) * T;
+        foreach (var (e, door, ext) in walls)
+            if (!door) Segment(e, Thick(ext) + 4, new Color(0, 0, 0, 0.16f), new Vector2(1.5f, 2.5f));
+        foreach (var (e, door, ext) in walls)
+            if (!door) Segment(e, Thick(ext) + 1.6f, new Color("#3b414a"), Vector2.Zero);
+        foreach (var (e, door, ext) in walls)
+            if (!door) Segment(e, Thick(ext), new Color("#e4e6e8"), Vector2.Zero);
+        foreach (var (e, door, ext) in walls)
+            if (!door) Segment(e, (ext ? 0.07f : 0.04f) * T, new Color(1, 1, 1, 0.6f), Vector2.Zero, square: false);
+        foreach (var (e, door, ext) in walls)
+        {
+            if (door) DrawDoor(e);
+            else if (ext && WantsWindow(e)) DrawWindow(e);
+        }
+    }
+
+    private void Segment(EdgePos e, float width, Color colour, Vector2 offset, bool square = true)
+    {
+        var (a, b) = EdgeLine(e);
+        var dir = (b - a).Normalized();
+        var pad = square ? dir * width / 2 : Vector2.Zero;
+        DrawLine(a - pad + offset, b + pad + offset, colour, width);
+    }
+
+    private bool WantsWindow(EdgePos e)
+    {
+        var (a, b) = Sides(e);
+        int id = _sim.Grid.RoomIdAt(a.X, a.Y);
+        if (id == 0) id = _sim.Grid.RoomIdAt(b.X, b.Y);
+        var room = _sim.RoomById(id);
+        if (room == null) return false;
+        var def = _sim.Db.Rooms[room.DefId];
+        if (def.IsOutdoor || def.Function is "lab" or "blood") return false;
+        int k = e.Dir == EdgeDir.Horizontal ? e.X : e.Y;
+        return k % 4 is 1 or 2;
+    }
+
+    private void DrawWindow(EdgePos e)
+    {
+        var (a, b) = EdgeLine(e);
+        var dir = (b - a).Normalized();
+        var n = new Vector2(-dir.Y, dir.X);
+        DrawLine(a, b, new Color("#9fc4d6"), 0.2f * T);
+        var frame = new Color("#5d7f93");
+        DrawLine(a + n * 2, b + n * 2, frame, 1);
+        DrawLine(a - n * 2, b - n * 2, frame, 1);
+        DrawLine(a - n * 4, a + n * 4, frame, 2);
+        DrawLine(b - n * 4, b + n * 4, frame, 2);
+    }
+
+    /// <summary>The department colour of whichever room the door leads into (not the corridor side).</summary>
+    private Color? DoorAccent(EdgePos e)
+    {
+        var (a, b) = Sides(e);
+        foreach (var t in new[] { a, b })
+        {
+            var room = _sim.RoomById(_sim.Grid.RoomIdAt(t.X, t.Y));
+            if (room != null && _sim.Db.Rooms[room.DefId].Accent is { Length: > 0 } accent) return new Color(accent);
+        }
+        return null;
+    }
+
+    private void DrawDoor(EdgePos e)
+    {
+        var (a, b) = EdgeLine(e);
+        var dir = (b - a).Normalized();
+        var n = new Vector2(-dir.Y, dir.X);
+        var frame = DoorAccent(e) ?? new Color("#8e98a3");
+        // Frame posts in the department colour.
+        foreach (var post in new[] { a + dir * 2, b - dir * 2 })
+        {
+            DrawRect(new Rect2(post - new Vector2(Math.Abs(dir.X) * 2 + Math.Abs(n.X) * 3.5f, Math.Abs(dir.Y) * 2 + Math.Abs(n.Y) * 3.5f),
+                new Vector2(Math.Abs(dir.X) * 4 + Math.Abs(n.X) * 7, Math.Abs(dir.Y) * 4 + Math.Abs(n.Y) * 7)), frame);
+        }
+        // Two closed leaves of pale wood, each with a vision panel.
+        var mid = (a + b) / 2;
+        var leaf = new Color("#c9b391");
+        foreach (var (from, to) in new[] { (a + dir * 4, mid - dir * 0.5f), (mid + dir * 0.5f, b - dir * 4) })
+        {
+            DrawLine(from, to, new Color("#7a6a52"), 3.4f);
+            DrawLine(from, to, leaf, 2.4f);
+            var len = (to - from).Length();
+            DrawLine(from + dir * len * 0.3f, from + dir * len * 0.7f, new Color(0.59f, 0.78f, 0.88f, 0.95f), 1.4f);
+        }
+    }
+
+    /// <summary>
+    /// Room names painted on the corridor floor outside each room's door, parallel to the door, with the top
+    /// of the lettering towards the room and a chevron pointing in.
+    /// </summary>
+    private void DrawFloorSigns()
+    {
+        var counts = new Dictionary<string, int>();
+        var seen = new Dictionary<string, int>();
+        foreach (var r in _sim.State.Rooms) counts[r.DefId] = counts.GetValueOrDefault(r.DefId) + 1;
+        foreach (var room in _sim.State.Rooms.OrderBy(r => r.Y).ThenBy(r => r.X))
+        {
+            var def = _sim.Db.Rooms[room.DefId];
+            if (def.IsCorridor || def.IsOutdoor || room.Status == RoomStatus.UnderConstruction) continue;
+            seen[room.DefId] = seen.GetValueOrDefault(room.DefId) + 1;
+            string name = (def.SignName != "" ? def.SignName : def.Name).ToUpperInvariant() + (counts[room.DefId] > 1 ? $" {seen[room.DefId]}" : "");
+            var colour = def.Accent != "" ? new Color(def.Accent) : new Color("#5b6b80");
+            var door = SignDoor(room);
+            if (door == null)
+            {
+                var (ifs, itw) = Fit(name, room.W - 0.4f);
+                Sign(name, colour, room.X + room.W / 2f, room.Y + room.H / 2f, 0, ifs, itw);
+                continue;
+            }
+            var (e, towardRoom) = door.Value;
+            var (pa, pb) = EdgeLine(e);
+            var mid = (pa + pb) / 2 / T;
+            var at = mid - towardRoom * 0.52f;
+            float deg = Mathf.RadToDeg(Mathf.Atan2(towardRoom.Y, towardRoom.X)) + 90;
+            // The sign fits within the room's frontage so neighbouring signs never overlap; the chevron stays at the door.
+            bool horizontal = e.Dir == EdgeDir.Horizontal;
+            float start = horizontal ? room.X : room.Y, length = horizontal ? room.W : room.H;
+            var (fs, tw) = Fit(name, length - 0.3f);
+            float along = Math.Clamp(horizontal ? at.X : at.Y, start + 0.15f + tw / 2, start + length - 0.15f - tw / 2);
+            var centre = horizontal ? new Vector2(along, at.Y) : new Vector2(at.X, along);
+            Sign(name, colour, centre.X, centre.Y, deg, fs, tw);
+            _p.At(at.X, at.Y, deg, () =>
+                _p.Poly(new[] { new Vector2(-0.15f, -0.3f), new Vector2(0, -0.43f), new Vector2(0.15f, -0.3f) }, colour));
+        }
+    }
+
+    private (float Size, float Width) Fit(string text, float maxWidth)
+    {
+        float fs = 0.32f;
+        while (fs > 0.17f && _p.TextWidth(text, fs) + 0.34f > maxWidth) fs -= 0.01f;
+        return (fs, Math.Min(maxWidth, _p.TextWidth(text, fs) + 0.34f));
+    }
+
+    /// <summary>The room's door to use for its sign, preferring one onto a corridor, and the direction into the room.</summary>
+    private (EdgePos Edge, Vector2 TowardRoom)? SignDoor(Room room)
+    {
+        (EdgePos, Vector2)? fallback = null;
+        foreach (var d in _sim.State.Doors)
+        {
+            var e = new EdgePos(d.X, d.Y, d.Dir);
+            var (a, b) = Sides(e);
+            int ra = _sim.Grid.RoomIdAt(a.X, a.Y), rb = _sim.Grid.RoomIdAt(b.X, b.Y);
+            if (ra != room.Id && rb != room.Id) continue;
+            var outside = ra == room.Id ? b : a;
+            var toward = e.Dir == EdgeDir.Horizontal ? new Vector2(0, ra == room.Id ? -1 : 1) : new Vector2(ra == room.Id ? -1 : 1, 0);
+            var other = _sim.RoomById(_sim.Grid.RoomIdAt(outside.X, outside.Y));
+            if (other != null && _sim.Db.Rooms[other.DefId].IsCorridor) return (e, toward);
+            fallback ??= (e, toward);
+        }
+        return fallback;
+    }
+
+    private void Sign(string text, Color colour, float x, float y, float deg, float fs, float tw)
+    {
+        _p.At(x, y, deg, () =>
+        {
+            _p.R(-tw / 2, -0.25f, tw, 0.5f, 0.05f, new Color(colour, 0.92f), 0, false);
+            var edge = new Color(1, 1, 1, 0.85f);
+            _p.L(-tw / 2 + 0.05f, -0.2f, tw / 2 - 0.05f, -0.2f, edge, 0.025f);
+            _p.L(-tw / 2 + 0.05f, 0.2f, tw / 2 - 0.05f, 0.2f, edge, 0.025f);
+            _p.L(-tw / 2 + 0.05f, -0.2f, -tw / 2 + 0.05f, 0.2f, edge, 0.025f);
+            _p.L(tw / 2 - 0.05f, -0.2f, tw / 2 - 0.05f, 0.2f, edge, 0.025f);
+            _p.Text(text, 0, 0.01f, fs, Colors.White);
+        });
+    }
+
+    private void DrawRoomStatus(Room room)
+    {
+        if (room.Status == RoomStatus.Operational) return;
+        var def = _sim.Db.Rooms[room.DefId];
+        if (def.IsCorridor && room.Status != RoomStatus.UnderConstruction) return;
+        var rect = new Rect2(room.X * T, room.Y * T, room.W * T, room.H * T);
+        string status = RoomOperationalSystem.StatusText(room.Status);
+        var badge = room.Status == RoomStatus.UnderConstruction ? new Color("#b7791f") : new Color("#c53030");
+        float width = Math.Min(rect.Size.X - 4, _font.GetStringSize(status, HorizontalAlignment.Left, -1, 11).X + 12);
+        var box = new Rect2(rect.GetCenter().X - width / 2, rect.GetCenter().Y - 8, width, 17);
+        DrawRect(box, badge);
+        DrawString(_font, new Vector2(box.Position.X, box.Position.Y + 13), status, HorizontalAlignment.Center, width, 11, Colors.White);
     }
 
     public static (Vector2 A, Vector2 B) EdgeLine(EdgePos e)
     {
         var a = new Vector2(e.X * T, e.Y * T);
         return (a, e.Dir == EdgeDir.Horizontal ? a + new Vector2(T, 0) : a + new Vector2(0, T));
-    }
-
-    private void DrawEdge(EdgePos edge, bool door)
-    {
-        var (a, b) = EdgeLine(edge);
-        if (!door)
-        {
-            var pad = (b - a).Normalized() * 2;
-            DrawLine(a - pad, b + pad, WallColor, 5);
-            return;
-        }
-        // A doorway: short wall stubs either side, with the door drawn open.
-        var dir = (b - a).Normalized();
-        DrawLine(a - dir * 2, a + dir * 3, WallColor, 5);
-        DrawLine(b - dir * 3, b + dir * 2, WallColor, 5);
-        DrawLine(a + dir * 3, b - dir * 3, new Color(DoorColor, 0.35f), 3);
-        var normal = new Vector2(-dir.Y, dir.X);
-        DrawLine(a + dir * 3, a + dir * 3 + (dir * 0.55f + normal * 0.6f).Normalized() * (T - 8), DoorColor, 3);
-    }
-
-    private void DrawRoomLabel(Room room)
-    {
-        var def = _sim.Db.Rooms[room.DefId];
-        if (def.IsCorridor) return;
-        var rect = new Rect2(room.X * T, room.Y * T, room.W * T, room.H * T);
-        int size = room.W >= 5 ? 14 : 11;
-        string name = def.Name;
-        float textWidth = _font.GetStringSize(name, HorizontalAlignment.Left, -1, size).X;
-        if (textWidth > rect.Size.X - 8 && name.StartsWith("A&E ")) name = name[4..];
-        textWidth = Math.Min(rect.Size.X - 4, _font.GetStringSize(name, HorizontalAlignment.Left, -1, size).X);
-        // A name plate in the middle of the floor, where furniture rarely sits.
-        var plate = new Rect2(rect.GetCenter().X - textWidth / 2 - 6, rect.GetCenter().Y - size / 2f - 5, textWidth + 12, size + 8);
-        DrawRect(plate, new Color(0.08f, 0.11f, 0.15f, 0.72f));
-        DrawString(_font, new Vector2(plate.Position.X + 6, plate.Position.Y + size + 2), name, HorizontalAlignment.Center, textWidth, size, Colors.White);
-        if (room.Status == RoomStatus.Operational) return;
-
-        string status = RoomOperationalSystem.StatusText(room.Status);
-        var badge = room.Status == RoomStatus.UnderConstruction ? new Color("#b7791f") : new Color("#c53030");
-        float width = Math.Min(rect.Size.X - 4, _font.GetStringSize(status, HorizontalAlignment.Left, -1, 11).X + 12);
-        var box = new Rect2(rect.GetCenter().X - width / 2, plate.End.Y + 2, width, 17);
-        DrawRect(box, badge);
-        DrawString(_font, new Vector2(box.Position.X, box.Position.Y + 13), status, HorizontalAlignment.Center, width, 11, Colors.White);
     }
 }

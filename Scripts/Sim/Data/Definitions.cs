@@ -176,6 +176,14 @@ public sealed class RoomDefinition
     public double BaseCost { get; set; }
     public double CostPerTile { get; set; } = 300;
     public string Color { get; set; } = "#d9dde3";
+    /// <summary>Floor finish for the map art: vinyl, wood, tile, carpet, lobby, corridor or tarmac.</summary>
+    public string Floor { get; set; } = "vinyl";
+    /// <summary>Base colour of the floor finish.</summary>
+    public string FloorColor { get; set; } = "#dfe7ea";
+    /// <summary>Department colour for the inner wall band, door frames and the corridor floor sign. Empty for none.</summary>
+    public string Accent { get; set; } = "";
+    /// <summary>Short name painted on the corridor floor outside the room. Empty uses Name.</summary>
+    public string SignName { get; set; } = "";
     public List<TagRequirement> RequiredFurniture { get; set; } = new();
     public List<FurnishTemplateItem> FurnishTemplate { get; set; } = new();
     /// <summary>Staff who must be assigned to this specific room.</summary>
