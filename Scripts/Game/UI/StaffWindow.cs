@@ -257,7 +257,7 @@ public partial class StaffWindow : GameWindow
                 list.AddChild(RoleButton($"Hire {role.Name}", $"{role.Grades.Count} grades, then choose a speciality", () => ShowGrades(r)));
             }
         }
-        list.AddChild(Ui.Label("Other staff", 15, Ui.Accent.Lightened(0.45f)));
+        list.AddChild(Ui.Label("Other staff", 15, Ui.Heading));
         foreach (var role in _sim.Recruitment.HireableRoles("other").OrderBy(r => r.Category).ThenBy(r => r.Name))
         {
             var r = role;

@@ -19,7 +19,7 @@ public partial class MainMenu : CanvasLayer
         _root = new Control { Theme = Ui.Theme };
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
-        _shade = new ColorRect { Color = new Color(0.05f, 0.08f, 0.1f, 0.8f) };
+        _shade = new ColorRect { Color = new Color(0.88f, 0.92f, 0.95f, 0.82f) };
         _shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(_shade);
     }

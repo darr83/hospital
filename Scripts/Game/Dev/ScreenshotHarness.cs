@@ -20,7 +20,13 @@ public partial class ScreenshotHarness : Node
     private readonly string _folder;
     private int _count;
 
-    public ScreenshotHarness(string folder) => _folder = folder;
+    private readonly bool _mockup;
+
+    public ScreenshotHarness(string folder, bool mockup = false)
+    {
+        _folder = folder;
+        _mockup = mockup;
+    }
 
     public override void _Ready() => _ = Run();
 
@@ -62,13 +68,44 @@ public partial class ScreenshotHarness : Node
     {
         try
         {
-            await Scenario();
+            if (_mockup) await Mockup();
+            else await Scenario();
         }
         catch (Exception e)
         {
             GD.PrintErr("Screenshot run failed: ", e);
         }
         GetTree().Quit();
+    }
+
+    /// <summary>Two representative screens for comparing interface styles.</summary>
+    private async Task Mockup()
+    {
+        var root = GameRoot.I;
+        await Frames();
+        root.StartSession(Simulation.NewGame(root.Db, 2026, "St Blueprint's Hospital"));
+        var sim = root.Sim!;
+        sim.SpeedIndex = 0;
+        var hud = root.Hud!;
+        DemoHospital.Build(sim);
+        sim.RunMinutes(200);
+        DemoHospital.Staff(sim);
+        sim.RunMinutes(6 * 60);
+        root.Camera.CentreOn(78, 129);
+        root.Camera.Zoom = new Vector2(0.95f, 0.95f);
+        hud.ShowBuildPanel();
+        hud.ShowRoom(sim.State.Rooms.First(r => r.DefId == "ae_resus").Id);
+        hud.Alert("Megan Brown has been waiting longer than her priority allows", AlertLevel.Warning);
+        hud.Alert("A&E Reception built for £17,120", AlertLevel.Info);
+        await Frames(40);
+        await Shot("game");
+        hud.CloseLeft();
+        hud.CloseRight();
+        var patient = sim.State.Patients
+            .OrderByDescending(p => p.TestResults.Count * 10 + p.Differential.Count + (p.DiagnosisIllnessId == "" ? 5 : 0)).First();
+        hud.ShowPatient(patient.Id);
+        await Frames(40);
+        await Shot("patients");
     }
 
     private async Task Scenario()

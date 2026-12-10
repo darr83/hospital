@@ -25,7 +25,7 @@ public partial class BuildPanel : GameWindow
         {
             string heading = group.Key == "" ? "General" : sim.Db.Departments[group.Key].Name;
             bool unlocked = group.Key == "" || sim.Departments.IsUnlocked(group.Key);
-            list.AddChild(Ui.Label(unlocked ? heading : heading + " (locked)", 15, Ui.Accent.Lightened(0.45f)));
+            list.AddChild(Ui.Label(unlocked ? heading : heading + " (locked)", 15, Ui.Heading));
             foreach (var def in group)
             {
                 string id = def.Id;
@@ -80,7 +80,7 @@ public partial class FurniturePanel : GameWindow
         Ui.Clear(_list);
         foreach (var group in _sim.Db.Furniture.Values.GroupBy(f => f.Category).OrderBy(g => g.Key))
         {
-            _list.AddChild(Ui.Label(group.Key, 15, Ui.Accent.Lightened(0.45f)));
+            _list.AddChild(Ui.Label(group.Key, 15, Ui.Heading));
             foreach (var def in group.OrderBy(f => f.Name))
             {
                 string id = def.Id;

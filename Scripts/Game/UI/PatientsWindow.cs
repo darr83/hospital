@@ -77,6 +77,7 @@ public partial class PatientsWindow : GameWindow
             _selectedId = _listIds[(int)index];
             if (GameRoot.I.Agents is { } agents) agents.SelectedPatientId = _selectedId;
             _testSignature = "";
+            _listSignature = "";
             Refresh();
         };
         split.AddChild(_list);
@@ -147,8 +148,8 @@ public partial class PatientsWindow : GameWindow
             {
                 _list.AddItem(rows[i]);
                 _listIds.Add(patients[i].Id);
-                _list.SetItemCustomFgColor(i, AgentLayer.TriageColors[Math.Clamp(patients[i].TriageCategory, 0, 5)].Lightened(0.25f));
                 if (patients[i].Id == _selectedId) _list.Select(i);
+                else _list.SetItemCustomFgColor(i, AgentLayer.TriageColors[Math.Clamp(patients[i].TriageCategory, 0, 5)].Darkened(0.35f));
             }
         }
         Title = $"Patients ({patients.Count} on site)";
@@ -199,7 +200,7 @@ public partial class PatientsWindow : GameWindow
             foreach (var entry in p.Differential.Take(5))
             {
                 if (entry.Confidence < 0.01) continue;
-                sb.Append($"{Ui.Bar(entry.Confidence, Ui.Accent.Lightened(0.35f), 24)} {entry.Confidence * 100,3:F0}%  {_sim.Db.Illnesses[entry.IllnessId].Name}\n");
+                sb.Append($"{Ui.Bar(entry.Confidence, Ui.Accent, 24)} {entry.Confidence * 100,3:F0}%  {_sim.Db.Illnesses[entry.IllnessId].Name}\n");
             }
             double threshold = _sim.Clinical.EffectiveThreshold(p);
             sb.Append($"[color={Ui.Hex(Ui.Muted)}]The doctor commits at {threshold * 100:F0}% certainty{(p.Condition < 40 ? " (lowered because the patient is very unwell)" : "")}.[/color]\n");

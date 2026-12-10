@@ -47,9 +47,9 @@ public partial class Hud : CanvasLayer
         BuildTopBar();
         BuildBottomBar();
 
-        _hint = Ui.Label("", 15, Colors.White);
+        _hint = Ui.Label("", 15, Ui.Text);
         _hint.HorizontalAlignment = HorizontalAlignment.Center;
-        _hint.AddThemeStyleboxOverride("normal", Ui.Box(new Color(0, 0, 0, 0.6f), 6, 8));
+        _hint.AddThemeStyleboxOverride("normal", Ui.PanelBox(8, Ui.Accent));
         _hint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop, Control.LayoutPresetMode.Minsize);
         _hint.OffsetTop = 58;
         _hint.GrowHorizontal = Control.GrowDirection.Both;
@@ -97,15 +97,15 @@ public partial class Hud : CanvasLayer
     private void BuildTopBar()
     {
         var bar = new PanelContainer();
-        bar.AddThemeStyleboxOverride("panel", Ui.Box(new Color(Ui.Bg, 0.97f), 0, 8, Ui.Border));
+        bar.AddThemeStyleboxOverride("panel", Ui.BarBox(true));
         bar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide, Control.LayoutPresetMode.Minsize);
         _root.AddChild(bar);
         var row = Ui.HBox(14);
         bar.AddChild(row);
 
-        row.AddChild(Ui.Label(_sim.State.HospitalName, 17));
+        row.AddChild(Ui.Label(_sim.State.HospitalName, 17, Ui.P.TopBarText));
         row.AddChild(new VSeparator());
-        _clock = Ui.Label("", 17);
+        _clock = Ui.Label("", 17, Ui.P.TopBarText);
         _clock.CustomMinimumSize = new Vector2(170, 0);
         row.AddChild(_clock);
         var speeds = Ui.HBox(3);
@@ -115,19 +115,29 @@ public partial class Hud : CanvasLayer
             var b = Ui.Button(SpeedLabels[i], () => SetSpeed(index), SpeedTips[i]);
             b.ToggleMode = true;
             b.CustomMinimumSize = new Vector2(40, 0);
+            if (Ui.P.TopBar.Luminance < 0.5f)
+            {
+                // On a dark header the selected speed is shown in white so it stands out.
+                var on = Ui.Box(Ui.P.TopBarText, Ui.P.ButtonRadius, 7, Ui.P.TopBarText);
+                on.SetCornerRadiusAll(Ui.P.ButtonRadius);
+                b.AddThemeStyleboxOverride("pressed", on);
+                b.AddThemeStyleboxOverride("hover_pressed", on);
+                b.AddThemeColorOverride("font_pressed_color", Ui.P.TopBar);
+                b.AddThemeColorOverride("font_hover_pressed_color", Ui.P.TopBar);
+            }
             _speedButtons.Add(b);
             speeds.AddChild(b);
         }
         row.AddChild(speeds);
         row.AddChild(new VSeparator());
-        _money = Ui.Label("", 17, Ui.Good);
+        _money = Ui.Label("", 17, Ui.P.TopGood);
         row.AddChild(_money);
-        _today = Ui.Label("", 13, Ui.Muted);
+        _today = Ui.Label("", 13, Ui.P.TopBarMuted);
         row.AddChild(_today);
         row.AddChild(Ui.Spacer());
-        _patients = Ui.Label("", 14);
+        _patients = Ui.Label("", 14, Ui.P.TopBarText);
         row.AddChild(_patients);
-        _reputation = Ui.Label("", 14);
+        _reputation = Ui.Label("", 14, Ui.P.TopBarText);
         row.AddChild(_reputation);
         _status = Ui.Label("", 14);
         row.AddChild(_status);
@@ -136,7 +146,7 @@ public partial class Hud : CanvasLayer
     private void BuildBottomBar()
     {
         var bar = new PanelContainer();
-        bar.AddThemeStyleboxOverride("panel", Ui.Box(new Color(Ui.Bg, 0.97f), 0, 8, Ui.Border));
+        bar.AddThemeStyleboxOverride("panel", Ui.BarBox(false));
         bar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide, Control.LayoutPresetMode.Minsize);
         bar.GrowVertical = Control.GrowDirection.Begin;
         _root.AddChild(bar);
@@ -188,7 +198,7 @@ public partial class Hud : CanvasLayer
         for (int i = 0; i < _speedButtons.Count; i++) _speedButtons[i].SetPressedNoSignal(i == _sim.SpeedIndex);
         double balance = _sim.Finance.Balance;
         _money.Text = Ui.Money(balance);
-        _money.AddThemeColorOverride("font_color", balance < 0 ? Ui.Bad : Ui.Good);
+        _money.AddThemeColorOverride("font_color", balance < 0 ? Ui.P.TopBad : Ui.P.TopGood);
         var today = _sim.State.Finance.Today;
         double net = today.TotalIncome - today.TotalExpenses;
         _today.Text = $"today {(net >= 0 ? "+" : "")}{Ui.Money(net)}";
@@ -196,7 +206,7 @@ public partial class Hud : CanvasLayer
         _reputation.Text = $"Reputation: {_sim.State.Reputation:F0}";
         bool open = _sim.Departments.IsOperational("ae");
         _status.Text = open ? "A&E: OPEN" : "A&E: not operational";
-        _status.AddThemeColorOverride("font_color", open ? Ui.Good : Ui.Warn);
+        _status.AddThemeColorOverride("font_color", open ? Ui.P.TopGood : Ui.P.TopWarn);
     }
 
     // ---------------------------------------------------------------- alerts and hints
@@ -205,7 +215,7 @@ public partial class Hud : CanvasLayer
     {
         var color = level switch { AlertLevel.Problem => Ui.Bad, AlertLevel.Warning => Ui.Warn, _ => Ui.Text };
         var label = Ui.Label(message, 13, color, wrap: true);
-        label.AddThemeStyleboxOverride("normal", Ui.Box(new Color(0.05f, 0.08f, 0.1f, 0.88f), 5, 7, new Color(color, 0.5f)));
+        label.AddThemeStyleboxOverride("normal", AlertBox(color));
         label.MouseFilter = Control.MouseFilterEnum.Ignore;
         _alerts.AddChild(label);
         while (_alerts.GetChildCount() > 4)
@@ -219,6 +229,14 @@ public partial class Hud : CanvasLayer
         {
             if (IsInstanceValid(label)) label.QueueFree();
         };
+    }
+
+    /// <summary>An alert card: white with a coloured stripe down the left edge.</summary>
+    private static StyleBoxFlat AlertBox(Color color)
+    {
+        var box = Ui.PanelBox(8, new Color(color, 0.55f));
+        box.BorderWidthLeft = 5;
+        return box;
     }
 
     public void SetHint(string text)
@@ -238,6 +256,8 @@ public partial class Hud : CanvasLayer
         _left.Closed += () => GameRoot.I.Tools?.Cancel();
         _leftDock.AddChild(_left);
     }
+
+    public void ShowBuildPanel() => ToggleLeft<BuildPanel>(() => new BuildPanel(_sim));
 
     public void CloseLeft()
     {
@@ -316,7 +336,7 @@ public partial class Hud : CanvasLayer
     {
         CloseDialog();
         _dialog = new PanelContainer { CustomMinimumSize = new Vector2(440, 0), MouseFilter = Control.MouseFilterEnum.Stop };
-        _dialog.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Bg, 8, 14, Ui.Accent.Lightened(0.2f), 2));
+        _dialog.AddThemeStyleboxOverride("panel", Ui.PanelBox(14, Ui.Accent, 2));
         _centre.AddChild(_dialog);
         var box = Ui.VBox(10);
         _dialog.AddChild(box);

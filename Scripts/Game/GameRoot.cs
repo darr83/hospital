@@ -44,6 +44,10 @@ public partial class GameRoot : Node
             return;
         }
 
+        foreach (string arg in OS.GetCmdlineUserArgs())
+            if (arg.StartsWith("--theme=") && int.TryParse(arg["--theme=".Length..], out int theme))
+                Ui.SetPalette(theme - 1);
+
         Camera = new CameraController();
         AddChild(Camera);
         Menu = new MainMenu();
@@ -53,6 +57,8 @@ public partial class GameRoot : Node
         foreach (string arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--shots="))
                 AddChild(new ScreenshotHarness(arg["--shots=".Length..]));
+            else if (arg.StartsWith("--mockup="))
+                AddChild(new ScreenshotHarness(arg["--mockup=".Length..], mockup: true));
     }
 
     public override void _Process(double delta)
