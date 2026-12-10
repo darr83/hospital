@@ -1,0 +1,311 @@
+using System.Collections.Generic;
+
+namespace BlueprintHospital.Sim.Data;
+
+// Every class here mirrors a JSON file under Data/. Adding content means adding data, not code.
+
+public sealed class GameSettings
+{
+    public int MapWidth { get; set; } = 150;
+    public int MapHeight { get; set; } = 150;
+    public int BuildMargin { get; set; } = 1;
+    /// <summary>Rows at the bottom of the plot kept clear as the access road.</summary>
+    public int RoadRows { get; set; } = 2;
+    public double StartingBudget { get; set; } = 750000;
+    public int StartHour { get; set; } = 8;
+    public double WalkSpeedTilesPerMinute { get; set; } = 10;
+    public double DoorCost { get; set; } = 250;
+    public double RefundFraction { get; set; } = 0.5;
+    public double ConstructionMinutesPerTile { get; set; } = 1.5;
+    public int ConstructionMinMinutes { get; set; } = 20;
+    public int ConstructionMaxMinutes { get; set; } = 180;
+    public double BaseWalkInPerHour { get; set; } = 4;
+    public double BaseAmbulancePerHour { get; set; } = 0.8;
+    public List<double> HourCurve { get; set; } = new();
+    /// <summary>Default certainty a doctor needs before committing to a diagnosis. The player can change it per department.</summary>
+    public double DefaultCertaintyThreshold { get; set; } = 0.8;
+    /// <summary>Emergency activity funding per patient, indexed by triage category 1 to 5.</summary>
+    public List<double> TariffByCategory { get; set; } = new();
+    /// <summary>Target minutes from arrival to treatment for triage categories 1 to 5.</summary>
+    public List<int> WaitTargetMinutes { get; set; } = new();
+    public double DailyBlockGrant { get; set; } = 6000;
+    public double UtilityCostPerTilePerDay { get; set; } = 1.2;
+    public int LeaveWithoutBeingSeenMinutes { get; set; } = 300;
+    public int CandidatesPerSearch { get; set; } = 5;
+    public double StartingReputation { get; set; } = 50;
+}
+
+public sealed class NameLists
+{
+    public List<string> FirstNames { get; set; } = new();
+    public List<string> FemaleFirstNames { get; set; } = new();
+    public List<string> MaleFirstNames { get; set; } = new();
+    public List<string> LastNames { get; set; } = new();
+}
+
+public sealed class QualityLevelDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public double CostMultiplier { get; set; } = 1;
+    public double MaintenanceMultiplier { get; set; } = 1;
+    public double Reliability { get; set; } = 1;
+    public double ComfortBonus { get; set; }
+    public double EfficiencyBonus { get; set; }
+}
+
+public sealed class AccessOffset
+{
+    public int Dx { get; set; }
+    public int Dy { get; set; }
+    /// <summary>"staff" (where the member of staff stands) or "user" (where the patient stands or sits).</summary>
+    public string Role { get; set; } = "staff";
+}
+
+public sealed class FurnitureDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Category { get; set; } = "General";
+    public int Width { get; set; } = 1;
+    public int Height { get; set; } = 1;
+    public double Cost { get; set; }
+    public double MaintenancePerDay { get; set; }
+    public List<string> Tags { get; set; } = new();
+    /// <summary>Blocking furniture cannot be walked through. Seats are not blocking: the patient sits on the tile.</summary>
+    public bool Blocking { get; set; } = true;
+    public List<AccessOffset> AccessOffsets { get; set; } = new();
+    /// <summary>Room ids this item may be placed in. Empty means any indoor room.</summary>
+    public List<string> AllowedRooms { get; set; } = new();
+    public string Color { get; set; } = "#9aa0a6";
+    public string Label { get; set; } = "";
+    public double Comfort { get; set; }
+}
+
+public sealed class TagRequirement
+{
+    public string Tag { get; set; } = "";
+    public int Count { get; set; } = 1;
+    public string Label { get; set; } = "";
+}
+
+public sealed class FurnishTemplateItem
+{
+    public string FurnitureId { get; set; } = "";
+    public int Count { get; set; }
+    /// <summary>Adds one more item for every N tiles of floor area.</summary>
+    public int PerTiles { get; set; }
+    public int Max { get; set; } = 99;
+    /// <summary>"wall", "door_far", "door_near" or "center".</summary>
+    public string Place { get; set; } = "wall";
+}
+
+public sealed class StaffMatch
+{
+    public string RoleId { get; set; } = "";
+    public string SpecialityId { get; set; } = "";
+    public int MinGradeRank { get; set; } = 1;
+}
+
+public sealed class StaffRequirement
+{
+    public string Label { get; set; } = "";
+    public List<StaffMatch> AnyOf { get; set; } = new();
+    public int Count { get; set; } = 1;
+    /// <summary>Furniture tag the stationed person works at.</summary>
+    public string StationTag { get; set; } = "";
+}
+
+public sealed class RoomDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string DepartmentId { get; set; } = "";
+    /// <summary>"room", "corridor" or "outdoor".</summary>
+    public string Kind { get; set; } = "room";
+    /// <summary>What the simulation uses the room for, e.g. "reception", "triage", "treatment".</summary>
+    public string Function { get; set; } = "";
+    public int MinWidth { get; set; } = 2;
+    public int MinHeight { get; set; } = 2;
+    public int MaxArea { get; set; }
+    public double BaseCost { get; set; }
+    public double CostPerTile { get; set; } = 300;
+    public string Color { get; set; } = "#d9dde3";
+    public List<TagRequirement> RequiredFurniture { get; set; } = new();
+    public List<FurnishTemplateItem> FurnishTemplate { get; set; } = new();
+    /// <summary>Staff who must be assigned to this specific room.</summary>
+    public List<StaffRequirement> StationedStaff { get; set; } = new();
+    /// <summary>Staff the department must have on its floor team for this room to work.</summary>
+    public List<StaffRequirement> PoolStaff { get; set; } = new();
+    public List<string> Utilities { get; set; } = new();
+    /// <summary>Furniture tag that counts as one patient space in this room.</summary>
+    public string CapacityTag { get; set; } = "";
+    /// <summary>Triage categories this room is meant for.</summary>
+    public List<int> AcceptsCategories { get; set; } = new();
+    /// <summary>Categories accepted only when the hospital has no room meant for them.</summary>
+    public List<int> OverflowCategories { get; set; } = new();
+
+    /// <summary>Patients here are too unwell to walk to the Blood Room: tests come to the bedside.</summary>
+    public bool BedsideCare { get; set; }
+
+    public bool IsCorridor => Kind == "corridor";
+    public bool IsOutdoor => Kind == "outdoor";
+    public bool HasWalls => Kind == "room" || Kind == "corridor";
+}
+
+public sealed class GradeDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int Rank { get; set; } = 1;
+    public double SalaryMin { get; set; }
+    public double SalaryMax { get; set; }
+    public double SkillMin { get; set; } = 0.4;
+    public double SkillMax { get; set; } = 0.7;
+    public int ExperienceMin { get; set; }
+    public int ExperienceMax { get; set; } = 5;
+    public List<string> Qualifications { get; set; } = new();
+    public string Description { get; set; } = "";
+}
+
+public sealed class StaffRoleDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Category { get; set; } = "";
+    /// <summary>"doctor", "nurse" or "other". Doctors and nurses are hired by grade then speciality.</summary>
+    public string Kind { get; set; } = "other";
+    public List<GradeDefinition> Grades { get; set; } = new();
+    /// <summary>Departments that make this role hireable. "*" means always.</summary>
+    public List<string> Departments { get; set; } = new();
+    public string Color { get; set; } = "#3b82f6";
+}
+
+public sealed class SpecialityDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>"doctor" or "nurse".</summary>
+    public string Kind { get; set; } = "doctor";
+    public List<string> Departments { get; set; } = new();
+}
+
+public sealed class SymptomDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>"reported" (the patient says it), "obs" (known once triage observations are done) or "finding" (needs an examination).</summary>
+    public string Kind { get; set; } = "reported";
+    public string Icon { get; set; } = "";
+    /// <summary>The triage category this symptom alone would justify, 1 (immediate) to 5 (non-urgent).</summary>
+    public int Urgency { get; set; } = 5;
+}
+
+public sealed class TestStep
+{
+    /// <summary>"triage", "bedside", or a room function such as "blood", "lab", "xray".</summary>
+    public string Room { get; set; } = "";
+    public List<string> Staff { get; set; } = new();
+    /// <summary>Furniture tags that must be present in the room.</summary>
+    public List<string> Equipment { get; set; } = new();
+    public int Minutes { get; set; } = 5;
+    public bool PatientPresent { get; set; } = true;
+}
+
+public sealed class TestDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public List<TestStep> Steps { get; set; } = new();
+    public double Cost { get; set; }
+    /// <summary>Department that unlocks the test. Tests for departments that do not exist yet stay locked.</summary>
+    public string Unlock { get; set; } = "";
+    /// <summary>Chance of a positive result for an illness that does not list this test (false positive rate).</summary>
+    public double DefaultPositive { get; set; } = 0.02;
+}
+
+public sealed class TreatmentStaff
+{
+    public string Role { get; set; } = "nurse";
+    public string MinGrade { get; set; } = "";
+}
+
+public sealed class TreatmentDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public List<string> Room { get; set; } = new();
+    public List<TreatmentStaff> Staff { get; set; } = new();
+    public List<string> Equipment { get; set; } = new();
+    public int Minutes { get; set; } = 10;
+    public double Cost { get; set; }
+    /// <summary>Drawn from the A&amp;E drug cupboard until Pharmacy exists.</summary>
+    public List<string> Medicines { get; set; } = new();
+    /// <summary>Stabilising care halves the patient's decline while they wait for a diagnosis.</summary>
+    public bool Stabilising { get; set; }
+    public double TargetCondition { get; set; } = 80;
+}
+
+public sealed class IllnessTreatment
+{
+    public string Id { get; set; } = "";
+    /// <summary>Base success chance before skill, condition and equipment.</summary>
+    public double Base { get; set; } = 0.9;
+}
+
+public sealed class IllnessComplication
+{
+    public string Illness { get; set; } = "";
+    public double Chance { get; set; }
+}
+
+public sealed class IllnessDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string Specialty { get; set; } = "";
+    /// <summary>Relative frequency by arrival route: "walk_in" and "ambulance".</summary>
+    public Dictionary<string, double> Prevalence { get; set; } = new();
+    /// <summary>Multiplier by age band: "0-17", "18-39", "40-64", "65+".</summary>
+    public Dictionary<string, double> AgeWeight { get; set; } = new();
+    /// <summary>"mild", "moderate", "severe".</summary>
+    public Dictionary<string, double> SeverityMix { get; set; } = new();
+    /// <summary>Symptom id to the chance a patient with this illness has it.</summary>
+    public Dictionary<string, double> Symptoms { get; set; } = new();
+    /// <summary>Test id to the chance of a positive result with this illness.</summary>
+    public Dictionary<string, double> Tests { get; set; } = new();
+    /// <summary>Condition points lost per hour untreated, by severity.</summary>
+    public Dictionary<string, double> DeclinePerHour { get; set; } = new();
+    public List<IllnessTreatment> Treatments { get; set; } = new();
+    public List<string> Stabilising { get; set; } = new();
+    public int RecoveryDays { get; set; }
+    /// <summary>Minutes kept under observation in A&amp;E after treatment.</summary>
+    public int ObservationMinutes { get; set; }
+    /// <summary>"discharge", "follow_up", "admit" or "surgery".</summary>
+    public string Disposition { get; set; } = "discharge";
+    public string FollowUpClinic { get; set; } = "";
+    public List<IllnessComplication> Complications { get; set; } = new();
+    public string Unlock { get; set; } = "";
+}
+
+public sealed class DepartmentDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public int Stage { get; set; } = 1;
+    public bool UnlockedAtStart { get; set; }
+    public List<string> UnlockRequirements { get; set; } = new();
+    /// <summary>Each inner list is satisfied by any one operational room from it.</summary>
+    public List<List<string>> RequiredRooms { get; set; } = new();
+    public List<string> OptionalRooms { get; set; } = new();
+    public List<StaffRequirement> RequiredStaff { get; set; } = new();
+    public List<string> Equipment { get; set; } = new();
+    public double OperatingCostPerDay { get; set; }
+    public List<string> PatientTypes { get; set; } = new();
+    public List<string> Illnesses { get; set; } = new();
+    public List<string> Treatments { get; set; } = new();
+    public List<string> Dependencies { get; set; } = new();
+}

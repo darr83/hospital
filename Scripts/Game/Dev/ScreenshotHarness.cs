@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using BlueprintHospital.Game.UI;
+using BlueprintHospital.Sim.Core;
+using BlueprintHospital.Sim.Dev;
+using BlueprintHospital.Sim.Patients;
+using BlueprintHospital.Sim.World;
+using Godot;
+
+namespace BlueprintHospital.Game.Dev;
+
+/// <summary>
+/// Development aid, never part of normal play. Started with "-- --shots=FOLDER" it walks through each
+/// feature using the same commands as the player, saves a picture of each stage and quits.
+/// </summary>
+public partial class ScreenshotHarness : Node
+{
+    private readonly string _folder;
+    private int _count;
+
+    public ScreenshotHarness(string folder) => _folder = folder;
+
+    public override void _Ready() => _ = Run();
+
+    private async Task Frames(int n = 3)
+    {
+        for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    private async Task Shot(string name)
+    {
+        await Frames(4);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        System.IO.Directory.CreateDirectory(_folder);
+        string path = System.IO.Path.Combine(_folder, $"{++_count:00}_{name}.png");
+        GetViewport().GetTexture().GetImage().SavePng(path);
+        GD.Print("shot ", path);
+    }
+
+    /// <summary>Screen position of a point given in tiles, through the current camera.</summary>
+    private Vector2 Screen(float tileX, float tileY) =>
+        GetViewport().GetCanvasTransform() * (new Vector2(tileX, tileY) * GameRoot.Tile);
+
+    /// <summary>Feeds a real mouse event through Godot's input system, exactly as the player's mouse would.</summary>
+    private async Task Mouse(Vector2 screen, bool? press = null)
+    {
+        GetViewport().WarpMouse(screen);
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = screen, GlobalPosition = screen });
+        await Frames(3);
+        if (press is not { } down) return;
+        Input.ParseInputEvent(new InputEventMouseButton
+        {
+            Position = screen, GlobalPosition = screen, ButtonIndex = MouseButton.Left, Pressed = down,
+            ButtonMask = down ? MouseButtonMask.Left : 0
+        });
+        await Frames(2);
+    }
+
+    private async Task Run()
+    {
+        try
+        {
+            await Scenario();
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr("Screenshot run failed: ", e);
+        }
+        GetTree().Quit();
+    }
+
+    private async Task Scenario()
+    {
+        var root = GameRoot.I;
+        await Frames();
+        await Shot("title_screen");
+
+        // ---- Phase 1: the empty plot, clock and speed controls.
+        root.StartSession(Simulation.NewGame(root.Db, 2026, "St Blueprint's Hospital"));
+        var sim = root.Sim!;
+        sim.SpeedIndex = 0;
+        var hud = root.Hud!;
+        var tools = root.Tools!;
+        root.Camera.CentreOn(75, 138);
+        root.Camera.Zoom = new Vector2(0.85f, 0.85f);
+        await Shot("phase1_empty_plot");
+        root.Camera.Zoom = new Vector2(0.2f, 0.2f);
+        root.Camera.CentreOn(75, 75);
+        await Shot("phase1_whole_plot_zoomed_out");
+
+        // ---- Phase 2: building.
+        root.Camera.CentreOn(78, 129);
+        root.Camera.Zoom = new Vector2(0.95f, 0.95f);
+        sim.Construction.BuildRoom("corridor", new TileRect(55, 128, 46, 2), "standard", false);
+        hud.Alert("Corridor built", AlertLevel.Info);
+        // Drag a room out with the mouse, as the player does.
+        tools.StartBuildRoom("ae_reception");
+        await Frames(4);
+        await Mouse(Screen(60.5f, 122.5f), true);
+        await Mouse(Screen(63.5f, 125.5f));
+        await Mouse(Screen(65.5f, 127.5f));
+        await Shot("phase2_drag_preview");
+        await Mouse(Screen(65.5f, 127.5f), false);
+        GD.Print("input check: drag opened the confirm dialog = ", hud.DialogOpen);
+        await Shot("phase2_confirm_build_dialog");
+        hud.CloseDialog();
+        tools.Cancel();
+        // A drag that is not allowed (overlapping the corridor) shows why.
+        tools.StartBuildRoom("ae_triage");
+        await Frames(4);
+        await Mouse(Screen(70.5f, 126.5f), true);
+        await Mouse(Screen(72.5f, 128.5f));
+        await Shot("phase2_invalid_drag_reason");
+        await Mouse(Screen(72.5f, 128.5f), false);
+        GD.Print("input check: invalid drag opened a dialog = ", hud.DialogOpen);
+        tools.Cancel();
+
+        foreach (string line in DemoHospital.Build(sim).Where(l => l.Contains("FAILED") && !l.StartsWith("corridor"))) GD.Print("demo: ", line);
+        await Shot("phase2_rooms_under_construction");
+
+        sim.RunMinutes(200);
+        var triage = sim.State.Rooms.First(r => r.DefId == "ae_triage");
+        hud.ShowRoom(triage.Id);
+        await Frames(30);
+        await Shot("phase2_built_and_room_checklist");
+
+        hud.CloseRight();
+
+        // Doors, furniture and selection through real mouse clicks.
+        int doorsBefore = sim.State.Doors.Count;
+        tools.StartDoor();
+        await Frames(4);
+        var someDoor = sim.State.Doors[0];
+        var doorPoint = someDoor.Dir == EdgeDir.Horizontal ? Screen(someDoor.X + 0.5f, someDoor.Y) : Screen(someDoor.X, someDoor.Y + 0.5f);
+        await Mouse(doorPoint, true);
+        await Mouse(doorPoint, false);
+        int doorsAfterRemove = sim.State.Doors.Count;
+        await Mouse(doorPoint, true);
+        await Mouse(doorPoint, false);
+        GD.Print("input check: doors ", doorsBefore, " -> ", doorsAfterRemove, " -> ", sim.State.Doors.Count);
+        int furnitureBefore = sim.State.Furniture.Count;
+        tools.StartPlaceFurniture("plant", "standard");
+        await Frames(4);
+        await Mouse(Screen(70.5f, 123.5f), true);
+        await Mouse(Screen(70.5f, 123.5f), false);
+        GD.Print("input check: furniture ", furnitureBefore, " -> ", sim.State.Furniture.Count);
+        tools.StartPlaceFurniture("trolley_bed", "advanced");
+        await Frames(4);
+        await Mouse(Screen(84.5f, 124.5f));
+        await Shot("phase2_placing_furniture");
+        await Mouse(Screen(57.5f, 125.5f));
+        await Shot("phase2_furniture_not_allowed_reason");
+        tools.Cancel();
+        await Frames(4);
+        await Mouse(Screen(90.5f, 124.5f), true);
+        await Mouse(Screen(90.5f, 124.5f), false);
+        await Frames(4);
+        await Shot("phase2_click_selects_room");
+        hud.CloseRight();
+
+        var majors = sim.State.Rooms.First(r => r.DefId == "ae_majors");
+        tools.StartResize(majors.Id);
+        await Shot("phase2_resize_tool");
+        tools.Cancel();
+        var bed = sim.State.Furniture.First(f => f.RoomId == majors.Id && sim.Db.Furniture[f.DefId].Category == "Beds");
+        hud.ShowFurniture(bed.Id);
+        await Frames(30);
+        await Shot("phase2_furniture_item_panel");
+        hud.CloseRight();
+
+        // ---- Phase 3: staff, patients and money.
+        hud.ShowStaffWindow();
+        await Shot("phase3_hire_staff");
+        DemoHospital.Staff(sim);
+        hud.ShowStaffMember(sim.State.Staff.First(s => s.RoleId == "doctor").Id);
+        await Frames(30);
+        await Shot("phase3_staff_roster");
+        hud.CloseWindow();
+
+        sim.RunMinutes(6 * 60);
+        root.Camera.CentreOn(78, 129);
+        await Frames(30);
+        await Shot("phase3_ae_running");
+
+        var interesting = sim.State.Patients
+            .OrderByDescending(p => p.TestResults.Count * 10 + p.Differential.Count + (p.DiagnosisIllnessId == "" ? 5 : 0)).FirstOrDefault();
+        if (interesting != null) hud.ShowPatient(interesting.Id);
+        await Frames(30);
+        await Shot("phase3_patient_differential");
+
+        hud.OpenWindow(new DepartmentsWindow(sim));
+        await Frames(30);
+        await Shot("phase3_departments_and_policy");
+
+        sim.RunMinutes(20 * 60);
+        hud.OpenWindow(new FinanceWindow(sim));
+        await Frames(30);
+        await Shot("phase3_finance");
+        var records = new PatientsWindow(sim);
+        hud.OpenWindow(records);
+        records.ShowRecordsForCapture();
+        await Frames(30);
+        await Shot("phase3_patient_records");
+        hud.CloseWindow();
+
+        // A death: the covered stretcher wheeled out by a porter, then the farewell.
+        var victim = sim.State.Patients.FirstOrDefault(p => p.TreatmentFurnitureId != 0 && !p.Responding && p.State < PatientState.Leaving)
+                     ?? sim.State.Patients.FirstOrDefault(p => p.State < PatientState.Leaving);
+        if (victim != null)
+        {
+            victim.Condition = 0.01;
+            for (int i = 0; i < 240 && victim.State != PatientState.BeingRemoved; i++) sim.RunMinutes(1);
+            sim.RunMinutes(1);
+            root.Camera.CentreOn(victim.X, victim.Y);
+            root.Camera.Zoom = new Vector2(2f, 2f);
+            await Shot("phase3_covered_stretcher");
+            for (int i = 0; i < 240 && sim.PatientById(victim.Id) != null; i++) sim.RunMinutes(1);
+            root.Camera.CentreOn(sim.SiteEntrance.X, sim.SiteEntrance.Y - 3);
+            await Frames(80);
+            await Shot("phase3_angel_wings");
+        }
+
+        // Save and load round trip through the real save files.
+        root.Camera.Zoom = Vector2.One;
+        root.SaveGame("Screenshot test");
+        var slot = SaveFiles.List().First(s => s.Name == "Screenshot test");
+        var result = root.LoadGame(slot.Path);
+        GD.Print("load: ", result.Ok, " ", result.Message);
+        root.Sim!.SpeedIndex = 0;
+        root.Camera.CentreOn(78, 129);
+        root.Camera.Zoom = new Vector2(0.95f, 0.95f);
+        await Frames(10);
+        await Shot("save_then_load");
+        root.Menu.ShowPause();
+        await Shot("pause_menu");
+    }
+}

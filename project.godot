@@ -1,0 +1,30 @@
+; Engine configuration file.
+; Blueprint Hospital - Godot 4.8 .NET (C# only)
+
+config_version=5
+
+[application]
+
+config/name="Blueprint Hospital"
+config/description="NHS-style top-down hospital management simulation."
+run/main_scene="res://Scenes/Main/Main.tscn"
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="BlueprintHospital"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.16, 0.2, 0.16, 1)

@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using BlueprintHospital.Sim.Core;
+using BlueprintHospital.Sim.Patients;
+using BlueprintHospital.Sim.Staff;
+using BlueprintHospital.Sim.World;
+using Godot;
+
+namespace BlueprintHospital.Game.World;
+
+/// <summary>Draws staff and patients (placeholder tokens), covered stretchers and the farewell effect.</summary>
+public partial class AgentLayer : Node2D
+{
+    private const int T = GameRoot.Tile;
+    public static readonly Color[] TriageColors =
+    {
+        new("#9aa3ad"), new("#e53935"), new("#fb8c00"), new("#fdd835"), new("#43a047"), new("#1e88e5")
+    };
+
+    private sealed class Farewell
+    {
+        public Vector2 Position;
+        public float Age;
+    }
+
+    private const float FarewellSeconds = 5f;
+    private readonly Simulation _sim;
+    private readonly List<Farewell> _farewells = new();
+    private Font _font = null!;
+
+    public int SelectedPatientId { get; set; }
+    public int SelectedStaffId { get; set; }
+
+    public AgentLayer(Simulation sim)
+    {
+        _sim = sim;
+        ZIndex = 5;
+    }
+
+    public override void _Ready()
+    {
+        _font = ThemeDB.FallbackFont;
+        _sim.Events.Subscribe<BodyRemovedEvent>(e => AddFarewell(e.X, e.Y));
+    }
+
+    public void AddFarewell(float tileX, float tileY) =>
+        _farewells.Add(new Farewell { Position = new Vector2(tileX, tileY) * T });
+
+    public override void _Process(double delta)
+    {
+        for (int i = _farewells.Count - 1; i >= 0; i--)
+        {
+            _farewells[i].Age += (float)delta;
+            if (_farewells[i].Age > FarewellSeconds) _farewells.RemoveAt(i);
+        }
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        foreach (var p in _sim.State.Patients)
+            if (p.State is PatientState.Deceased or PatientState.BeingRemoved) DrawStretcher(p);
+        foreach (var p in _sim.State.Patients)
+            if (p.State is not (PatientState.Deceased or PatientState.BeingRemoved)) DrawPatient(p);
+        foreach (var s in _sim.State.Staff) DrawStaff(s);
+        foreach (var f in _farewells) DrawWings(f);
+    }
+
+    private static Vector2 Pos(Agent a) => new(a.X * T, a.Y * T);
+
+    private void DrawPatient(Patient p)
+    {
+        var pos = Pos(p);
+        var color = TriageColors[Math.Clamp(p.TriageCategory, 0, 5)];
+        if (p.Id == SelectedPatientId) DrawArc(pos, 14, 0, Mathf.Tau, 24, Colors.White, 3);
+        DrawCircle(pos + new Vector2(1, 2), 8.5f, new Color(0, 0, 0, 0.25f));
+        DrawCircle(pos, 8.5f, color);
+        DrawArc(pos, 8.5f, 0, Mathf.Tau, 20, new Color(0, 0, 0, 0.65f), 1.5f);
+        // Head, so patients read differently from staff tokens.
+        DrawCircle(pos, 3.5f, new Color("#f1d3b8"));
+        // A thin condition bar appears once a patient is poorly.
+        if (p.Condition < 60 && p.State != PatientState.Leaving)
+        {
+            var bar = new Rect2(pos.X - 10, pos.Y - 16, 20, 4);
+            DrawRect(bar, new Color(0, 0, 0, 0.6f));
+            var fill = p.Condition < 30 ? new Color("#e53935") : new Color("#fb8c00");
+            DrawRect(new Rect2(bar.Position, new Vector2(20 * (float)Math.Clamp(p.Condition / 100.0, 0, 1), 4)), fill);
+        }
+    }
+
+    private void DrawStretcher(Patient p)
+    {
+        var pos = Pos(p);
+        // While it is being wheeled, the stretcher sits just in front of the porter rather than underneath them.
+        if (p.State == PatientState.BeingRemoved) pos += new Vector2(-24, 0);
+        // A covered stretcher: wheels, frame and a white sheet over the patient.
+        var frame = new Rect2(pos.X - 14, pos.Y - 7, 28, 14);
+        DrawRect(frame.Grow(1), new Color("#3b4252"));
+        DrawRect(frame.Grow(-1), new Color("#f4f6f8"));
+        DrawLine(new Vector2(pos.X - 6, pos.Y - 6), new Vector2(pos.X - 6, pos.Y + 6), new Color(0, 0, 0, 0.12f), 1);
+        DrawLine(new Vector2(pos.X + 4, pos.Y - 6), new Vector2(pos.X + 4, pos.Y + 6), new Color(0, 0, 0, 0.12f), 1);
+        DrawCircle(new Vector2(pos.X - 11, pos.Y + 8), 2.5f, new Color("#1f2430"));
+        DrawCircle(new Vector2(pos.X + 11, pos.Y + 8), 2.5f, new Color("#1f2430"));
+    }
+
+    private void DrawStaff(StaffMember s)
+    {
+        var role = _sim.Db.Roles[s.RoleId];
+        var pos = Pos(s);
+        var color = new Color(role.Color);
+        if (s.Id == SelectedStaffId) DrawArc(pos, 15, 0, Mathf.Tau, 24, Colors.White, 3);
+        var body = new Rect2(pos.X - 8, pos.Y - 8, 16, 16);
+        DrawRect(new Rect2(body.Position + new Vector2(1, 2), body.Size), new Color(0, 0, 0, 0.25f));
+        DrawRect(body, color);
+        DrawRect(body, new Color(0, 0, 0, 0.75f), false, 1.5f);
+        string letter = role.Name.Length > 0 ? role.Name[..1] : "?";
+        var text = color.Luminance > 0.6f ? new Color(0.1f, 0.1f, 0.15f) : Colors.White;
+        DrawString(_font, new Vector2(pos.X - 8, pos.Y + 4.5f), letter, HorizontalAlignment.Center, 16, 12, text);
+    }
+
+    /// <summary>A pair of white wings that rises from where the stretcher left and fades away.</summary>
+    private void DrawWings(Farewell f)
+    {
+        float t = f.Age / FarewellSeconds;
+        float alpha = t < 0.15f ? t / 0.15f : 1f - Mathf.Clamp((t - 0.55f) / 0.45f, 0, 1);
+        var centre = f.Position + new Vector2(Mathf.Sin(f.Age * 2.2f) * 5, -t * 110);
+        float flap = 0.75f + 0.25f * Mathf.Sin(f.Age * 7f);
+        var white = new Color(1, 1, 1, alpha);
+        var shade = new Color(0.75f, 0.85f, 1f, alpha * 0.9f);
+        foreach (int side in new[] { -1, 1 })
+        {
+            var pts = new Vector2[]
+            {
+                centre + new Vector2(side * 2, 0),
+                centre + new Vector2(side * 10, -12 * flap),
+                centre + new Vector2(side * 24, -14 * flap),
+                centre + new Vector2(side * 19, -5 * flap),
+                centre + new Vector2(side * 21, 1),
+                centre + new Vector2(side * 14, 3),
+                centre + new Vector2(side * 15, 8),
+                centre + new Vector2(side * 7, 7)
+            };
+            DrawColoredPolygon(pts, white);
+            DrawPolyline(pts, shade, 1.5f);
+        }
+        DrawArc(centre + new Vector2(0, -13), 6, 0, Mathf.Tau, 16, new Color(1f, 0.9f, 0.4f, alpha), 2);
+        DrawCircle(centre, 3.5f, white);
+    }
+
+    /// <summary>The person nearest to a world position, within about a tile.</summary>
+    public Agent? Pick(Vector2 world)
+    {
+        Agent? best = null;
+        float bestDist = 0.7f * T;
+        foreach (var s in _sim.State.Staff) Consider(s);
+        foreach (var p in _sim.State.Patients) Consider(p);
+        return best;
+
+        void Consider(Agent a)
+        {
+            float d = Pos(a).DistanceTo(world);
+            if (d < bestDist) { bestDist = d; best = a; }
+        }
+    }
+}

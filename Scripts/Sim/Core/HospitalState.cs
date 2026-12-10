@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+using BlueprintHospital.Sim.Finance;
+using BlueprintHospital.Sim.Patients;
+using BlueprintHospital.Sim.Staff;
+using BlueprintHospital.Sim.World;
+
+namespace BlueprintHospital.Sim.Core;
+
+/// <summary>
+/// Everything that changes during play. This object is the save file: anything not reachable from here
+/// is either static data (GameDatabase) or derived and rebuilt on load (grid, indexes).
+/// </summary>
+public sealed class HospitalState
+{
+    public int SaveVersion { get; set; } = Save.SaveManager.CurrentVersion;
+    public string HospitalName { get; set; } = "Blueprint Hospital";
+    public long TimeSeconds { get; set; }
+    public ulong RngState { get; set; }
+    public int NextId { get; set; } = 1;
+
+    public List<Room> Rooms { get; set; } = new();
+    public List<Door> Doors { get; set; } = new();
+    public List<FurnitureInstance> Furniture { get; set; } = new();
+    public List<StaffMember> Staff { get; set; } = new();
+    public List<StaffCandidate> Candidates { get; set; } = new();
+    public List<Patient> Patients { get; set; } = new();
+    public List<PatientRecord> PatientRecords { get; set; } = new();
+    public List<WorkTask> Tasks { get; set; } = new();
+    public List<LabOrder> LabOrders { get; set; } = new();
+    public List<FollowUpRequest> FollowUps { get; set; } = new();
+    public List<ScheduledReturn> ScheduledReturns { get; set; } = new();
+    public Dictionary<string, MedicalPolicy> Policies { get; set; } = new();
+    public List<string> UnlockedDepartments { get; set; } = new();
+    public FinanceState Finance { get; set; } = new();
+    public double Reputation { get; set; } = 50;
+    public HospitalStats Stats { get; set; } = new();
+
+    public int AllocateId() => NextId++;
+}
+
+public sealed class HospitalStats
+{
+    public int Arrivals { get; set; }
+    public int Treated { get; set; }
+    public int LeftWithoutBeingSeen { get; set; }
+    public int TransferredOut { get; set; }
+    public int FollowUpsRequested { get; set; }
+    public int Deaths { get; set; }
+    public int BounceBacks { get; set; }
+    public int Complaints { get; set; }
+    public int Reassessments { get; set; }
+    public int DiagnosesMade { get; set; }
+    public int DiagnosesCorrect { get; set; }
+    public long TotalWaitMinutes { get; set; }
+    public int WaitSamples { get; set; }
+    public int ArrivalsToday { get; set; }
+    public int TreatedToday { get; set; }
+
+    public double AverageWaitMinutes => WaitSamples == 0 ? 0 : (double)TotalWaitMinutes / WaitSamples;
+}

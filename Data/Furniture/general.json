@@ -1,0 +1,12 @@
+[
+  { "id": "reception_desk", "name": "Reception Desk", "category": "Desks", "width": 2, "height": 1, "cost": 1800, "maintenancePerDay": 1, "tags": ["reception_desk"], "accessOffsets": [ { "dx": 0, "dy": -1, "role": "staff" }, { "dx": 0, "dy": 1, "role": "user" } ], "color": "#8d6e4a", "label": "Recep" },
+  { "id": "office_desk", "name": "Office Desk and Computer", "category": "Desks", "width": 2, "height": 1, "cost": 900, "maintenancePerDay": 1, "tags": ["office_desk"], "accessOffsets": [ { "dx": 0, "dy": 1, "role": "staff" } ], "color": "#a1887f", "label": "Desk" },
+  { "id": "waiting_chair", "name": "Waiting Chair", "category": "Seating", "width": 1, "height": 1, "cost": 120, "maintenancePerDay": 0.1, "tags": ["seat"], "blocking": false, "color": "#4f86c6", "label": "", "comfort": 1 },
+  { "id": "sofa", "name": "Staff Sofa", "category": "Seating", "width": 2, "height": 1, "cost": 650, "maintenancePerDay": 0.2, "tags": ["rest_seat"], "blocking": false, "color": "#7e57c2", "label": "Sofa", "comfort": 3 },
+  { "id": "filing_cabinet", "name": "Filing Cabinet", "category": "Storage", "width": 1, "height": 1, "cost": 220, "maintenancePerDay": 0, "tags": ["storage"], "color": "#78909c", "label": "File" },
+  { "id": "lockers", "name": "Staff Lockers", "category": "Storage", "width": 1, "height": 1, "cost": 380, "maintenancePerDay": 0, "tags": ["lockers"], "color": "#607d8b", "label": "Lock" },
+  { "id": "plant", "name": "Potted Plant", "category": "Decor", "width": 1, "height": 1, "cost": 60, "maintenancePerDay": 0.1, "tags": ["decor"], "color": "#43a047", "label": "", "comfort": 2 },
+  { "id": "hand_sink", "name": "Hand Wash Sink", "category": "Clinical", "width": 1, "height": 1, "cost": 450, "maintenancePerDay": 0.5, "tags": ["handwash"], "color": "#b3e5fc", "label": "Sink" },
+  { "id": "supply_trolley", "name": "Supply Trolley", "category": "Clinical", "width": 1, "height": 1, "cost": 600, "maintenancePerDay": 0.5, "tags": ["supplies"], "color": "#90a4ae", "label": "Sup" },
+  { "id": "medicine_cabinet", "name": "Medicine Cabinet", "category": "Clinical", "width": 1, "height": 1, "cost": 1400, "maintenancePerDay": 1, "tags": ["medicines"], "color": "#ef9a9a", "label": "Meds" }
+]

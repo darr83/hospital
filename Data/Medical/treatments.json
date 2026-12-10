@@ -1,0 +1,15 @@
+[
+  { "id": "pain_relief", "name": "Pain relief", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 5, "cost": 6, "medicines": ["paracetamol", "ibuprofen"], "stabilising": true, "targetCondition": 85 },
+  { "id": "oxygen", "name": "Oxygen", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 5, "cost": 15, "medicines": ["oxygen"], "stabilising": true, "targetCondition": 75 },
+  { "id": "iv_fluids", "name": "IV fluids", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 15, "cost": 25, "medicines": ["saline"], "stabilising": true, "targetCondition": 80 },
+  { "id": "support_bandage", "name": "Support bandage and advice", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 10, "cost": 12, "medicines": [], "targetCondition": 92 },
+  { "id": "head_injury_observation", "name": "Head injury observation and advice", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 10, "cost": 10, "medicines": [], "targetCondition": 90 },
+  { "id": "wound_closure", "name": "Clean and stitch wound", "room": [], "staff": [ { "role": "doctor" } ], "minutes": 20, "cost": 35, "medicines": ["local_anaesthetic"], "targetCondition": 92 },
+  { "id": "antibiotics_oral", "name": "Antibiotics", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 5, "cost": 10, "medicines": ["amoxicillin"], "targetCondition": 80 },
+  { "id": "iv_antibiotics", "name": "IV antibiotics", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 15, "cost": 60, "medicines": ["iv_antibiotic"], "targetCondition": 72 },
+  { "id": "acs_protocol", "name": "Heart attack treatment (aspirin, clot-busting drugs, monitoring)", "room": ["ae_resus", "ae_majors"], "staff": [ { "role": "doctor", "minGrade": "doctor" }, { "role": "nurse" } ], "equipment": ["patient_monitor"], "minutes": 45, "cost": 400, "medicines": ["aspirin", "thrombolytic"], "targetCondition": 70 },
+  { "id": "gtn_aspirin", "name": "GTN spray and aspirin", "room": [], "staff": [ { "role": "doctor" } ], "minutes": 10, "cost": 15, "medicines": ["gtn", "aspirin"], "targetCondition": 85 },
+  { "id": "antiemetic", "name": "Anti-sickness medicine", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 5, "cost": 7, "medicines": ["antiemetic"], "targetCondition": 82 },
+  { "id": "nebuliser", "name": "Nebuliser", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 10, "cost": 12, "medicines": ["salbutamol"], "targetCondition": 80 },
+  { "id": "steroids", "name": "Steroid tablets", "room": [], "staff": [ { "role": "nurse" } ], "minutes": 5, "cost": 8, "medicines": ["prednisolone"], "targetCondition": 85 }
+]
