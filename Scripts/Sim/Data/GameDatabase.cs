@@ -191,7 +191,7 @@ public sealed class GameDatabase
             if (t.Steps.Count == 0) problems.Add($"{file}tests.json '{t.Id}': needs at least one step");
             if (t.DefaultPositive < 0 || t.DefaultPositive > 1) problems.Add($"{file}tests.json '{t.Id}': defaultPositive must be 0 to 1");
             // A test for a department that does not exist yet is future content: its rooms and kit are not checked.
-            if (!Departments.ContainsKey(t.Unlock)) continue;
+            if (!Departments.ContainsKey(t.Unlock) || !Rooms.Values.Any(r => r.DepartmentId == t.Unlock)) continue;
             foreach (var step in t.Steps)
             {
                 if (!roomFunctions.Contains(step.Room)) problems.Add($"{file}tests.json '{t.Id}': unknown room '{step.Room}'");

@@ -10,7 +10,7 @@ using Godot;
 
 namespace BlueprintHospital.Game.World;
 
-public enum ToolMode { Select, BuildRoom, Door, PlaceFurniture, MoveFurniture, Resize, Demolish }
+public enum ToolMode { Select, BuildRoom, Foundation, Door, PlaceFurniture, MoveFurniture, Resize, Demolish }
 
 /// <summary>
 /// Turns mouse input on the map into construction commands and draws the live previews (size, cost and
@@ -59,6 +59,12 @@ public partial class ToolController : Node2D
         Reset();
         Mode = ToolMode.BuildRoom;
         _roomDefId = defId;
+    }
+
+    public void StartFoundation()
+    {
+        Reset();
+        Mode = ToolMode.Foundation;
     }
 
     public void StartDoor()
@@ -199,6 +205,19 @@ public partial class ToolController : Node2D
                     FinishRoomDrag(TileRect.FromCorners(_dragStart, MouseTile));
                 }
                 break;
+            case ToolMode.Foundation:
+                if (mb.Pressed)
+                {
+                    _dragging = true;
+                    _dragStart = MouseTile;
+                }
+                else if (_dragging)
+                {
+                    _dragging = false;
+                    var laid = _sim.Construction.BuildFoundation(TileRect.FromCorners(_dragStart, MouseTile));
+                    Hud.Alert(laid.Message, laid.Ok ? AlertLevel.Info : AlertLevel.Warning);
+                }
+                break;
             case ToolMode.Door:
                 if (mb.Pressed)
                 {
@@ -301,7 +320,19 @@ public partial class ToolController : Node2D
     {
         var t = MouseTile;
         var room = _sim.RoomById(_sim.Grid.RoomIdAt(t.X, t.Y));
-        if (room == null) return;
+        if (room == null)
+        {
+            var slab = _sim.Construction.FoundationsAt(t).FirstOrDefault();
+            if (slab == null) return;
+            double slabRefund = slab.W * slab.H * _sim.Db.Settings.FoundationCostPerTile * _sim.Db.Settings.RefundFraction;
+            int slabId = slab.Id;
+            Hud.Confirm("Break up this foundation?", $"The {slab.W} × {slab.H} m slab will be removed and {UI.Ui.Money(slabRefund)} recovered.", "Remove", () =>
+            {
+                var removed = _sim.Construction.DemolishFoundation(slabId);
+                Hud.Alert(removed.Message, removed.Ok ? AlertLevel.Info : AlertLevel.Warning);
+            });
+            return;
+        }
         var def = _sim.Db.Rooms[room.DefId];
         int patients = _sim.State.Patients.Count(p => _sim.Grid.RoomIdAt(p.Tile.X, p.Tile.Y) == room.Id);
         double refund = ConstructionCostCalculator.RoomCost(_sim.Db, def, room.W * room.H, room.Quality) * _sim.Db.Settings.RefundFraction;
@@ -378,11 +409,12 @@ public partial class ToolController : Node2D
         string hint = Mode switch
         {
             ToolMode.BuildRoom => $"{_sim.Db.Rooms[_roomDefId].Name}: drag out the room on the grid. Right-click to cancel.",
+            ToolMode.Foundation => $"Foundations: drag to lay a concrete slab ({UI.Ui.Money(_sim.Db.Settings.FoundationCostPerTile)}/m²). Rooms built on it later skip the foundation cost. Right-click to finish.",
             ToolMode.Door => $"Doors: click a wall to fit a door ({UI.Ui.Money(_sim.Db.Settings.DoorCost)}), click a door to remove it. Right-click to finish.",
             ToolMode.PlaceFurniture => $"{_sim.Db.Furniture[_furnitureDefId].Name}: click to place, R to rotate. Right-click to finish.",
             ToolMode.MoveFurniture => "Click where the item should go, R to rotate. Right-click to cancel.",
             ToolMode.Resize => "Resize: drag a wall or corner of the highlighted room. Right-click when done.",
-            ToolMode.Demolish => "Demolish: click a room or corridor. Right-click to finish.",
+            ToolMode.Demolish => "Demolish: click a room, corridor or empty foundation. Right-click to finish.",
             _ => ""
         };
         Hud.SetHint(hint);
@@ -403,6 +435,7 @@ public partial class ToolController : Node2D
         switch (Mode)
         {
             case ToolMode.BuildRoom: DrawRoomPreview(); break;
+            case ToolMode.Foundation: DrawFoundationPreview(); break;
             case ToolMode.Door: DrawDoorPreview(); break;
             case ToolMode.PlaceFurniture:
             case ToolMode.MoveFurniture: DrawFurniturePreview(); break;
@@ -433,8 +466,28 @@ public partial class ToolController : Node2D
         DrawRect(RectPx(rect), check.Ok ? OkFill : BadFill);
         DrawRect(RectPx(rect), check.Ok ? new Color(0.2f, 1f, 0.3f) : new Color(1f, 0.3f, 0.25f), false, 3);
         var lines = new List<string> { $"{rect.W} × {rect.H} m  ({rect.Area} m²)   {UI.Ui.Money(check.Cost)}" };
+        if (check.FoundationCost > 0) lines.Add($"includes {UI.Ui.Money(check.FoundationCost)} of foundation");
         lines.AddRange(check.Reasons);
         if (check.Ok) lines.Add($"Minimum {def.MinWidth} × {def.MinHeight} m. Release to confirm.");
+        DrawTooltip(lines, check.Ok);
+    }
+
+    private void DrawFoundationPreview()
+    {
+        if (!_dragging)
+        {
+            var t = MouseTile;
+            DrawRect(new Rect2(t.X * T, t.Y * T, T, T), new Color(1, 1, 1, 0.35f));
+            return;
+        }
+        var rect = TileRect.FromCorners(_dragStart, MouseTile);
+        var check = _sim.Validation.ValidateFoundation(rect);
+        DrawRect(RectPx(rect), check.Ok ? new Color(0.85f, 0.84f, 0.8f, 0.6f) : BadFill);
+        DrawRect(RectPx(rect), check.Ok ? new Color(0.2f, 1f, 0.3f) : new Color(1f, 0.3f, 0.25f), false, 3);
+        int uncovered = _sim.Grid.UncoveredTiles(rect);
+        var lines = new List<string> { $"{rect.W} × {rect.H} m   {uncovered} m² new slab   {UI.Ui.Money(check.Cost)}" };
+        lines.AddRange(check.Reasons);
+        if (check.Ok) lines.Add("Release to lay it.");
         DrawTooltip(lines, check.Ok);
     }
 
@@ -512,7 +565,14 @@ public partial class ToolController : Node2D
     {
         var t = MouseTile;
         var room = _sim.RoomById(_sim.Grid.RoomIdAt(t.X, t.Y));
-        if (room == null) return;
+        if (room == null)
+        {
+            var slab = _sim.Construction.FoundationsAt(t).FirstOrDefault();
+            if (slab == null) return;
+            DrawRect(RectPx(slab.Rect), BadFill);
+            DrawRect(RectPx(slab.Rect), new Color(1f, 0.3f, 0.25f), false, 3);
+            return;
+        }
         DrawRect(RectPx(room.Rect), BadFill);
         DrawRect(RectPx(room.Rect), new Color(1f, 0.3f, 0.25f), false, 3);
     }

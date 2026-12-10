@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BlueprintHospital.Sim.Data;
 using BlueprintHospital.Sim.Core;
 using BlueprintHospital.Sim.Finance;
 using BlueprintHospital.Sim.World;
@@ -42,6 +43,7 @@ public sealed class ConstructionService
             Status = RoomStatus.UnderConstruction,
             ConstructionEndsAt = _sim.State.TimeSeconds + 60L * ConstructionCostCalculator.ConstructionMinutes(s, rect.Area)
         };
+        AddFoundationUnder(def, rect);
         _sim.State.Rooms.Add(room);
         _sim.Finance.Spend(FinanceCategory.Construction, check.Cost);
         _sim.RebuildLayout(publish: false);
@@ -70,6 +72,7 @@ public sealed class ConstructionService
         if (check.Cost > 0) _sim.Finance.Spend(FinanceCategory.Construction, check.Cost);
         else _sim.Finance.Earn(FinanceCategory.Refunds, -check.Cost);
 
+        AddFoundationUnder(_sim.Db.Rooms[room.DefId], rect);
         room.X = rect.X; room.Y = rect.Y; room.W = rect.W; room.H = rect.H;
         _sim.RebuildLayout(publish: false);
         PruneDoors();
@@ -98,6 +101,48 @@ public sealed class ConstructionService
         _sim.RebuildLayout();
         _sim.Events.Publish(new StaffChangedEvent());
         return new BuildResult { Ok = true, Message = $"{def.Name} demolished, £{refund:N0} recovered" };
+    }
+
+    /// <summary>The foundation is laid automatically under any part of a new room that has none.</summary>
+    private void AddFoundationUnder(RoomDefinition def, TileRect rect)
+    {
+        if (!RoomValidationSystem.NeedsFoundation(def) || _sim.Grid.UncoveredTiles(rect) == 0) return;
+        _sim.State.Foundations.Add(new Foundation { Id = _sim.State.AllocateId(), X = rect.X, Y = rect.Y, W = rect.W, H = rect.H });
+    }
+
+    /// <summary>Lays a concrete slab ahead of building on it. Rooms built on it later do not pay for foundations again.</summary>
+    public BuildResult BuildFoundation(TileRect rect)
+    {
+        var check = _sim.Validation.ValidateFoundation(rect);
+        if (!check.Ok) return BuildResult.Fail(check.Summary);
+        _sim.State.Foundations.Add(new Foundation { Id = _sim.State.AllocateId(), X = rect.X, Y = rect.Y, W = rect.W, H = rect.H });
+        _sim.Finance.Spend(FinanceCategory.Construction, check.Cost);
+        _sim.RebuildLayout();
+        return new BuildResult { Ok = true, Message = $"Foundation laid: {rect.W} × {rect.H} m for £{check.Cost:N0}" };
+    }
+
+    /// <summary>The slabs under a tile, newest first.</summary>
+    public List<Foundation> FoundationsAt(TilePos tile) =>
+        _sim.State.Foundations.Where(f => f.Rect.Contains(tile.X, tile.Y)).Reverse().ToList();
+
+    /// <summary>Breaks up a slab that has nothing built on it, refunding part of its cost.</summary>
+    public BuildResult DemolishFoundation(int foundationId)
+    {
+        var slab = _sim.State.Foundations.FirstOrDefault(f => f.Id == foundationId);
+        if (slab == null) return BuildResult.Fail("Foundation no longer exists");
+        var others = _sim.State.Foundations.Where(f => f.Id != slab.Id).ToList();
+        foreach (var t in slab.Rect.Tiles())
+        {
+            if (!_sim.Grid.InBounds(t.X, t.Y) || _sim.Grid.RoomAt[_sim.Grid.Index(t.X, t.Y)] == 0) continue;
+            // Built-on tiles are fine only if another slab also covers them.
+            if (!others.Any(o => o.Rect.Contains(t.X, t.Y)))
+                return BuildResult.Fail("Demolish the rooms standing on this foundation first");
+        }
+        double refund = slab.W * slab.H * _sim.Db.Settings.FoundationCostPerTile * _sim.Db.Settings.RefundFraction;
+        _sim.State.Foundations.Remove(slab);
+        _sim.Finance.Earn(FinanceCategory.Refunds, refund);
+        _sim.RebuildLayout();
+        return new BuildResult { Ok = true, Message = $"Foundation removed, £{refund:N0} recovered" };
     }
 
     /// <summary>Adds a door on a wall edge, or removes the door already there.</summary>

@@ -11,6 +11,8 @@ public sealed class RoomValidationResult
     public bool Ok => Reasons.Count == 0;
     public List<string> Reasons { get; } = new();
     public double Cost { get; set; }
+    /// <summary>The part of Cost that pays for new foundation slab.</summary>
+    public double FoundationCost { get; set; }
     /// <summary>Furniture that would no longer fit after a resize. A warning to confirm, not an error.</summary>
     public List<FurnitureInstance> DisplacedFurniture { get; } = new();
     public string Summary => Ok ? "OK" : string.Join("; ", Reasons);
@@ -40,7 +42,8 @@ public sealed class RoomValidationSystem
             result.Reasons.Add("Unknown room type");
             return result;
         }
-        result.Cost = ConstructionCostCalculator.RoomCost(_sim.Db, def, rect.Area, qualityId);
+        result.FoundationCost = NeedsFoundation(def) ? FoundationCost(rect) : 0;
+        result.Cost = ConstructionCostCalculator.RoomCost(_sim.Db, def, rect.Area, qualityId) + result.FoundationCost;
         CheckDepartment(def, result);
         CheckShape(def, rect, 0, result);
         if (!_sim.Finance.CanAfford(result.Cost))
@@ -56,6 +59,9 @@ public sealed class RoomValidationSystem
         double newCost = ConstructionCostCalculator.RoomCost(_sim.Db, def, rect.Area, room.Quality);
         // Growing costs the difference; shrinking refunds a fraction of the difference.
         result.Cost = newCost >= oldCost ? newCost - oldCost : (newCost - oldCost) * _sim.Db.Settings.RefundFraction;
+        // Any new ground the room spreads onto needs a slab first.
+        result.FoundationCost = NeedsFoundation(def) ? FoundationCost(rect) : 0;
+        result.Cost += result.FoundationCost;
         CheckShape(def, rect, room.Id, result);
         if (result.Cost > 0 && !_sim.Finance.CanAfford(result.Cost))
             result.Reasons.Add($"Not enough money: the extension costs £{result.Cost:N0}");
@@ -70,6 +76,37 @@ public sealed class RoomValidationSystem
                 if (!rect.Contains(t.X, t.Y)) fits = false;
             if (!fits) result.DisplacedFurniture.Add(f);
         }
+        return result;
+    }
+
+    /// <summary>Indoor rooms and corridors stand on a slab; outdoor areas such as ambulance bays do not.</summary>
+    public static bool NeedsFoundation(RoomDefinition def) => def.HasWalls;
+
+    /// <summary>What it costs to lay slab on the tiles of the rectangle that do not have one yet.</summary>
+    public double FoundationCost(TileRect rect) => _sim.Grid.UncoveredTiles(rect) * _sim.Db.Settings.FoundationCostPerTile;
+
+    /// <summary>Checks a foundation slab: inside the plot, on some bare ground, and affordable.</summary>
+    public RoomValidationResult ValidateFoundation(TileRect rect)
+    {
+        var result = new RoomValidationResult();
+        var area = BuildableArea;
+        if (rect.X < area.X || rect.Y < area.Y || rect.Right > area.Right || rect.Bottom > area.Bottom)
+            result.Reasons.Add("Outside the building plot (the road along the bottom must stay clear)");
+        int uncovered = _sim.Grid.UncoveredTiles(rect);
+        result.Cost = result.FoundationCost = uncovered * _sim.Db.Settings.FoundationCostPerTile;
+        if (uncovered == 0) result.Reasons.Add("This ground already has a foundation");
+        foreach (var t in rect.Tiles())
+        {
+            if (!_sim.Grid.InBounds(t.X, t.Y)) continue;
+            int id = _sim.Grid.RoomAt[_sim.Grid.Index(t.X, t.Y)];
+            if (id != 0 && _sim.RoomById(id) is { } room && !NeedsFoundation(_sim.Db.Rooms[room.DefId]))
+            {
+                result.Reasons.Add($"Overlaps the {_sim.Db.Rooms[room.DefId].Name}, which is built on open ground");
+                break;
+            }
+        }
+        if (result.Cost > 0 && !_sim.Finance.CanAfford(result.Cost))
+            result.Reasons.Add($"Not enough money: costs £{result.Cost:N0}, you have £{Math.Max(0, _sim.Finance.Balance):N0}");
         return result;
     }
 

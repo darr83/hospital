@@ -19,6 +19,8 @@ public sealed class HospitalGrid
     public int[] FurnitureAt { get; }
     public bool[] Blocked { get; }
     public byte[] KindAt { get; }
+    /// <summary>True where a concrete slab has been laid.</summary>
+    public bool[] FoundationAt { get; }
     public int Version { get; private set; }
 
     private readonly HashSet<EdgePos> _doors = new();
@@ -31,6 +33,7 @@ public sealed class HospitalGrid
         FurnitureAt = new int[width * height];
         Blocked = new bool[width * height];
         KindAt = new byte[width * height];
+        FoundationAt = new bool[width * height];
     }
 
     public int Index(int x, int y) => y * Width + x;
@@ -42,7 +45,13 @@ public sealed class HospitalGrid
         System.Array.Clear(FurnitureAt);
         System.Array.Clear(Blocked);
         System.Array.Clear(KindAt);
+        System.Array.Clear(FoundationAt);
         _doors.Clear();
+
+        foreach (var slab in state.Foundations)
+            for (int y = slab.Y; y < slab.Y + slab.H; y++)
+                for (int x = slab.X; x < slab.X + slab.W; x++)
+                    if (InBounds(x, y)) FoundationAt[Index(x, y)] = true;
 
         foreach (var room in state.Rooms)
         {
@@ -92,6 +101,15 @@ public sealed class HospitalGrid
         if (openA && openB) return false;
         if (kindA == KindCorridor && kindB == KindCorridor) return false;
         return true;
+    }
+
+    /// <summary>Number of tiles in the rectangle that have no slab yet.</summary>
+    public int UncoveredTiles(TileRect rect)
+    {
+        int n = 0;
+        foreach (var t in rect.Tiles())
+            if (InBounds(t.X, t.Y) && !FoundationAt[Index(t.X, t.Y)]) n++;
+        return n;
     }
 
     public bool IsWalkable(int x, int y) => InBounds(x, y) && !Blocked[Index(x, y)];

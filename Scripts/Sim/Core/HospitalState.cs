@@ -18,6 +18,8 @@ public sealed class HospitalState
     public ulong RngState { get; set; }
     public int NextId { get; set; } = 1;
 
+    /// <summary>Concrete slabs. Rooms stand on them; a slab can be laid ahead of the rooms.</summary>
+    public List<Foundation> Foundations { get; set; } = new();
     public List<Room> Rooms { get; set; } = new();
     public List<Door> Doors { get; set; } = new();
     public List<FurnitureInstance> Furniture { get; set; } = new();

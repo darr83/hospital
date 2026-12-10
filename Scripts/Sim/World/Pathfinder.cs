@@ -56,7 +56,7 @@ public sealed class Pathfinder
                 int nx = cx + Dx[d], ny = cy + Dy[d];
                 int next = _grid.Index(nx, ny);
                 // Walking across open grass costs a little more so people prefer corridors and paths indoors.
-                int step = _grid.KindAt[next] == HospitalGrid.KindGrass ? 12 : 10;
+                int step = _grid.KindAt[next] == HospitalGrid.KindGrass && !_grid.FoundationAt[next] ? 12 : 10;
                 int cost = baseCost + step;
                 if (_stamp[next] == _search && _cost[next] <= cost) continue;
                 _stamp[next] = _search;

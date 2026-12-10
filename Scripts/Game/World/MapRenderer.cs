@@ -60,6 +60,7 @@ public partial class MapRenderer : Node2D
         DrawRect(new Rect2((entrance.X - 1) * T, (roadY - 0.35f) * T, 3 * T, 0.35f * T), new Color("#d9c27a"));
         DrawString(_font, new Vector2((entrance.X - 4) * T, (roadY - 0.55f) * T), "SITE ENTRANCE", HorizontalAlignment.Center, 9 * T, 14, new Color(1, 1, 1, 0.85f));
 
+        DrawFoundations();
         foreach (var room in _sim.State.Rooms) DrawFloor(room);
 
         if (ShowGrid)
@@ -74,6 +75,38 @@ public partial class MapRenderer : Node2D
         foreach (var f in _sim.State.Furniture) DrawFurniture(f);
         DrawWallsAndDoors();
         foreach (var room in _sim.State.Rooms) DrawRoomLabel(room);
+    }
+
+    /// <summary>Concrete slabs: a pale grey surface with a darker kerb where the slab meets the grass.</summary>
+    private void DrawFoundations()
+    {
+        var grid = _sim.Grid;
+        var slab = new Color("#cfccc4");
+        var kerb = new Color("#9c978c");
+        for (int y = 0; y < grid.Height; y++)
+        {
+            int runStart = -1;
+            for (int x = 0; x <= grid.Width; x++)
+            {
+                bool on = x < grid.Width && grid.FoundationAt[grid.Index(x, y)];
+                if (on && runStart < 0) runStart = x;
+                if (!on && runStart >= 0)
+                {
+                    DrawRect(new Rect2(runStart * T, y * T, (x - runStart) * T, T), slab);
+                    runStart = -1;
+                }
+            }
+        }
+        for (int y = 0; y < grid.Height; y++)
+        for (int x = 0; x < grid.Width; x++)
+        {
+            if (!grid.FoundationAt[grid.Index(x, y)]) continue;
+            bool Bare(int nx, int ny) => !grid.InBounds(nx, ny) || !grid.FoundationAt[grid.Index(nx, ny)];
+            if (Bare(x, y - 1)) DrawRect(new Rect2(x * T, y * T, T, 3), kerb);
+            if (Bare(x, y + 1)) DrawRect(new Rect2(x * T, (y + 1) * T - 3, T, 3), kerb);
+            if (Bare(x - 1, y)) DrawRect(new Rect2(x * T, y * T, 3, T), kerb);
+            if (Bare(x + 1, y)) DrawRect(new Rect2((x + 1) * T - 3, y * T, 3, T), kerb);
+        }
     }
 
     private void DrawFloor(Room room)

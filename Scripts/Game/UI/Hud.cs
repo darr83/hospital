@@ -326,7 +326,8 @@ public partial class Hud : CanvasLayer
             var check = _sim.Validation.ValidateNew(defId, rect, quality);
             double furnishCost = furnish ? _sim.Furnishing.EstimateCost(def, rect.Area, quality) : 0;
             int minutes = ConstructionCostCalculator.ConstructionMinutes(_sim.Db.Settings, rect.Area);
-            string text = $"Construction: [b]{Ui.Money(check.Cost)}[/b]\n";
+            string text = $"Construction: [b]{Ui.Money(check.Cost - check.FoundationCost)}[/b]\n";
+            if (check.FoundationCost > 0) text += $"Foundation for {(int)(check.FoundationCost / _sim.Db.Settings.FoundationCostPerTile)} m² of bare ground: [b]{Ui.Money(check.FoundationCost)}[/b]\n";
             if (def.FurnishTemplate.Count > 0)
                 text += furnish ? $"Furniture and equipment (estimate): [b]{Ui.Money(furnishCost)}[/b]\n" : "Furniture: you will place it yourself\n";
             text += $"Total: [b]{Ui.Money(check.Cost + furnishCost)}[/b]   Build time: about {minutes} min\n";
@@ -399,7 +400,7 @@ public partial class Hud : CanvasLayer
             case Key.Key2: SetSpeed(2); break;
             case Key.Key3: SetSpeed(3); break;
             case Key.Key4: SetSpeed(4); break;
-            case Key.B: SetMode(true); SelectBuildTool("rooms"); break;
+            case Key.B: SetMode(true); SelectBuildTool("dept:ae"); break;
             case Key.F: SetMode(true); SelectBuildTool("furniture"); break;
             case Key.Tab: SetMode(!BuildMode); break;
             case Key.G:

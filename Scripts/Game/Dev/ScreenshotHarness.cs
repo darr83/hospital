@@ -147,7 +147,7 @@ public partial class ScreenshotHarness : Node
         await Shot("phase1_whole_plot_zoomed_out");
 
         // ---- Phase 2: building.
-        root.Camera.CentreOn(78, 129);
+        root.Camera.CentreOn(82, 129);
         root.Camera.Zoom = new Vector2(0.95f, 0.95f);
         sim.Construction.BuildRoom("corridor", new TileRect(55, 128, 46, 2), "standard", false);
         hud.Alert("Corridor built", AlertLevel.Info);
@@ -185,12 +185,30 @@ public partial class ScreenshotHarness : Node
         hud.CloseRight();
 
         // The floating bar: Build mode trays and Play mode screens, clicked with the real mouse.
+        root.Camera.CentreOn(78, 124);
         await Click("Build");
-        await Click("Rooms");
-        GD.Print("input check: bar Build > Rooms -> mode build=", hud.BuildMode, " tool=", hud.BuildTool);
+        await Click("Foundations\n& corridors");
+        GD.Print("input check: bar Foundations -> tool=", hud.BuildTool);
+        await Click($"Foundation slab\ndrag any size\n£{sim.Db.Settings.FoundationCostPerTile:N0}/m²");
+        GD.Print("input check: slab card started tool = ", tools.Mode);
+        long slabsBefore = sim.State.Foundations.Count;
+        await Mouse(Screen(63.5f, 115.5f), true);
+        await Mouse(Screen(71.5f, 119.5f));
+        await Shot("bar_foundations_drag");
+        await Mouse(Screen(71.5f, 119.5f), false);
+        GD.Print("input check: foundations ", slabsBefore, " -> ", sim.State.Foundations.Count);
+        await Click("A&E");
+        GD.Print("input check: bar A&E -> mode build=", hud.BuildMode, " tool=", hud.BuildTool);
         await Shot("bar_build_mode_rooms");
         await Click("Triage\nmin 3 × 3 m\n£2,000 + £480/m²");
         GD.Print("input check: room card started tool = ", tools.Mode);
+        await Mouse(Screen(65.5f, 116.5f), true);
+        await Mouse(Screen(68.5f, 119.5f));
+        await Shot("bar_room_on_foundation_preview");
+        await Mouse(Screen(68.5f, 119.5f), false);
+        hud.CloseDialog();
+        await Click("Locked (13)");
+        await Shot("bar_locked_departments");
         await Click("Furniture");
         await Click("Beds");
         GD.Print("input check: bar Furniture -> tool=", hud.BuildTool);

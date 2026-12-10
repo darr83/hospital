@@ -5,6 +5,7 @@
   "roadRows": 2,
   "startingBudget": 750000,
   "startHour": 8,
+  "foundationCostPerTile": 90,
   "walkSpeedTilesPerMinute": 10,
   "doorCost": 250,
   "refundFraction": 0.5,

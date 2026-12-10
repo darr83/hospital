@@ -17,7 +17,7 @@ public sealed class SaveException : Exception
 /// </summary>
 public static class SaveManager
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -54,8 +54,25 @@ public static class SaveManager
     private static void Migrate(JsonObject save, int fromVersion)
     {
         if (fromVersion < 1) throw new SaveException("This save has no format version and cannot be loaded");
-        // Example for the future:
-        // if (fromVersion < 2) { save["NewField"] = defaultValue; }
+        if (fromVersion < 2)
+        {
+            // Version 2 added foundations. Every indoor room and corridor in an older save gets the slab it stands on.
+            var slabs = new JsonArray();
+            int nextId = save["NextId"]?.GetValue<int>() ?? 1;
+            if (save["Rooms"] is JsonArray rooms)
+                foreach (var room in rooms)
+                {
+                    string defId = room?["DefId"]?.GetValue<string>() ?? "";
+                    if (defId == "ae_ambulance_bay") continue;
+                    slabs.Add(new JsonObject
+                    {
+                        ["Id"] = nextId++, ["X"] = room!["X"]!.GetValue<int>(), ["Y"] = room["Y"]!.GetValue<int>(),
+                        ["W"] = room["W"]!.GetValue<int>(), ["H"] = room["H"]!.GetValue<int>()
+                    });
+                }
+            save["Foundations"] = slabs;
+            save["NextId"] = nextId;
+        }
         save["SaveVersion"] = CurrentVersion;
     }
 

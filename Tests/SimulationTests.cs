@@ -146,6 +146,40 @@ public static class SimulationTests
     }
 
     [Test]
+    public static void Foundations_AreLaidOnceAndChargedOnce()
+    {
+        var sim = New();
+        var bare = sim.Validation.ValidateNew("ae_triage", new TileRect(20, 20, 4, 4), "standard");
+        Check.Equal(16 * sim.Db.Settings.FoundationCostPerTile, bare.FoundationCost, "a room on bare ground pays for its slab");
+        var slab = sim.Construction.BuildFoundation(new TileRect(18, 18, 10, 10));
+        Check.True(slab.Ok, slab.Message);
+        var onSlab = sim.Validation.ValidateNew("ae_triage", new TileRect(20, 20, 4, 4), "standard");
+        Check.Equal(0.0, onSlab.FoundationCost, "no second charge on a laid slab");
+        Check.Equal(bare.Cost - bare.FoundationCost, onSlab.Cost, "only the room itself is paid for");
+        Check.True(!sim.Construction.BuildFoundation(new TileRect(19, 19, 3, 3)).Ok, "cannot lay a slab twice");
+        var room = sim.Construction.BuildRoom("ae_triage", new TileRect(20, 20, 4, 4), "standard", false).Room!;
+        var id = sim.State.Foundations[0].Id;
+        Check.True(!sim.Construction.DemolishFoundation(id).Ok, "slab with a room on it stays");
+        sim.Construction.DemolishRoom(room.Id);
+        Check.True(sim.Construction.DemolishFoundation(id).Ok, "empty slab can be broken up");
+        var bay = sim.Validation.ValidateNew("ae_ambulance_bay", new TileRect(40, 40, 5, 8), "standard");
+        Check.Equal(0.0, bay.FoundationCost, "outdoor areas need no slab");
+    }
+
+    [Test]
+    public static void SaveLoad_OldSavesGainFoundations()
+    {
+        var sim = New();
+        sim.Construction.BuildRoom("ae_triage", new TileRect(20, 20, 4, 4), "standard", false);
+        var json = SaveManager.Serialize(sim.State)
+            .Replace("\"SaveVersion\":2", "\"SaveVersion\":1");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        node.Remove("Foundations");
+        var loaded = SaveManager.Deserialize(node.ToJsonString());
+        Check.Equal(1, loaded.Foundations.Count, "migrated save has a slab under the room");
+    }
+
+    [Test]
     public static void SaveLoad_RejectsNewerOrBrokenSaves()
     {
         bool threw = false;

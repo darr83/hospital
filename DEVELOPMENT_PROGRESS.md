@@ -23,7 +23,7 @@ with the same commands the player uses and saves a picture of each stage.
   windows and menus. It asks the simulation for every rule and never decides one itself.
 - `Data/**`: JSON definitions for settings, quality levels, rooms, furniture, staff roles, specialities,
   departments, symptoms, tests, treatments and illnesses. Loaded and cross-checked at start-up.
-- Saves: versioned JSON in `user://saves` (`SaveManager.CurrentVersion = 1`, with a migration hook).
+- Saves: versioned JSON in `user://saves` (`SaveManager.CurrentVersion = 2`; version 1 saves gain foundations under their rooms on load).
   Autosave at midnight, quick save on F5.
 
 ## Phase status
@@ -31,7 +31,7 @@ with the same commands the player uses and saves a picture of each stage.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Project, 150 × 150 m plot, grid, camera, clock, pause and 1×/2×/4×/8×, main UI, menus | Done |
-| 2 | Drag-to-size rooms with live size/cost/validation and confirm, Basic/Standard/Advanced quality, auto and manual furnishing, doors, resize with furniture warning, demolish, room checklists and statuses | Done |
+| 2 | Foundations (lay slabs ahead, or rooms lay their own on bare ground), drag-to-size rooms with live size/cost/validation and confirm, Basic/Standard/Advanced quality, auto and manual furnishing, doors, resize with furniture warning, demolish, room checklists and statuses | Done |
 | 3 | A&E: 13 room types, recruitment (grade, speciality pop-up, candidates), assignment, patients, triage, diagnosis, tests, treatment, outcomes, finance, reputation | Done (see known issues) |
 | 4 to 13 | Later departments and systems from the brief | Not started |
 
@@ -56,7 +56,7 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 11 automated tests: clock steps, data loading and validation, room validation reasons,
+`Tests/` holds 13 automated tests, including foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
 (troponin separates heart attack from angina), save round trip with identical replay, rejection of
 newer or broken saves, and a three-day run of a complete staffed A&E.
@@ -65,3 +65,11 @@ Latest three-day run: 285 arrivals, 274 completed care, 2 left without being see
 0 deaths, 278 of 284 diagnoses correct, average wait 55 minutes, nobody stuck.
 
 See `KNOWN_ISSUES.md` for what is incomplete.
+
+## Interface
+
+NHS Blue style (white panels, NHS-blue header), chosen from four styles (`UiPalette`, `--theme=N`).
+A floating bar along the bottom switches between Build mode (Foundations & corridors, one button per
+unlocked department, Locked departments, Furniture, Doors, Demolish, with a catalogue tray above) and
+Play mode (Staff, Patients, Departments, Finance). Later departments (stages 2 to 13) are listed as
+locked from `Data/Departments/future.json`; they have no rooms yet.

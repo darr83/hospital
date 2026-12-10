@@ -82,7 +82,14 @@ public partial class Hud
         if (build)
         {
             CloseWindow();
-            AddBuildTool("rooms", "Rooms", "Corridors and rooms (B)");
+            AddBuildTool("foundations", "Foundations\n& corridors", "Lay foundations and build corridors (B)");
+            foreach (var dept in _sim.Db.Departments.Values.Where(d => _sim.Departments.IsUnlocked(d.Id)).OrderBy(d => d.Stage))
+                AddBuildTool("dept:" + dept.Id, dept.Name, $"{dept.Name} rooms");
+            int locked = _sim.Db.Departments.Values.Count(d => !_sim.Departments.IsUnlocked(d.Id));
+            if (locked > 0) AddBuildTool("locked", $"Locked ({locked})", "Departments that unlock as the hospital grows");
+            var divider = new VSeparator();
+            divider.AddThemeStyleboxOverride("separator", new StyleBoxLine { Color = Ui.Border, Thickness = 1, Vertical = true });
+            _barContent.AddChild(divider);
             AddBuildTool("furniture", "Furniture", "Furniture and equipment catalogue (F)");
             AddBuildTool("doors", "Doors", "Add or remove doors on walls");
             AddBuildTool("demolish", "Demolish", "Demolish a room or corridor");
@@ -100,6 +107,7 @@ public partial class Hud
     {
         var b = BarButton(text, () => SelectBuildTool(_buildTool == id ? "" : id), tip);
         b.ToggleMode = true;
+        if (text.Contains('\n')) b.AddThemeFontSizeOverride("font_size", 13);
         _buildToolButtons[id] = b;
     }
 
@@ -112,7 +120,10 @@ public partial class Hud
         foreach (var (key, button) in _buildToolButtons) button.SetPressedNoSignal(key == id);
         switch (id)
         {
-            case "rooms": OpenRoomTray(); break;
+            case "rooms":
+            case "foundations": OpenFoundationTray(); break;
+            case "locked": OpenLockedTray(); break;
+            case var d when d.StartsWith("dept:"): OpenRoomTray(d[5..]); break;
             case "furniture": OpenFurnitureTray(); break;
             case "doors": GameRoot.I.Tools!.StartDoor(); break;
             case "demolish": GameRoot.I.Tools!.StartDemolish(); break;
@@ -122,7 +133,7 @@ public partial class Hud
     public void ShowBuildPanel()
     {
         SetMode(true);
-        SelectBuildTool("rooms");
+        SelectBuildTool("dept:ae");
     }
 
     /// <summary>Closes the catalogue tray and deselects the build tool (the tool controller calls this on right-click).</summary>
@@ -196,11 +207,44 @@ public partial class Hud
         return b;
     }
 
-    private void OpenRoomTray()
+    private void OpenFoundationTray()
     {
         var tray = OpenTray();
-        tray.AddChild(Ui.Label("Pick a room, then drag it out on the grid. 1 tile = 1 metre.", 13, Ui.Muted));
-        var defs = _sim.Db.Rooms.Values.OrderBy(r => r.DepartmentId == "" ? 0 : 1).ToList();
+        tray.AddChild(Ui.Label("Lay foundations ahead of time, or just build: rooms lay their own foundation on bare ground.", 13, Ui.Muted));
+        var cards = CardStrip(tray, 1 + _sim.Db.Rooms.Values.Count(r => r.DepartmentId == ""), 170);
+        var group = new ButtonGroup();
+        cards.AddChild(Card($"Foundation slab\ndrag any size\n{Ui.Money(_sim.Db.Settings.FoundationCostPerTile)}/m²",
+            "A concrete slab. Rooms built on it later skip the foundation cost.", new Color("#cfccc4"), 170, group,
+            () => GameRoot.I.Tools!.StartFoundation()));
+        foreach (var def in _sim.Db.Rooms.Values.Where(r => r.DepartmentId == ""))
+        {
+            string id = def.Id;
+            cards.AddChild(Card($"{def.Name}\nmin {def.MinWidth} × {def.MinHeight} m\n{Ui.Money(def.BaseCost)} + {Ui.Money(def.CostPerTile)}/m²",
+                def.Description, new Color(def.Color), 170, group, () => GameRoot.I.Tools!.StartBuildRoom(id)));
+        }
+    }
+
+    private void OpenLockedTray()
+    {
+        var tray = OpenTray();
+        tray.AddChild(Ui.Label("These departments unlock as the hospital grows. Their rooms arrive in later phases.", 13, Ui.Muted));
+        var locked = _sim.Db.Departments.Values.Where(d => !_sim.Departments.IsUnlocked(d.Id)).OrderBy(d => d.Stage).ToList();
+        var cards = CardStrip(tray, locked.Count, 170);
+        var group = new ButtonGroup();
+        foreach (var dept in locked)
+        {
+            var card = Card($"{dept.Name}\nStage {dept.Stage}\nLocked", $"{dept.Description} Unlocks after: {string.Join(", ", dept.UnlockRequirements)}.",
+                Ui.Muted, 170, group, () => { });
+            card.Disabled = true;
+            cards.AddChild(card);
+        }
+    }
+
+    private void OpenRoomTray(string departmentId)
+    {
+        var tray = OpenTray();
+        tray.AddChild(Ui.Label($"{_sim.Db.Departments[departmentId].Name}: pick a room, then drag it out on the grid. 1 tile = 1 metre.", 13, Ui.Muted));
+        var defs = _sim.Db.Rooms.Values.Where(r => r.DepartmentId == departmentId).ToList();
         var cards = CardStrip(tray, defs.Count, 150);
         var group = new ButtonGroup();
         foreach (var def in defs)

@@ -15,6 +15,8 @@ public sealed class GameSettings
     public int StartHour { get; set; } = 8;
     public double WalkSpeedTilesPerMinute { get; set; } = 10;
     public double DoorCost { get; set; } = 250;
+    /// <summary>Cost of a concrete slab per square metre. Rooms on bare ground pay it as part of their build cost.</summary>
+    public double FoundationCostPerTile { get; set; } = 90;
     public double RefundFraction { get; set; } = 0.5;
     public double ConstructionMinutesPerTile { get; set; } = 1.5;
     public int ConstructionMinMinutes { get; set; } = 20;
