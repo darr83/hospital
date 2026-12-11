@@ -1,0 +1,1001 @@
+[
+  {
+    "id": "card_ecg_room",
+    "name": "ECG Room",
+    "description": "A cardiac physiologist records 12-lead ECGs and heart tracings for clinic patients.",
+    "departmentId": "cardiology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 2500,
+    "costPerTile": 450,
+    "color": "#f6e3e3",
+    "floor": "vinyl",
+    "floorColor": "#f6e3e3",
+    "accent": "#c62828",
+    "signName": "ECG",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ecg_machine",
+        "count": 1,
+        "label": "ECG machine"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "ecg_machine",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Cardiac physiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "cardiac_physiologist"
+          }
+        ],
+        "stationTag": "ecg_machine"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "card_cath_lab",
+    "name": "Catheter Lab",
+    "description": "Heart attack patients have their blocked artery opened (primary PCI) by a cardiologist under X-ray. Runs day and night.",
+    "departmentId": "cardiology",
+    "function": "cath_lab",
+    "minWidth": 5,
+    "minHeight": 5,
+    "baseCost": 40000,
+    "costPerTile": 1100,
+    "color": "#f6e3e3",
+    "floor": "vinyl",
+    "floorColor": "#f6e3e3",
+    "accent": "#c62828",
+    "signName": "Cath Lab",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "cath_table",
+        "count": 1,
+        "label": "Catheter table"
+      },
+      {
+        "tag": "c_arm",
+        "count": 1,
+        "label": "X-ray C-arm"
+      },
+      {
+        "tag": "patient_monitor",
+        "count": 1,
+        "label": "Patient monitor"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "cath_table",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "c_arm",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "patient_monitor",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Interventional cardiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "cardiology"
+          }
+        ],
+        "stationTag": "cath_table"
+      },
+      {
+        "label": "Cardiac physiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "cardiac_physiologist"
+          }
+        ],
+        "stationTag": "patient_monitor"
+      }
+    ]
+  },
+  {
+    "id": "card_heart_ward",
+    "name": "Heart Ward",
+    "description": "Cardiology ward for heart attacks, angina and rhythm problems. Cardiology nurses and a cardiologist look after it.",
+    "departmentId": "cardiology",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#f6e3e3",
+    "floor": "vinyl",
+    "floorColor": "#f6e3e3",
+    "accent": "#c62828",
+    "signName": "Heart Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "cardiology_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "cardiology"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "neuro_clinic",
+    "name": "Neurology Clinic",
+    "description": "A neurologist sees patients with seizures, headaches, numbness and weakness.",
+    "departmentId": "neurology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#ece3f3",
+    "floor": "vinyl",
+    "floorColor": "#ece3f3",
+    "accent": "#6a1b9a",
+    "signName": "Neurology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Neurologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "neurology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "neuro_eeg",
+    "name": "EEG Room",
+    "description": "Brain wave recordings for patients with seizures, done by a neurophysiology technician.",
+    "departmentId": "neurology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 4000,
+    "costPerTile": 520,
+    "color": "#ece3f3",
+    "floor": "vinyl",
+    "floorColor": "#ece3f3",
+    "accent": "#6a1b9a",
+    "signName": "EEG",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "eeg_machine",
+        "count": 1,
+        "label": "EEG machine"
+      },
+      {
+        "tag": "recliner",
+        "count": 1,
+        "label": "Recliner"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "recliner",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "eeg_machine",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Neurophysiology technician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "neurophysiology_technician"
+          }
+        ],
+        "stationTag": "eeg_machine"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "neuro_nerve",
+    "name": "Nerve Testing Room",
+    "description": "Nerve conduction studies for numbness and weakness, such as carpal tunnel.",
+    "departmentId": "neurology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 500,
+    "color": "#ece3f3",
+    "floor": "vinyl",
+    "floorColor": "#ece3f3",
+    "accent": "#6a1b9a",
+    "signName": "Nerve Tests",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "emg_machine",
+        "count": 1,
+        "label": "Nerve conduction machine"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "emg_machine",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Neurophysiology technician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "neurophysiology_technician"
+          }
+        ],
+        "stationTag": "emg_machine"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "resp_clinic",
+    "name": "Respiratory Clinic",
+    "description": "A chest physician sees asthma, COPD and sleep problems.",
+    "departmentId": "respiratory",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#e0f1ee",
+    "floor": "vinyl",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Respiratory",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Chest physician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "respiratory_medicine"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "resp_lung_lab",
+    "name": "Lung Function Lab",
+    "description": "Spirometry and lung volume tests in a sealed body box, run by a respiratory physiologist.",
+    "departmentId": "respiratory",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 4500,
+    "costPerTile": 520,
+    "color": "#e0f1ee",
+    "floor": "vinyl",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Lung Function",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "body_box",
+        "count": 1,
+        "label": "Lung function booth"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "body_box",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Respiratory physiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "respiratory_physiologist"
+          }
+        ],
+        "stationTag": "body_box"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "resp_sleep",
+    "name": "Sleep Study Room",
+    "description": "Patients sleep here overnight wired to monitors to look for sleep apnoea. A night respiratory physiologist sets them up.",
+    "departmentId": "respiratory",
+    "function": "sleep_study",
+    "minWidth": 3,
+    "minHeight": 4,
+    "baseCost": 5000,
+    "costPerTile": 540,
+    "color": "#e0f1ee",
+    "floor": "carpet",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Sleep Study",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "sleep_bed",
+        "count": 1,
+        "label": "Monitored bed"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "sleep_bed",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Respiratory physiologist (nights)",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "respiratory_physiologist"
+          }
+        ],
+        "stationTag": "sleep_bed"
+      }
+    ],
+    "shifts": [
+      "night"
+    ]
+  },
+  {
+    "id": "resp_nebuliser",
+    "name": "Nebuliser Treatment Area",
+    "description": "Reclining chairs where a respiratory nurse gives nebulisers to clinic patients.",
+    "departmentId": "respiratory",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 2500,
+    "costPerTile": 420,
+    "color": "#e0f1ee",
+    "floor": "vinyl",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Nebulisers",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "nebuliser_chair",
+        "count": 1,
+        "label": "Nebuliser chairs"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "nebuliser_chair",
+        "count": 2,
+        "perTiles": 4,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "oxygen_supply",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Respiratory nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "respiratory_nursing"
+          }
+        ],
+        "stationTag": "nebuliser_chair"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "ortho_ward",
+    "name": "Orthopaedic Ward",
+    "description": "Ward for hip fractures and other bone operations. Physiotherapists get patients moving again.",
+    "departmentId": "orthopaedics",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#f8ebdc",
+    "floor": "vinyl",
+    "floorColor": "#f8ebdc",
+    "accent": "#ef6c00",
+    "signName": "Ortho Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "orthopaedic_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "orthopaedics"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ortho_plaster",
+    "name": "Plaster Room",
+    "description": "Plaster technicians check and change casts for fracture clinic patients.",
+    "departmentId": "orthopaedics",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 2500,
+    "costPerTile": 420,
+    "color": "#f8ebdc",
+    "floor": "vinyl",
+    "floorColor": "#f8ebdc",
+    "accent": "#ef6c00",
+    "signName": "Plaster Room",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "plaster",
+        "count": 1,
+        "label": "Plaster trolley"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "plaster_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Plaster nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "orthopaedic_nursing"
+          },
+          {
+            "roleId": "nurse",
+            "specialityId": "outpatient_nursing"
+          }
+        ],
+        "stationTag": "plaster"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "ortho_physio",
+    "name": "Physio Area",
+    "description": "Physiotherapists run rehabilitation appointments here and visit the orthopaedic ward.",
+    "departmentId": "orthopaedics",
+    "function": "clinic",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 3000,
+    "costPerTile": 420,
+    "color": "#f8ebdc",
+    "floor": "wood",
+    "floorColor": "#f8ebdc",
+    "accent": "#ef6c00",
+    "signName": "Physio",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Desk"
+      },
+      {
+        "tag": "parallel_bars",
+        "count": 1,
+        "label": "Parallel bars"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "parallel_bars",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "physio_plinth",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Physiotherapist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "physiotherapist"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "mortuary_storage",
+    "name": "Mortuary",
+    "description": "Refrigerated storage for patients who have died, until the funeral director collects them. A mortuary technician completes the paperwork.",
+    "departmentId": "mortuary",
+    "function": "mortuary",
+    "minWidth": 4,
+    "minHeight": 3,
+    "baseCost": 6000,
+    "costPerTile": 500,
+    "color": "#e3e7ea",
+    "floor": "vinyl",
+    "floorColor": "#e3e7ea",
+    "accent": "#546e7a",
+    "signName": "Mortuary",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "body_store",
+        "count": 1,
+        "label": "Body storage unit"
+      },
+      {
+        "tag": "office_desk",
+        "count": 1,
+        "label": "Desk for paperwork"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "body_fridge",
+        "count": 1,
+        "perTiles": 6,
+        "max": 4,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "office_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Mortuary technician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "mortuary_technician"
+          }
+        ],
+        "stationTag": "office_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  }
+]

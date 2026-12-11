@@ -383,6 +383,25 @@ public sealed class ProcedureDefinition
     public double Tariff { get; set; }
     public double ComplicationRisk { get; set; }
     public List<string> Medicines { get; set; } = new();
+    /// <summary>Who operates: general_surgery, orthopaedics, cardiology...</summary>
+    public string SpecialityId { get; set; } = "general_surgery";
+    /// <summary>Multiplies the expected ward stay afterwards (a stent shortens a heart attack stay).</summary>
+    public double WardDaysFactor { get; set; } = 1;
+}
+
+/// <summary>A test or treatment done in a specialist room during a clinic visit (Data/Specialities/investigations.json).</summary>
+public sealed class InvestigationDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string RoomId { get; set; } = "";
+    public int Minutes { get; set; } = 20;
+    public double Tariff { get; set; }
+    /// <summary>Results reviewed at a clinic follow-up afterwards.</summary>
+    public bool FollowUp { get; set; } = true;
+    /// <summary>Booked for a night in the room (sleep study) instead of done during the visit.</summary>
+    public bool Overnight { get; set; }
+    public string ResultText { get; set; } = "";
 }
 
 /// <summary>A specialist outpatient clinic (Data/Outpatients/clinics.json).</summary>
@@ -393,6 +412,10 @@ public sealed class ClinicDefinition
     /// <summary>The room type the clinic runs in.</summary>
     public string RoomId { get; set; } = "";
     public string SpecialityId { get; set; } = "";
+    /// <summary>Who runs the clinic: doctor by default, or e.g. physiotherapist.</summary>
+    public string RoleId { get; set; } = "doctor";
+    /// <summary>Tests the clinician can send the patient for (outcome "investigate").</summary>
+    public List<string> Investigations { get; set; } = new();
     public int NewMinutes { get; set; } = 30;
     public int FollowUpMinutes { get; set; } = 20;
     /// <summary>Typical gap before a follow-up appointment, in days.</summary>
@@ -467,6 +490,10 @@ public sealed class WardStay
     public List<string> Medicines { get; set; } = new();
     /// <summary>Infectious: goes in a side room when one is free.</summary>
     public bool Isolation { get; set; }
+    /// <summary>Specialist ward department preferred for this illness (cardiology, orthopaedics); empty for general wards.</summary>
+    public string Department { get; set; } = "";
+    /// <summary>Daily physiotherapy on the ward speeds recovery.</summary>
+    public bool Physio { get; set; }
 }
 
 public sealed class DepartmentDefinition

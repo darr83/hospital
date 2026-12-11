@@ -99,6 +99,12 @@ public sealed class HospitalStats
     public int OpCancelledByHospital { get; set; }
     public int OpAeBookings { get; set; }
     public int OpWardBookings { get; set; }
+    public int OpTests { get; set; }
+    public int PciProcedures { get; set; }
+    public int PhysioSessions { get; set; }
+    public int MortuaryAdmissions { get; set; }
+    public int MortuaryReleases { get; set; }
+    public int MortuaryFullDiversions { get; set; }
     public long OpClinicWaitMinutes { get; set; }
     public int OpClinicWaitSamples { get; set; }
     public double OpReferralWaitDays { get; set; }

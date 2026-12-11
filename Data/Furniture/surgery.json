@@ -1,244 +1,245 @@
 [
- {
-  "id": "operating_table",
-  "name": "Operating Table",
-  "category": "Beds",
-  "width": 1,
-  "height": 2,
-  "cost": 38000,
-  "maintenancePerDay": 25.3,
-  "tags": [
-   "operating_table"
-  ],
-  "color": "#80cbc4",
-  "label": "Table",
-  "accessOffsets": [
-   {
-    "dx": 1,
-    "dy": 0,
-    "role": "staff"
-   }
-  ],
-  "allowedRooms": [
-   "surg_theatre"
-  ]
- },
- {
-  "id": "anaesthetic_machine",
-  "name": "Anaesthetic Machine",
-  "category": "Equipment",
-  "width": 1,
-  "height": 1,
-  "cost": 24000,
-  "maintenancePerDay": 16.0,
-  "tags": [
-   "anaesthetic_machine"
-  ],
-  "color": "#4db6ac",
-  "label": "Anaes",
-  "allowedRooms": [
-   "surg_theatre",
-   "surg_anaesthetic"
-  ]
- },
- {
-  "id": "instrument_trolley",
-  "name": "Instrument Trolley",
-  "category": "Clinical",
-  "width": 1,
-  "height": 1,
-  "cost": 1800,
-  "maintenancePerDay": 1.2,
-  "tags": [
-   "instruments"
-  ],
-  "color": "#b0bec5",
-  "label": "Instr"
- },
- {
-  "id": "scrub_sink",
-  "name": "Scrub Sink",
-  "category": "Clinical",
-  "width": 2,
-  "height": 1,
-  "cost": 2600,
-  "maintenancePerDay": 1.7,
-  "tags": [
-   "scrub_sink",
-   "handwash"
-  ],
-  "color": "#b3e5fc",
-  "label": "Scrub",
-  "allowedRooms": [
-   "surg_theatre"
-  ]
- },
- {
-  "id": "theatre_trolley",
-  "name": "Theatre Trolley",
-  "category": "Beds",
-  "width": 1,
-  "height": 2,
-  "cost": 4200,
-  "maintenancePerDay": 2.8,
-  "tags": [
-   "anaesthetic_trolley"
-  ],
-  "color": "#80cbc4",
-  "label": "Trolley",
-  "accessOffsets": [
-   {
-    "dx": 1,
-    "dy": 0,
-    "role": "staff"
-   }
-  ],
-  "allowedRooms": [
-   "surg_anaesthetic"
-  ]
- },
- {
-  "id": "recovery_trolley",
-  "name": "Recovery Trolley",
-  "category": "Beds",
-  "width": 1,
-  "height": 2,
-  "cost": 4800,
-  "maintenancePerDay": 3.2,
-  "tags": [
-   "recovery_bay"
-  ],
-  "color": "#80cbc4",
-  "label": "Bay",
-  "accessOffsets": [
-   {
-    "dx": 1,
-    "dy": 0,
-    "role": "staff"
-   }
-  ],
-  "allowedRooms": [
-   "surg_recovery"
-  ],
-  "comfort": 2
- },
- {
-  "id": "icu_bed",
-  "name": "ICU Bed",
-  "category": "Beds",
-  "width": 1,
-  "height": 2,
-  "cost": 16000,
-  "maintenancePerDay": 10.7,
-  "tags": [
-   "icu_bed"
-  ],
-  "color": "#f48fb1",
-  "label": "ICU",
-  "accessOffsets": [
-   {
-    "dx": 1,
-    "dy": 0,
-    "role": "staff"
-   }
-  ],
-  "allowedRooms": [
-   "icu_bay",
-   "icu_side_room"
-  ],
-  "comfort": 3
- },
- {
-  "id": "ventilator",
-  "name": "Ventilator",
-  "category": "Equipment",
-  "width": 1,
-  "height": 1,
-  "cost": 28000,
-  "maintenancePerDay": 18.7,
-  "tags": [
-   "ventilator"
-  ],
-  "color": "#ce93d8",
-  "label": "Vent",
-  "allowedRooms": [
-   "icu_bay",
-   "icu_side_room"
-  ]
- },
- {
-  "id": "hdu_bed",
-  "name": "HDU Bed",
-  "category": "Beds",
-  "width": 1,
-  "height": 2,
-  "cost": 7500,
-  "maintenancePerDay": 5.0,
-  "tags": [
-   "hdu_bed"
-  ],
-  "color": "#ce93d8",
-  "label": "HDU",
-  "accessOffsets": [
-   {
-    "dx": 1,
-    "dy": 0,
-    "role": "staff"
-   }
-  ],
-  "allowedRooms": [
-   "hdu_bay",
-   "hdu_side_room"
-  ],
-  "comfort": 4
- },
- {
-  "id": "procedure_couch",
-  "name": "Procedure Couch",
-  "category": "Beds",
-  "width": 1,
-  "height": 2,
-  "cost": 5200,
-  "maintenancePerDay": 3.5,
-  "tags": [
-   "procedure_couch"
-  ],
-  "color": "#a5d6a7",
-  "label": "Couch",
-  "accessOffsets": [
-   {
-    "dx": 1,
-    "dy": 0,
-    "role": "staff"
-   }
-  ],
-  "allowedRooms": [
-   "ds_procedure"
-  ]
- },
- {
-  "id": "recliner",
-  "name": "Recliner Chair",
-  "category": "Seating",
-  "width": 1,
-  "height": 1,
-  "cost": 900,
-  "maintenancePerDay": 0.6,
-  "tags": [
-   "recliner"
-  ],
-  "color": "#7fa88d",
-  "label": "Chair",
-  "accessOffsets": [
-   {
-    "dx": 0,
-    "dy": 1,
-    "role": "user"
-   }
-  ],
-  "allowedRooms": [
-   "ds_discharge"
-  ],
-  "comfort": 5
- }
+  {
+    "id": "operating_table",
+    "name": "Operating Table",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 38000,
+    "maintenancePerDay": 25.3,
+    "tags": [
+      "operating_table"
+    ],
+    "color": "#80cbc4",
+    "label": "Table",
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "allowedRooms": [
+      "surg_theatre"
+    ]
+  },
+  {
+    "id": "anaesthetic_machine",
+    "name": "Anaesthetic Machine",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 24000,
+    "maintenancePerDay": 16.0,
+    "tags": [
+      "anaesthetic_machine"
+    ],
+    "color": "#4db6ac",
+    "label": "Anaes",
+    "allowedRooms": [
+      "surg_theatre",
+      "surg_anaesthetic"
+    ]
+  },
+  {
+    "id": "instrument_trolley",
+    "name": "Instrument Trolley",
+    "category": "Clinical",
+    "width": 1,
+    "height": 1,
+    "cost": 1800,
+    "maintenancePerDay": 1.2,
+    "tags": [
+      "instruments"
+    ],
+    "color": "#b0bec5",
+    "label": "Instr"
+  },
+  {
+    "id": "scrub_sink",
+    "name": "Scrub Sink",
+    "category": "Clinical",
+    "width": 2,
+    "height": 1,
+    "cost": 2600,
+    "maintenancePerDay": 1.7,
+    "tags": [
+      "scrub_sink",
+      "handwash"
+    ],
+    "color": "#b3e5fc",
+    "label": "Scrub",
+    "allowedRooms": [
+      "surg_theatre"
+    ]
+  },
+  {
+    "id": "theatre_trolley",
+    "name": "Theatre Trolley",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 4200,
+    "maintenancePerDay": 2.8,
+    "tags": [
+      "anaesthetic_trolley"
+    ],
+    "color": "#80cbc4",
+    "label": "Trolley",
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "allowedRooms": [
+      "surg_anaesthetic"
+    ]
+  },
+  {
+    "id": "recovery_trolley",
+    "name": "Recovery Trolley",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 4800,
+    "maintenancePerDay": 3.2,
+    "tags": [
+      "recovery_bay"
+    ],
+    "color": "#80cbc4",
+    "label": "Bay",
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "allowedRooms": [
+      "surg_recovery"
+    ],
+    "comfort": 2
+  },
+  {
+    "id": "icu_bed",
+    "name": "ICU Bed",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 16000,
+    "maintenancePerDay": 10.7,
+    "tags": [
+      "icu_bed"
+    ],
+    "color": "#f48fb1",
+    "label": "ICU",
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "allowedRooms": [
+      "icu_bay",
+      "icu_side_room"
+    ],
+    "comfort": 3
+  },
+  {
+    "id": "ventilator",
+    "name": "Ventilator",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 28000,
+    "maintenancePerDay": 18.7,
+    "tags": [
+      "ventilator"
+    ],
+    "color": "#ce93d8",
+    "label": "Vent",
+    "allowedRooms": [
+      "icu_bay",
+      "icu_side_room"
+    ]
+  },
+  {
+    "id": "hdu_bed",
+    "name": "HDU Bed",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 7500,
+    "maintenancePerDay": 5.0,
+    "tags": [
+      "hdu_bed"
+    ],
+    "color": "#ce93d8",
+    "label": "HDU",
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "allowedRooms": [
+      "hdu_bay",
+      "hdu_side_room"
+    ],
+    "comfort": 4
+  },
+  {
+    "id": "procedure_couch",
+    "name": "Procedure Couch",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 5200,
+    "maintenancePerDay": 3.5,
+    "tags": [
+      "procedure_couch"
+    ],
+    "color": "#a5d6a7",
+    "label": "Couch",
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "allowedRooms": [
+      "ds_procedure"
+    ]
+  },
+  {
+    "id": "recliner",
+    "name": "Recliner Chair",
+    "category": "Seating",
+    "width": 1,
+    "height": 1,
+    "cost": 900,
+    "maintenancePerDay": 0.6,
+    "tags": [
+      "recliner"
+    ],
+    "color": "#7fa88d",
+    "label": "Chair",
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "user"
+      }
+    ],
+    "allowedRooms": [
+      "ds_discharge",
+      "neuro_eeg"
+    ],
+    "comfort": 5
+  }
 ]

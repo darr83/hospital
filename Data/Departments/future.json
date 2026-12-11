@@ -395,32 +395,178 @@
     ]
   },
   {
-    "id": "core_specialities",
-    "name": "Core Specialities",
-    "description": "Cardiology, Neurology, Respiratory and Orthopaedics.",
+    "id": "cardiology",
+    "name": "Cardiology",
+    "description": "Heart care: ECG room, a catheter lab for heart attacks (primary PCI) and a heart ward. The Cardiac Clinic is in Outpatients.",
     "stage": 10,
     "unlockedAtStart": false,
-    "requiredRooms": [],
-    "optionalRooms": [],
+    "requiredRooms": [
+      [
+        "card_ecg_room"
+      ]
+    ],
+    "optionalRooms": [
+      "card_cath_lab",
+      "card_heart_ward"
+    ],
     "requiredStaff": [],
     "equipment": [],
     "operatingCostPerDay": 0,
     "patientTypes": [],
-    "illnesses": [],
+    "illnesses": [
+      "atrial_fibrillation"
+    ],
     "treatments": [],
     "dependencies": [
-      "inpatient"
+      "inpatient",
+      "outpatients"
     ],
     "unlockMilestones": [
       {
         "type": "departmentOperational",
-        "target": "inpatient",
+        "target": "outpatients",
         "value": 0
       },
       {
         "type": "patientsTreated",
         "target": "",
-        "value": 1000
+        "value": 1200
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "neurology",
+    "name": "Neurology",
+    "description": "Neurology clinic, EEG and nerve testing for seizures, headaches and nerve problems.",
+    "stage": 10,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "neuro_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "neuro_eeg",
+      "neuro_nerve"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "seizure"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1200
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "respiratory",
+    "name": "Respiratory",
+    "description": "Chest clinic, lung function lab, overnight sleep studies and a nebuliser area.",
+    "stage": 10,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "resp_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "resp_lung_lab",
+      "resp_sleep",
+      "resp_nebuliser"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "copd_exacerbation"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1200
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "orthopaedics",
+    "name": "Orthopaedics",
+    "description": "Hip fracture surgery, an orthopaedic ward, plaster room and physiotherapy. The Fracture Clinic is in Outpatients.",
+    "stage": 10,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "ortho_ward"
+      ]
+    ],
+    "optionalRooms": [
+      "ortho_plaster",
+      "ortho_physio"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "fractured_hip"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1200
       },
       {
         "type": "staff",
@@ -444,12 +590,12 @@
     "illnesses": [],
     "treatments": [],
     "dependencies": [
-      "core_specialities"
+      "cardiology"
     ],
     "unlockMilestones": [
       {
         "type": "departmentOperational",
-        "target": "core_specialities",
+        "target": "cardiology",
         "value": 0
       },
       {
@@ -497,10 +643,14 @@
   {
     "id": "mortuary",
     "name": "Mortuary",
-    "description": "Mortuary facilities for a larger hospital.",
+    "description": "Respectful storage for patients who have died: refrigerated units, paperwork by a mortuary technician, and collection by the funeral director.",
     "stage": 13,
     "unlockedAtStart": false,
-    "requiredRooms": [],
+    "requiredRooms": [
+      [
+        "mortuary_storage"
+      ]
+    ],
     "optionalRooms": [],
     "requiredStaff": [],
     "equipment": [],
@@ -513,19 +663,19 @@
     ],
     "unlockMilestones": [
       {
+        "type": "departmentOperational",
+        "target": "inpatient",
+        "value": 0
+      },
+      {
         "type": "rooms",
         "target": "",
-        "value": 60
+        "value": 40
       },
       {
         "type": "staff",
         "target": "",
-        "value": 120
-      },
-      {
-        "type": "departmentOperational",
-        "target": "inpatient",
-        "value": 0
+        "value": 80
       }
     ]
   }

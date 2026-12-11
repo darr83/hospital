@@ -32,6 +32,7 @@ public sealed class GameDatabase
     public Dictionary<string, ProcedureDefinition> Procedures { get; } = new();
     public OutpatientSettings Outpatients { get; private set; } = new();
     public Dictionary<string, ClinicDefinition> Clinics { get; } = new();
+    public Dictionary<string, InvestigationDefinition> Investigations { get; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
     public List<QualityLevelDefinition> QualityOrdered { get; } = new();
     public Dictionary<string, FurnitureDefinition> Furniture { get; } = new();
@@ -81,6 +82,7 @@ public sealed class GameDatabase
         LoadFile(source, "Medical", "procedures.json", db.Procedures, d => d.Id, problems);
         LoadFolder(source, "Departments", db.Departments, d => d.Id, problems);
         LoadFolder(source, "Outpatients", db.Clinics, d => d.Id, problems);
+        LoadFolder(source, "Specialities", db.Investigations, d => d.Id, problems);
 
         foreach (var (name, text) in source.ReadJsonFiles("Staff"))
         {
@@ -241,22 +243,27 @@ public sealed class GameDatabase
 
         foreach (var pr in Procedures.Values)
         {
-            if (pr.Room is not ("theatre" or "procedure_room")) problems.Add($"{file}procedures.json '{pr.Id}': unknown room '{pr.Room}'");
+            if (pr.Room is not ("theatre" or "procedure_room" or "cath_lab")) problems.Add($"{file}procedures.json '{pr.Id}': unknown room '{pr.Room}'");
             foreach (var m in pr.Medicines)
                 if (!Medicines.ContainsKey(m)) problems.Add($"{file}procedures.json '{pr.Id}': unknown medicine '{m}'");
         }
 
+        foreach (var inv in Investigations.Values)
+            if (!Rooms.ContainsKey(inv.RoomId)) problems.Add($"Specialities/investigations.json '{inv.Id}': unknown room '{inv.RoomId}'");
         foreach (var c in Clinics.Values)
         {
             string where = $"Outpatients/clinics.json '{c.Id}'";
             if (!Rooms.ContainsKey(c.RoomId)) problems.Add($"{where}: unknown room '{c.RoomId}'");
-            if (!Specialities.ContainsKey(c.SpecialityId)) problems.Add($"{where}: unknown speciality '{c.SpecialityId}'");
+            if (c.SpecialityId != "" && !Specialities.ContainsKey(c.SpecialityId)) problems.Add($"{where}: unknown speciality '{c.SpecialityId}'");
             foreach (var ill in c.ReferralIllnesses)
                 if (!Illnesses.ContainsKey(ill)) problems.Add($"{where}: unknown illness '{ill}'");
             foreach (var r in c.ReferTo)
                 if (!Clinics.ContainsKey(r)) problems.Add($"{where}: unknown clinic '{r}'");
             foreach (var o in c.Outcomes.Keys)
-                if (o is not ("discharge" or "followUp" or "listForSurgery" or "refer")) problems.Add($"{where}: unknown outcome '{o}'");
+                if (o is not ("discharge" or "followUp" or "listForSurgery" or "refer" or "investigate")) problems.Add($"{where}: unknown outcome '{o}'");
+            foreach (var inv in c.Investigations)
+                if (!Investigations.ContainsKey(inv)) problems.Add($"{where}: unknown investigation '{inv}'");
+            if (!Roles.ContainsKey(c.RoleId)) problems.Add($"{where}: unknown role '{c.RoleId}'");
             if (c.ReferralIllnesses.Count == 0 && c.GpReferralsPerDay > 0) problems.Add($"{where}: GP referrals need referralIllnesses");
         }
 

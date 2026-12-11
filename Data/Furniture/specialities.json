@@ -1,0 +1,202 @@
+[
+  {
+    "id": "cath_table",
+    "name": "Catheter Lab Table",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 18000,
+    "maintenancePerDay": 8,
+    "tags": [
+      "cath_table"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#b0bec5",
+    "label": "Cath"
+  },
+  {
+    "id": "c_arm",
+    "name": "X-ray C-arm",
+    "category": "Imaging",
+    "width": 1,
+    "height": 2,
+    "cost": 120000,
+    "maintenancePerDay": 60,
+    "tags": [
+      "c_arm"
+    ],
+    "color": "#90a4ae",
+    "label": "C-arm"
+  },
+  {
+    "id": "eeg_machine",
+    "name": "EEG Machine",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 14000,
+    "maintenancePerDay": 6,
+    "tags": [
+      "eeg_machine"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#ce93d8",
+    "label": "EEG"
+  },
+  {
+    "id": "emg_machine",
+    "name": "Nerve Conduction Machine",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 16000,
+    "maintenancePerDay": 6,
+    "tags": [
+      "emg_machine"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#b39ddb",
+    "label": "NCS"
+  },
+  {
+    "id": "body_box",
+    "name": "Lung Function Booth",
+    "category": "Equipment",
+    "width": 2,
+    "height": 2,
+    "cost": 38000,
+    "maintenancePerDay": 10,
+    "tags": [
+      "body_box"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "role": "staff"
+      }
+    ],
+    "color": "#b2dfdb",
+    "label": "Body box"
+  },
+  {
+    "id": "sleep_bed",
+    "name": "Monitored Sleep Bed",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 6000,
+    "maintenancePerDay": 2,
+    "tags": [
+      "sleep_bed"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#80cbc4",
+    "label": "Bed",
+    "comfort": 5
+  },
+  {
+    "id": "nebuliser_chair",
+    "name": "Nebuliser Chair",
+    "category": "Seating",
+    "width": 1,
+    "height": 1,
+    "cost": 700,
+    "maintenancePerDay": 0.5,
+    "tags": [
+      "nebuliser_chair",
+      "seat"
+    ],
+    "blocking": false,
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#4db6ac",
+    "label": "",
+    "comfort": 3
+  },
+  {
+    "id": "parallel_bars",
+    "name": "Parallel Bars",
+    "category": "Equipment",
+    "width": 1,
+    "height": 3,
+    "cost": 2400,
+    "maintenancePerDay": 0.5,
+    "tags": [
+      "parallel_bars"
+    ],
+    "color": "#ffcc80",
+    "label": "Bars"
+  },
+  {
+    "id": "physio_plinth",
+    "name": "Physio Plinth",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 1400,
+    "maintenancePerDay": 0.5,
+    "tags": [
+      "physio_plinth"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#90caf9",
+    "label": "Plinth"
+  },
+  {
+    "id": "body_fridge",
+    "name": "Body Storage Unit",
+    "category": "Equipment",
+    "width": 2,
+    "height": 1,
+    "cost": 9000,
+    "maintenancePerDay": 4,
+    "tags": [
+      "body_store"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#cfd8dc",
+    "label": "Store"
+  }
+]

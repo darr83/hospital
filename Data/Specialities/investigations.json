@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ecg_test",
+    "name": "12-lead ECG",
+    "roomId": "card_ecg_room",
+    "minutes": 15,
+    "tariff": 60,
+    "followUp": true,
+    "resultText": "ECG recorded"
+  },
+  {
+    "id": "eeg",
+    "name": "EEG",
+    "roomId": "neuro_eeg",
+    "minutes": 40,
+    "tariff": 220,
+    "followUp": true,
+    "resultText": "EEG recorded"
+  },
+  {
+    "id": "nerve_conduction",
+    "name": "Nerve conduction study",
+    "roomId": "neuro_nerve",
+    "minutes": 30,
+    "tariff": 180,
+    "followUp": true,
+    "resultText": "Nerve conduction study done"
+  },
+  {
+    "id": "spirometry",
+    "name": "Lung function tests",
+    "roomId": "resp_lung_lab",
+    "minutes": 25,
+    "tariff": 90,
+    "followUp": true,
+    "resultText": "Lung function measured"
+  },
+  {
+    "id": "nebuliser_session",
+    "name": "Nebuliser session",
+    "roomId": "resp_nebuliser",
+    "minutes": 20,
+    "tariff": 70,
+    "followUp": false,
+    "resultText": "Nebuliser given; breathing easier"
+  },
+  {
+    "id": "cast_change",
+    "name": "Cast check and change",
+    "roomId": "ortho_plaster",
+    "minutes": 20,
+    "tariff": 60,
+    "followUp": false,
+    "resultText": "New cast fitted"
+  },
+  {
+    "id": "sleep_study",
+    "name": "Overnight sleep study",
+    "roomId": "resp_sleep",
+    "minutes": 20,
+    "tariff": 420,
+    "followUp": true,
+    "overnight": true,
+    "resultText": "Sleep study recorded overnight"
+  }
+]

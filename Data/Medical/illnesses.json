@@ -299,7 +299,8 @@
         "aspirin",
         "clopidogrel",
         "atorvastatin"
-      ]
+      ],
+      "department": "cardiology"
     },
     "takeHome": [
       "aspirin",
@@ -307,7 +308,11 @@
       "atorvastatin",
       "gtn"
     ],
-    "wardFollowUpClinic": "cardiac_clinic"
+    "wardFollowUpClinic": "cardiac_clinic",
+    "surgery": {
+      "procedure": "primary_pci",
+      "postOp": "ward"
+    }
   },
   {
     "id": "angina",
@@ -370,7 +375,8 @@
         "aspirin",
         "gtn",
         "atorvastatin"
-      ]
+      ],
+      "department": "cardiology"
     }
   },
   {
@@ -579,7 +585,9 @@
         "paracetamol",
         "antiemetic"
       ]
-    }
+    },
+    "followUpClinic": "neurology_clinic",
+    "followUpChance": 0.1
   },
   {
     "id": "asthma_attack",
@@ -647,7 +655,9 @@
         "salbutamol",
         "prednisolone"
       ]
-    }
+    },
+    "followUpClinic": "respiratory_clinic",
+    "followUpChance": 0.15
   },
   {
     "id": "fractured_ankle",
@@ -833,7 +843,7 @@
     "takeHome": [
       "amoxicillin"
     ],
-    "wardFollowUpClinic": "general_medical_clinic"
+    "wardFollowUpClinic": "respiratory_clinic"
   },
   {
     "id": "stroke",
@@ -902,7 +912,7 @@
       "clopidogrel",
       "atorvastatin"
     ],
-    "wardFollowUpClinic": "general_medical_clinic"
+    "wardFollowUpClinic": "neurology_clinic"
   },
   {
     "id": "kidney_stone",
@@ -1411,5 +1421,270 @@
     "takeHome": [
       "paracetamol"
     ]
+  },
+  {
+    "id": "seizure",
+    "name": "First seizure",
+    "description": "A fit, often with a short period of confusion afterwards. Needs a neurology review and EEG.",
+    "specialty": "neurology",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.05
+    },
+    "ageWeight": {
+      "0-17": 0.6,
+      "18-39": 1.2,
+      "40-64": 0.9,
+      "65+": 0.7
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "seizure": 0.95,
+      "confusion": 0.6,
+      "headache": 0.4,
+      "normal_neuro_exam": 0.7,
+      "focal_neuro_signs": 0.05
+    },
+    "tests": {
+      "fbc_crp": 0.2,
+      "ct": 0.3,
+      "ecg": 0.1
+    },
+    "declinePerHour": {
+      "mild": 0.5,
+      "moderate": 1.5,
+      "severe": 4.0
+    },
+    "treatments": [
+      {
+        "id": "anticonvulsant",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 3,
+    "observationMinutes": 120,
+    "disposition": "follow_up",
+    "followUpClinic": "neurology_clinic",
+    "unlock": "neurology",
+    "takeHome": [
+      "levetiracetam"
+    ],
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "levetiracetam"
+      ]
+    }
+  },
+  {
+    "id": "atrial_fibrillation",
+    "name": "Atrial fibrillation",
+    "description": "A fast, irregular heartbeat that raises the risk of stroke. Needs rate control and blood thinners.",
+    "specialty": "cardiology",
+    "prevalence": {
+      "walk_in": 0.03,
+      "ambulance": 0.03
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.2,
+      "40-64": 1.0,
+      "65+": 2.0
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "palpitations": 0.9,
+      "breathlessness": 0.5,
+      "dizziness": 0.4,
+      "irregular_pulse": 0.95,
+      "fast_heart_rate": 0.85,
+      "chest_pain": 0.2
+    },
+    "tests": {
+      "ecg": 0.97,
+      "fbc_crp": 0.1
+    },
+    "declinePerHour": {
+      "mild": 0.5,
+      "moderate": 1.5,
+      "severe": 4.0
+    },
+    "treatments": [
+      {
+        "id": "rate_control",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 2,
+    "observationMinutes": 60,
+    "disposition": "follow_up",
+    "followUpClinic": "cardiac_clinic",
+    "unlock": "cardiology",
+    "takeHome": [
+      "bisoprolol",
+      "apixaban"
+    ],
+    "ward": {
+      "days": 1.5,
+      "medicines": [
+        "bisoprolol",
+        "apixaban"
+      ],
+      "department": "cardiology"
+    }
+  },
+  {
+    "id": "copd_exacerbation",
+    "name": "COPD flare-up",
+    "description": "Long-term lung damage, usually from smoking, made worse by an infection.",
+    "specialty": "respiratory",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.05
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.05,
+      "40-64": 1.0,
+      "65+": 2.0
+    },
+    "severityMix": {
+      "mild": 0.3,
+      "moderate": 0.5,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "breathlessness": 0.97,
+      "cough": 0.85,
+      "wheeze": 0.7,
+      "low_spo2": 0.7,
+      "wheeze_on_listening": 0.8,
+      "crackles": 0.3,
+      "fever": 0.3
+    },
+    "tests": {
+      "peak_flow": 0.6,
+      "xray": 0.7,
+      "fbc_crp": 0.5
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 3.5,
+      "severe": 7.0
+    },
+    "treatments": [
+      {
+        "id": "nebuliser",
+        "base": 0.85
+      },
+      {
+        "id": "steroids",
+        "base": 0.9
+      },
+      {
+        "id": "antibiotics_oral",
+        "base": 0.85
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 5,
+    "observationMinutes": 60,
+    "disposition": "admit",
+    "unlock": "respiratory",
+    "takeHome": [
+      "prednisolone",
+      "tiotropium"
+    ],
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "salbutamol",
+        "prednisolone",
+        "amoxicillin"
+      ]
+    },
+    "wardFollowUpClinic": "respiratory_clinic"
+  },
+  {
+    "id": "fractured_hip",
+    "name": "Hip fracture",
+    "description": "A broken hip after a fall, usually in older people. Needs an operation within a day and physiotherapy afterwards.",
+    "specialty": "orthopaedics",
+    "prevalence": {
+      "walk_in": 0.005,
+      "ambulance": 0.06
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.02,
+      "40-64": 0.3,
+      "65+": 3.0
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.6,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "limb_pain": 0.97,
+      "shortened_rotated_leg": 0.8,
+      "bony_tenderness": 0.9,
+      "swelling": 0.4,
+      "confusion": 0.15
+    },
+    "tests": {
+      "xray": 0.97
+    },
+    "declinePerHour": {
+      "mild": 0.4,
+      "moderate": 0.8,
+      "severe": 1.6
+    },
+    "treatments": [
+      {
+        "id": "strong_pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 60,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "orthopaedics",
+    "surgery": {
+      "procedure": "hip_hemiarthroplasty",
+      "postOp": "ward"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "ward": {
+      "days": 3,
+      "medicines": [
+        "paracetamol",
+        "enoxaparin",
+        "codeine"
+      ],
+      "department": "orthopaedics",
+      "physio": true
+    },
+    "wardFollowUpClinic": "physio_clinic"
   }
 ]

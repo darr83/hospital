@@ -64,8 +64,22 @@ public sealed class Appointment
     public long StartsAt => (Day - 1) * (long)SimulationClock.SecondsPerDay + Start * 60L;
 }
 
+/// <summary>A night booked in a Sleep Study Room.</summary>
+public sealed class SleepBooking
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public int Age { get; set; }
+    public string Gender { get; set; } = "";
+    public string ClinicId { get; set; } = "";
+    public string IllnessId { get; set; } = "";
+    public int Night { get; set; }
+    public bool Arrived { get; set; }
+}
+
 public sealed class OutpatientState
 {
+    public List<SleepBooking> SleepBookings { get; set; } = new();
     public List<OutpatientReferral> Referrals { get; set; } = new();
     public List<Appointment> Appointments { get; set; } = new();
     public int LastPlannedDay { get; set; }
@@ -89,8 +103,8 @@ public sealed class OutpatientSystem
     private int Today => _sim.Clock.Day;
     public const string Dept = "outpatients";
 
-    public static bool IsOutpatientTask(TaskType t) => t is TaskType.BookFollowUp or TaskType.OpCheckIn or TaskType.OpConsult;
-    public static bool IsOutpatientState(PatientState s) => s >= PatientState.OpArriving && s <= PatientState.OpConsulting;
+    public static bool IsOutpatientTask(TaskType t) => t is TaskType.BookFollowUp or TaskType.OpCheckIn or TaskType.OpConsult or TaskType.OpTest or TaskType.SleepStudySetup;
+    public static bool IsOutpatientState(PatientState s) => s >= PatientState.OpArriving && s <= PatientState.OpSleepStudy;
 
     public bool Open => _sim.Departments.IsOperational(Dept);
 
@@ -101,8 +115,16 @@ public sealed class OutpatientSystem
         _sim.State.Rooms.Where(r => r.DefId == c.RoomId && r.Status == RoomStatus.Operational);
 
     /// <summary>The day-shift doctor stationed in a clinic room (0 when there is none).</summary>
-    private StaffMember? RoomDoctor(Room room) =>
-        _sim.State.Staff.FirstOrDefault(s => s.RoomId == room.Id && s.Shift == "day" && s.RoleId == "doctor" && s.EmploymentStatus == "Employed");
+    private StaffMember? RoomDoctor(Room room)
+    {
+        string role = ClinicOfRoom(room)?.RoleId ?? "doctor";
+        return _sim.State.Staff.FirstOrDefault(s => s.RoomId == room.Id && s.Shift == "day" && s.RoleId == role && s.EmploymentStatus == "Employed");
+    }
+
+    /// <summary>The clinician who runs a clinic room (doctor, or physiotherapist for physio).</summary>
+    public StaffMember? Clinician(Room room) => RoomDoctor(room);
+
+    public ClinicDefinition? ClinicOfRoom(Room room) => _sim.Db.Clinics.Values.FirstOrDefault(c => c.RoomId == room.DefId);
 
     private bool DoctorAbsentToday(StaffMember d) => d.Duty == StaffDuty.Sick || d.SickUntil > Now;
 
@@ -285,6 +307,13 @@ public sealed class OutpatientSystem
         foreach (var p in _sim.State.Patients)
             if (p.State == PatientState.BookingFollowUp && _sim.Tasks.ById(p.TaskId) == null) CreateBookingTask(p);
 
+        // Sleep studies run overnight, outside clinic hours.
+        SpawnSleepers();
+        foreach (var p in _sim.State.Patients.ToList())
+        {
+            if (p.State == PatientState.OpToSleepStudy) UpdateToSleep(p);
+            else if (p.State == PatientState.OpSleepStudy) UpdateSleeping(p);
+        }
         if (!Open) return;
         if (_sim.Clock.Hour >= 6 && St.LastPlannedDay != Today)
         {
@@ -308,6 +337,8 @@ public sealed class OutpatientSystem
                 case PatientState.OpWaiting: UpdateWaiting(p); break;
                 case PatientState.OpToClinic: UpdateToClinic(p); break;
                 case PatientState.OpConsulting: if (_sim.Tasks.ById(p.TaskId) == null) CreateConsult(p); break;
+                case PatientState.OpToTest: UpdateToTest(p); break;
+                case PatientState.OpTest: if (_sim.Tasks.ById(p.TaskId) == null) CreateTest(p); break;
             }
         }
         CloseClinics();
@@ -510,7 +541,7 @@ public sealed class OutpatientSystem
         if (a == null || room == null) { CancelVisit(p, "the clinic room was closed"); return; }
         var desk = _sim.FurnitureIn(room.Id).FirstOrDefault(f => Def(f).Tags.Contains("clinic_desk"));
         if (desk == null) { CancelVisit(p, "the clinic room was closed"); return; }
-        var task = _sim.Tasks.Create(TaskType.OpConsult, p.Id, a.Minutes, 3, p.Tile, stationRoomId: room.Id, stationFurnitureId: desk.Id, roleId: "doctor");
+        var task = _sim.Tasks.Create(TaskType.OpConsult, p.Id, a.Minutes, 3, p.Tile, stationRoomId: room.Id, stationFurnitureId: desk.Id, roleId: _sim.Db.Clinics[a.ClinicId].RoleId);
         p.TaskId = task.Id;
         p.State = PatientState.OpConsulting;
         p.StateSince = Now;
@@ -564,6 +595,22 @@ public sealed class OutpatientSystem
                 break;
             }
             case TaskType.OpConsult: Consulted(p, staff); break;
+            case TaskType.OpTest: TestDone(p, staff); break;
+            case TaskType.SleepStudySetup:
+            {
+                var bed = _sim.FurnitureById(p.NextFurnitureId);
+                if (bed == null) { AE.SendHome(p); break; }
+                AE.HopOnto(p, bed);
+                p.TreatmentFurnitureId = bed.Id;
+                p.NextFurnitureId = 0;
+                // Home after breakfast the next morning.
+                long dayStart = (Today - 1) * (long)SimulationClock.SecondsPerDay;
+                p.SleepUntil = dayStart + (_sim.Clock.Hour >= 12 ? SimulationClock.SecondsPerDay : 0) + 6 * 3600L + 30 * 60;
+                p.State = PatientState.OpSleepStudy;
+                p.StateSince = Now;
+                AE.Log(p, $"Wired up to the sleep monitors by {staff.Name}");
+                break;
+            }
         }
     }
 
@@ -601,6 +648,20 @@ public sealed class OutpatientSystem
                 st.OpListedForSurgery++;
                 a.Outcome = $"Listed for {_sim.Db.Procedures[illness.Surgery!.Procedure].Name}";
                 break;
+            case "investigate":
+                var inv = AvailableInvestigations(clinic).Select(id => _sim.Db.Investigations[id]).ToList();
+                var test = inv[_sim.Rng.Range(0, inv.Count)];
+                if (test.Overnight)
+                {
+                    int night = BookSleepStudy(a, test);
+                    a.Outcome = $"Booked for an {test.Name.ToLowerInvariant()} on day {night}";
+                    break;
+                }
+                a.Outcome = $"Sent for {test.Name.ToLowerInvariant()} today";
+                AE.Log(p, $"Seen by {doctor.Name} in the {clinic.Name}: {a.Outcome.ToLowerInvariant()}");
+                p.SatisfactionAdjust += 5;
+                SendForTest(p, test, clinic);
+                return;
             case "refer":
                 var to = clinic.ReferTo.Where(ClinicOpen).ToList();
                 var target = _sim.Db.Clinics[_sim.Rng.Pick(to)];
@@ -629,6 +690,7 @@ public sealed class OutpatientSystem
         {
             "listForSurgery" => illness?.Surgery != null && illness.Elective && _sim.Surgery.ElectivesOpen,
             "refer" => c.ReferTo.Any(ClinicOpen),
+            "investigate" => AvailableInvestigations(c).Any(),
             _ => true
         }).ToList();
         if (options.Count == 0) return "discharge";
@@ -691,7 +753,146 @@ public sealed class OutpatientSystem
     /// <summary>Leaves the reception desk or seat (died, or sent home some other way).</summary>
     public void Release(Patient p)
     {
-        if (IsOutpatientState(p.State)) ReleaseDesk(p);
+        if (!IsOutpatientState(p.State)) return;
+        ReleaseDesk(p);
+        foreach (var id in new[] { p.NextFurnitureId, p.TreatmentFurnitureId })
+            if (_sim.FurnitureById(id) is { } f && f.OccupantId == p.Id) f.OccupantId = 0;
+    }
+
+    // ---------------------------------------------------------------- tests in specialist rooms
+
+    private IEnumerable<string> AvailableInvestigations(ClinicDefinition c) =>
+        c.Investigations.Where(id => _sim.Db.Investigations.TryGetValue(id, out var inv)
+            && _sim.State.Rooms.Any(r => r.DefId == inv.RoomId && r.Status == RoomStatus.Operational
+                                         && (inv.Overnight || _sim.State.Staff.Any(s => s.RoomId == r.Id && s.Shift == "day"))));
+
+    private void SendForTest(Patient p, InvestigationDefinition test, ClinicDefinition clinic)
+    {
+        var room = _sim.State.Rooms.Where(r => r.DefId == test.RoomId && r.Status == RoomStatus.Operational)
+            .OrderBy(r => _sim.State.Patients.Count(o => o.State is PatientState.OpToTest or PatientState.OpTest && o.RoomId == r.Id)).First();
+        p.InvestigationId = test.Id;
+        p.InvestigationClinicId = clinic.Id;
+        p.RoomId = room.Id;
+        p.State = PatientState.OpToTest;
+        p.StateSince = Now;
+        var spot = _sim.FindStandingTile(room);
+        if (spot.HasValue) AE.Walk(p, spot.Value);
+    }
+
+    private void UpdateToTest(Patient p)
+    {
+        if (p.HasTarget && !p.Stuck) return;
+        CreateTest(p);
+    }
+
+    private void CreateTest(Patient p)
+    {
+        var room = _sim.RoomById(p.RoomId);
+        var test = _sim.Db.Investigations.GetValueOrDefault(p.InvestigationId);
+        if (room == null || test == null || room.Status != RoomStatus.Operational)
+        {
+            AE.Log(p, "The test room was closed: the test will be rebooked at the next appointment");
+            AE.SendHome(p);
+            return;
+        }
+        var task = _sim.Tasks.Create(TaskType.OpTest, p.Id, test.Minutes, 3, p.Tile, stationRoomId: room.Id);
+        p.TaskId = task.Id;
+        p.State = PatientState.OpTest;
+        p.StateSince = Now;
+    }
+
+    private void TestDone(Patient p, StaffMember staff)
+    {
+        var test = _sim.Db.Investigations[p.InvestigationId];
+        var room = _sim.RoomById(p.RoomId);
+        string dept = room == null ? Dept : _sim.Db.Rooms[room.DefId].DepartmentId;
+        _sim.Finance.Earn(FinanceCategory.OutpatientActivity, test.Tariff, dept);
+        _sim.State.Stats.OpTests++;
+        AE.Log(p, $"{test.Name} by {staff.Name}: {test.ResultText.ToLowerInvariant()}");
+        ResultsFollowUp(p.Name, p.Age, p.Gender, p.InvestigationClinicId, p.IllnessId, test);
+        p.Outcome = PatientOutcome.FollowUpArranged;
+        p.Satisfaction = _sim.Outcomes.FinalSatisfaction(p);
+        AE.SendHome(p);
+    }
+
+    private void ResultsFollowUp(string name, int age, string gender, string clinicId, string illnessId, InvestigationDefinition test)
+    {
+        if (!test.FollowUp || !_sim.Db.Clinics.TryGetValue(clinicId, out var clinic)) return;
+        AddReferral(name, age, gender, clinic.Id, ReferralSource.Clinic, ReferralUrgency.Routine, AppointmentType.FollowUp, illnessId,
+            $"Results: {test.Name}", Today + 3);
+        _sim.State.Stats.OpFollowUpsBooked++;
+    }
+
+    /// <summary>Books the first night with a free monitored bed; returns the day number.</summary>
+    private int BookSleepStudy(Appointment a, InvestigationDefinition test)
+    {
+        int beds = _sim.State.Rooms.Where(r => r.DefId == test.RoomId && r.Status == RoomStatus.Operational)
+            .Sum(r => _sim.FurnitureIn(r.Id).Count(f => _sim.Db.Furniture[f.DefId].Tags.Contains("sleep_bed")));
+        int night = Today + 1;
+        while (St.SleepBookings.Count(b => b.Night == night) >= Math.Max(1, beds)) night++;
+        St.SleepBookings.Add(new SleepBooking
+        {
+            Id = _sim.State.AllocateId(), Name = a.Name, Age = a.Age, Gender = a.Gender, ClinicId = a.ClinicId, IllnessId = a.IllnessId, Night = night
+        });
+        return night;
+    }
+
+    public IReadOnlyList<SleepBooking> SleepBookings => St.SleepBookings;
+
+    private void SpawnSleepers()
+    {
+        if (_sim.Clock.Hour != 21 || _sim.Clock.Minute != 0) return;
+        foreach (var b in St.SleepBookings.Where(b => b.Night == Today && !b.Arrived).ToList())
+        {
+            b.Arrived = true;
+            var bed = _sim.State.Rooms.Where(r => r.DefId == "resp_sleep" && r.Status == RoomStatus.Operational)
+                .SelectMany(r => _sim.FurnitureIn(r.Id)).FirstOrDefault(f => f.OccupantId == 0 && Def(f).Tags.Contains("sleep_bed"));
+            if (bed == null) { b.Night = Today + 1; b.Arrived = false; continue; }
+            var illness = _sim.Db.Illnesses.GetValueOrDefault(b.IllnessId) ?? _sim.Db.Illnesses.Values.First();
+            var p = new Patient
+            {
+                Id = _sim.State.AllocateId(), Name = b.Name, Age = b.Age, Gender = b.Gender, IllnessId = illness.Id, Severity = "mild", Condition = 90,
+                ArrivalSource = ArrivalSource.OutpatientAppointment, AttendanceCharged = true, DepartmentId = "respiratory",
+                InvestigationId = "sleep_study", InvestigationClinicId = b.ClinicId, NextFurnitureId = bed.Id, RoomId = bed.RoomId
+            };
+            bed.OccupantId = p.Id;
+            var e = _sim.SiteEntrance;
+            _sim.Movement.Place(p, new TilePos(e.X + _sim.Rng.Range(-2, 3), e.Y));
+            p.State = PatientState.OpToSleepStudy;
+            p.ArrivedAt = Now;
+            p.StateSince = Now;
+            p.History.Add(new HistoryEntry { Time = Now, Text = "Arrived for an overnight sleep study" });
+            _sim.State.Patients.Add(p);
+            _sim.Events.Publish(new PatientArrivedEvent(p.Id));
+            St.SleepBookings.Remove(b);
+            AE.Walk(p, AE.BedsideTile(bed));
+        }
+    }
+
+    private void UpdateToSleep(Patient p)
+    {
+        if (p.HasTarget && !p.Stuck) return;
+        if (_sim.Tasks.ById(p.TaskId) != null) return;
+        var bed = _sim.FurnitureById(p.NextFurnitureId);
+        if (bed == null) { AE.SendHome(p); return; }
+        var task = _sim.Tasks.Create(TaskType.SleepStudySetup, p.Id, _sim.Db.Investigations["sleep_study"].Minutes, 3, AE.BedsideTile(bed), stationRoomId: bed.RoomId);
+        p.TaskId = task.Id;
+    }
+
+    private void UpdateSleeping(Patient p)
+    {
+        if (Now < p.SleepUntil) return;
+        var bed = _sim.FurnitureById(p.TreatmentFurnitureId);
+        if (bed != null && bed.OccupantId == p.Id) bed.OccupantId = 0;
+        p.TreatmentFurnitureId = 0;
+        var test = _sim.Db.Investigations["sleep_study"];
+        _sim.Finance.Earn(FinanceCategory.OutpatientActivity, test.Tariff, "respiratory");
+        _sim.State.Stats.OpTests++;
+        AE.Log(p, "Sleep study finished: recording sent to the respiratory team");
+        ResultsFollowUp(p.Name, p.Age, p.Gender, p.InvestigationClinicId, p.IllnessId, test);
+        p.Outcome = PatientOutcome.FollowUpArranged;
+        p.Satisfaction = _sim.Outcomes.FinalSatisfaction(p);
+        AE.SendHome(p);
     }
 
     // ---------------------------------------------------------------- capacity and reporting

@@ -48,27 +48,34 @@
     "name": "Cardiology",
     "kind": "doctor",
     "departments": [
-      "outpatients"
+      "outpatients",
+      "cardiology"
     ]
   },
   {
     "id": "neurology",
     "name": "Neurology",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "neurology"
+    ]
   },
   {
     "id": "respiratory_medicine",
     "name": "Respiratory Medicine",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "respiratory"
+    ]
   },
   {
     "id": "orthopaedics",
     "name": "Orthopaedics",
     "kind": "doctor",
     "departments": [
-      "outpatients"
+      "outpatients",
+      "orthopaedics",
+      "surgery"
     ]
   },
   {
@@ -178,26 +185,33 @@
     "id": "cardiology_nursing",
     "name": "Cardiology Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "cardiology"
+    ]
   },
   {
     "id": "neurology_nursing",
     "name": "Neurology Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "neurology"
+    ]
   },
   {
     "id": "respiratory_nursing",
     "name": "Respiratory Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "respiratory"
+    ]
   },
   {
     "id": "orthopaedic_nursing",
     "name": "Orthopaedic Nursing",
     "kind": "nurse",
     "departments": [
-      "outpatients"
+      "outpatients",
+      "orthopaedics"
     ]
   },
   {

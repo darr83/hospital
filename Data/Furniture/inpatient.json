@@ -1,123 +1,129 @@
 [
- {
-  "id": "ward_bed",
-  "name": "Ward Bed",
-  "category": "Beds",
-  "width": 1,
-  "height": 2,
-  "cost": 2600,
-  "maintenancePerDay": 1.5,
-  "tags": [
-   "ward_bed"
-  ],
-  "accessOffsets": [
-   {
-    "dx": 1,
-    "dy": 0,
-    "role": "staff"
-   }
-  ],
-  "color": "#5fa8d3",
-  "label": "Bed",
-  "comfort": 5,
-  "allowedRooms": [
-   "ward_general",
-   "ward_side_room"
-  ]
- },
- {
-  "id": "bedside_locker",
-  "name": "Bedside Locker",
-  "category": "Ward",
-  "width": 1,
-  "height": 1,
-  "cost": 180,
-  "maintenancePerDay": 0.1,
-  "tags": [
-   "locker"
-  ],
-  "color": "#c8a978",
-  "label": "Locker",
-  "comfort": 1
- },
- {
-  "id": "visitor_chair",
-  "name": "Visitor Chair",
-  "category": "Ward",
-  "width": 1,
-  "height": 1,
-  "cost": 140,
-  "maintenancePerDay": 0.1,
-  "tags": [
-   "visitor_seat"
-  ],
-  "color": "#7d9fb5",
-  "label": "Chair",
-  "comfort": 1
- },
- {
-  "id": "nurses_station",
-  "name": "Nurses' Station",
-  "category": "Ward",
-  "width": 2,
-  "height": 1,
-  "cost": 2200,
-  "maintenancePerDay": 0.5,
-  "tags": [
-   "nurses_station"
-  ],
-  "accessOffsets": [
-   {
-    "dx": 0,
-    "dy": 1,
-    "role": "staff"
-   }
-  ],
-  "color": "#e0e7ec",
-  "label": "Station",
-  "allowedRooms": [
-   "ward_general"
-  ]
- },
- {
-  "id": "medicine_trolley",
-  "name": "Medicine Trolley",
-  "category": "Ward",
-  "width": 1,
-  "height": 1,
-  "cost": 900,
-  "maintenancePerDay": 0.3,
-  "tags": [
-   "medicines"
-  ],
-  "color": "#4f8a6b",
-  "label": "Meds",
-  "allowedRooms": [
-   "ward_general"
-  ]
- },
- {
-  "id": "shower",
-  "name": "Shower",
-  "category": "Washroom",
-  "width": 1,
-  "height": 1,
-  "cost": 1200,
-  "maintenancePerDay": 0.4,
-  "tags": [
-   "shower"
-  ],
-  "accessOffsets": [
-   {
-    "dx": 0,
-    "dy": 1,
-    "role": "user"
-   }
-  ],
-  "color": "#cfe8f3",
-  "label": "Shower",
-  "allowedRooms": [
-   "ward_bathroom"
-  ]
- }
+  {
+    "id": "ward_bed",
+    "name": "Ward Bed",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 2600,
+    "maintenancePerDay": 1.5,
+    "tags": [
+      "ward_bed"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#5fa8d3",
+    "label": "Bed",
+    "comfort": 5,
+    "allowedRooms": [
+      "ward_general",
+      "ward_side_room",
+      "card_heart_ward",
+      "ortho_ward"
+    ]
+  },
+  {
+    "id": "bedside_locker",
+    "name": "Bedside Locker",
+    "category": "Ward",
+    "width": 1,
+    "height": 1,
+    "cost": 180,
+    "maintenancePerDay": 0.1,
+    "tags": [
+      "locker"
+    ],
+    "color": "#c8a978",
+    "label": "Locker",
+    "comfort": 1
+  },
+  {
+    "id": "visitor_chair",
+    "name": "Visitor Chair",
+    "category": "Ward",
+    "width": 1,
+    "height": 1,
+    "cost": 140,
+    "maintenancePerDay": 0.1,
+    "tags": [
+      "visitor_seat"
+    ],
+    "color": "#7d9fb5",
+    "label": "Chair",
+    "comfort": 1
+  },
+  {
+    "id": "nurses_station",
+    "name": "Nurses' Station",
+    "category": "Ward",
+    "width": 2,
+    "height": 1,
+    "cost": 2200,
+    "maintenancePerDay": 0.5,
+    "tags": [
+      "nurses_station"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#e0e7ec",
+    "label": "Station",
+    "allowedRooms": [
+      "ward_general",
+      "card_heart_ward",
+      "ortho_ward"
+    ]
+  },
+  {
+    "id": "medicine_trolley",
+    "name": "Medicine Trolley",
+    "category": "Ward",
+    "width": 1,
+    "height": 1,
+    "cost": 900,
+    "maintenancePerDay": 0.3,
+    "tags": [
+      "medicines"
+    ],
+    "color": "#4f8a6b",
+    "label": "Meds",
+    "allowedRooms": [
+      "ward_general",
+      "card_heart_ward",
+      "ortho_ward"
+    ]
+  },
+  {
+    "id": "shower",
+    "name": "Shower",
+    "category": "Washroom",
+    "width": 1,
+    "height": 1,
+    "cost": 1200,
+    "maintenancePerDay": 0.4,
+    "tags": [
+      "shower"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "user"
+      }
+    ],
+    "color": "#cfe8f3",
+    "label": "Shower",
+    "allowedRooms": [
+      "ward_bathroom"
+    ]
+  }
 ]

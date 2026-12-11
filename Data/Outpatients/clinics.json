@@ -22,12 +22,19 @@
       "Dizzy spells"
     ],
     "outcomes": {
-      "discharge": 0.5,
-      "followUp": 0.35,
+      "discharge": 0.45,
+      "followUp": 0.3,
+      "investigate": 0.1,
       "refer": 0.15
     },
     "referTo": [
-      "cardiac_clinic"
+      "cardiac_clinic",
+      "neurology_clinic",
+      "respiratory_clinic"
+    ],
+    "investigations": [
+      "ecg_test",
+      "spirometry"
     ]
   },
   {
@@ -40,7 +47,8 @@
     "followUpDays": 21,
     "gpReferralsPerDay": 5,
     "referralIllnesses": [
-      "angina"
+      "angina",
+      "atrial_fibrillation"
     ],
     "reasons": [
       "Chest pain on exertion",
@@ -49,12 +57,16 @@
       "Ankle swelling and breathlessness"
     ],
     "outcomes": {
-      "discharge": 0.4,
-      "followUp": 0.5,
-      "refer": 0.1
+      "discharge": 0.35,
+      "followUp": 0.35,
+      "investigate": 0.25,
+      "refer": 0.05
     },
     "referTo": [
       "general_medical_clinic"
+    ],
+    "investigations": [
+      "ecg_test"
     ]
   },
   {
@@ -78,12 +90,16 @@
       "Painful wrist after a fall"
     ],
     "outcomes": {
-      "discharge": 0.45,
-      "followUp": 0.5,
-      "refer": 0.05
+      "discharge": 0.35,
+      "followUp": 0.3,
+      "investigate": 0.25,
+      "refer": 0.1
     },
     "referTo": [
-      "general_medical_clinic"
+      "physio_clinic"
+    ],
+    "investigations": [
+      "cast_change"
     ]
   },
   {
@@ -115,7 +131,8 @@
     },
     "referTo": [
       "general_medical_clinic"
-    ]
+    ],
+    "investigations": []
   },
   {
     "id": "ed_followup_clinic",
@@ -135,7 +152,102 @@
     },
     "referTo": [
       "fracture_clinic",
-      "general_medical_clinic"
+      "general_medical_clinic",
+      "neurology_clinic"
     ]
+  },
+  {
+    "id": "neurology_clinic",
+    "name": "Neurology Clinic",
+    "roomId": "neuro_clinic",
+    "specialityId": "neurology",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "seizure",
+      "migraine",
+      "carpal_tunnel"
+    ],
+    "reasons": [
+      "Blackouts",
+      "Headaches getting worse",
+      "Tingling hands",
+      "Tremor"
+    ],
+    "outcomes": {
+      "discharge": 0.35,
+      "followUp": 0.25,
+      "investigate": 0.35,
+      "refer": 0.05
+    },
+    "investigations": [
+      "eeg",
+      "nerve_conduction"
+    ],
+    "referTo": [
+      "surgical_clinic"
+    ]
+  },
+  {
+    "id": "respiratory_clinic",
+    "name": "Respiratory Clinic",
+    "roomId": "resp_clinic",
+    "specialityId": "respiratory_medicine",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "asthma_attack",
+      "copd_exacerbation",
+      "chest_infection"
+    ],
+    "reasons": [
+      "Breathless on stairs",
+      "Loud snoring and daytime sleepiness",
+      "Cough for three months",
+      "Poorly controlled asthma"
+    ],
+    "outcomes": {
+      "discharge": 0.3,
+      "followUp": 0.25,
+      "investigate": 0.4,
+      "refer": 0.05
+    },
+    "investigations": [
+      "spirometry",
+      "sleep_study",
+      "nebuliser_session"
+    ],
+    "referTo": [
+      "cardiac_clinic"
+    ]
+  },
+  {
+    "id": "physio_clinic",
+    "name": "Physiotherapy",
+    "roomId": "ortho_physio",
+    "specialityId": "",
+    "roleId": "physiotherapist",
+    "newMinutes": 30,
+    "followUpMinutes": 30,
+    "followUpDays": 7,
+    "gpReferralsPerDay": 2,
+    "referralIllnesses": [
+      "sprained_ankle"
+    ],
+    "reasons": [
+      "Back pain",
+      "Stiff shoulder",
+      "Knee pain after a fall"
+    ],
+    "outcomes": {
+      "discharge": 0.4,
+      "followUp": 0.6
+    },
+    "investigations": [],
+    "referTo": []
   }
 ]

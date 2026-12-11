@@ -301,7 +301,9 @@
     "name": "Cardiac Physiologist",
     "category": "Diagnostics",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "cardiology"
+    ],
     "color": "#64748b",
     "grades": [
       {
@@ -323,7 +325,9 @@
     "name": "Neurophysiology Technician",
     "category": "Diagnostics",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "neurology"
+    ],
     "color": "#64748b",
     "grades": [
       {
@@ -511,7 +515,9 @@
     "name": "Physiotherapist",
     "category": "Allied Health",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "orthopaedics"
+    ],
     "color": "#64748b",
     "grades": [
       {
@@ -819,6 +825,54 @@
         "rank": 1,
         "salaryMin": 42000,
         "salaryMax": 58000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "respiratory_physiologist",
+    "name": "Respiratory Physiologist",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "respiratory"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Respiratory Physiologist",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "mortuary_technician",
+    "name": "Mortuary Technician",
+    "category": "Support",
+    "kind": "other",
+    "departments": [
+      "mortuary"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Mortuary Technician",
+        "rank": 1,
+        "salaryMin": 25000,
+        "salaryMax": 34000,
         "skillMin": 0.45,
         "skillMax": 0.9,
         "experienceMin": 0,

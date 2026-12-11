@@ -29,7 +29,7 @@ public enum PatientState
     AwaitingTheatre, ToAnaesthetic, Anaesthetic, ToTheatre, InTheatre, ToRecovery, InRecovery,
     ElectiveArriving, ElectiveWaiting, ElectiveCheck, ToProcedure, InProcedure, ToDischargeLounge, InDischargeLounge,
     // ---- outpatient appointments (OutpatientSystem)
-    OpArriving, OpQueue, OpCheckingIn, OpToWaiting, OpWaiting, OpToClinic, OpConsulting,
+    OpArriving, OpQueue, OpCheckingIn, OpToWaiting, OpWaiting, OpToClinic, OpConsulting, OpToTest, OpTest, OpToSleepStudy, OpSleepStudy,
     Leaving, Deceased, BeingRemoved
 }
 
@@ -179,6 +179,13 @@ public sealed class Patient : Agent
     public int AppointmentId { get; set; }
     /// <summary>Clinic an A&amp;E nurse is booking a follow-up with.</summary>
     public string BookingClinicId { get; set; } = "";
+    /// <summary>Clinic test the patient is having (InvestigationDefinition id).</summary>
+    public string InvestigationId { get; set; } = "";
+    /// <summary>Clinic that ordered the test, for the results follow-up.</summary>
+    public string InvestigationClinicId { get; set; } = "";
+    public long SleepUntil { get; set; }
+    public int PhysioSessions { get; set; }
+    public int LastPhysioDay { get; set; }
 
     // ---- surgery (SurgerySystem)
     public string ProcedureId { get; set; } = "";

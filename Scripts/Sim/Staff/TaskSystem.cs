@@ -15,7 +15,8 @@ public enum TaskType
     CollectForWard, WheelToWard, WardObs, WardMedication, WardRound, WardReview,
     CollectForTheatre, WheelToAnaesthetic, Anaesthetise, WheelToTheatre, Operate, WheelToRecovery, RecoveryObs,
     PreOpCheck, MinorProcedure,
-    BookFollowUp, OpCheckIn, OpConsult
+    BookFollowUp, OpCheckIn, OpConsult,
+    OpTest, SleepStudySetup, Physiotherapy, MortuaryPaperwork, MortuaryRelease
 }
 
 public enum TaskState { Pending, StaffTravelling, InProgress }
@@ -170,7 +171,8 @@ public sealed class TaskSystem
             return _sim.State.Staff.Where(s =>
                     s.TaskId == 0 && s.Available && s.RoomId != 0
                     && _sim.RoomById(s.RoomId) is { } r && _sim.Db.Rooms[r.DefId].Function == task.StationFunction
-                    && (task.StaffKind == "" || _sim.Db.Roles[s.RoleId].Kind == task.StaffKind))
+                    && (task.StaffKind == "" || _sim.Db.Roles[s.RoleId].Kind == task.StaffKind)
+                    && (task.RoleId == "" || s.RoleId == task.RoleId))
                 .OrderBy(s => s.Tile.ManhattanTo(target0)).FirstOrDefault();
         }
 
@@ -200,6 +202,7 @@ public sealed class TaskSystem
         if (!s.Available) return false;
         if (!ignoreBusy && s.TaskId != 0) return false;
         if (s.RoomId != 0 || s.GradeRank < minRank) return false;
+        if (task.SpecialityId != "" && s.SpecialityId != task.SpecialityId) return false;
         if (task.RoleId != "") return s.RoleId == task.RoleId;
         return s.DepartmentId == task.DepartmentId && _sim.Db.Roles[s.RoleId].Kind == task.StaffKind;
     }
