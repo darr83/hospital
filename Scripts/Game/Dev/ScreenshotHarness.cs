@@ -207,7 +207,7 @@ public partial class ScreenshotHarness : Node
         await Shot("bar_room_on_foundation_preview");
         await Mouse(Screen(68.5f, 119.5f), false);
         hud.CloseDialog();
-        await Click("Locked (13)");
+        await Click($"Locked ({sim.Db.Departments.Values.Count(d => !sim.Departments.IsUnlocked(d.Id))})");
         await Shot("bar_locked_departments");
         await Click("Furniture");
         await Click("Beds");
@@ -656,6 +656,104 @@ public partial class ScreenshotHarness : Node
         await Frames(30);
         await Shot("phase9_performance");
         hud.CloseWindow();
+
+        // ---- Phase 10 part 1: Cardiology, Neurology, Respiratory, Orthopaedics and the Mortuary.
+        foreach (string line in DemoHospital.BuildSpecialities(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffSpecialities(sim);
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Cardiology");
+        root.Camera.CentreOn(62, 112);
+        root.Camera.Zoom = new Vector2(1.3f, 1.3f);
+        await Frames(10);
+        await Shot("phase10_build_bar_cardiology");
+        await Click("Play");
+        hud.SetMode(false);
+        await Mouse(new Vector2(1500, 300));
+        sim.RunMinutes(150);
+        for (int i = 0; i < 2; i++) { sim.Arrivals.SpawnWalkIn("heart_attack"); sim.RunMinutes(5); }
+        for (int i = 0; i < 2; i++) { sim.Arrivals.SpawnWalkIn("fractured_hip"); sim.RunMinutes(5); }
+        Patient? Pci() => sim.State.Patients.FirstOrDefault(p => p.State == PatientState.InTheatre && p.ProcedureId == "primary_pci");
+        for (int i = 0; i < 600 && Pci() == null; i++) sim.RunMinutes(1);
+        root.Camera.CentreOn(62, 112);
+        root.Camera.Zoom = new Vector2(1.6f, 1.6f);
+        await Frames(30);
+        await Shot("phase10_specialities_overview");
+        var pci = Pci();
+        GD.Print("phase10: PCI patient ", pci?.Name ?? "none", ", PCIs ", sim.State.Stats.PciProcedures);
+        if (pci != null)
+        {
+            root.Camera.CentreOn(pci.X, pci.Y);
+            root.Camera.Zoom = new Vector2(3.2f, 3.2f);
+            await Frames(30);
+            await Shot("phase10_cath_lab");
+            root.Camera.Zoom = Vector2.One;
+            hud.ShowPatient(pci.Id);
+            await Frames(30);
+            await Shot("phase10_patient_pci");
+            hud.CloseWindow();
+        }
+        // A patient dies on the ward: the porter takes them to the Mortuary.
+        var dying = sim.State.Patients.FirstOrDefault(p => p.State == PatientState.OnWard) ?? sim.State.Patients.FirstOrDefault(p => p.State == PatientState.AwaitingAssessment);
+        if (dying != null)
+        {
+            sim.AEFlow.OnPatientDied(dying);
+            int stored = sim.State.Stats.MortuaryAdmissions;
+            for (int i = 0; i < 240 && sim.State.Stats.MortuaryAdmissions == stored; i++)
+            {
+                sim.RunMinutes(1);
+                if (dying.State == PatientState.BeingRemoved && dying.CarriedById != 0 && Math.Abs(dying.X - 83) + Math.Abs(dying.Y - 113) < 12) break;
+            }
+            root.Camera.CentreOn(82, 112);
+            root.Camera.Zoom = new Vector2(3f, 3f);
+            await Frames(20);
+            await Shot("phase10_mortuary_stretcher");
+            for (int i = 0; i < 60 && sim.State.Stats.MortuaryAdmissions == stored; i++) sim.RunMinutes(1);
+            await Frames(20);
+            await Shot("phase10_mortuary_wings");
+        }
+        // The next morning: clinics, tests, ward rounds and physiotherapy.
+        for (int i = 0; i < 2 * 1440 && !(sim.Clock.Hour == 11 && sim.Clock.Minute == 0 && sim.State.Stats.PhysioSessions >= 1); i++) sim.RunMinutes(1);
+        GD.Print("phase10: tests ", sim.State.Stats.OpTests, ", physio ", sim.State.Stats.PhysioSessions, ", PCIs ", sim.State.Stats.PciProcedures,
+                 ", mortuary in ", sim.State.Stats.MortuaryAdmissions, " out ", sim.State.Stats.MortuaryReleases);
+        root.Camera.CentreOn(56, 110);
+        root.Camera.Zoom = new Vector2(2.2f, 2.2f);
+        await Frames(30);
+        await Shot("phase10_clinics_and_tests");
+        var hip = sim.State.Patients.Where(p => p.IllnessId == "fractured_hip" && p.State == PatientState.OnWard)
+            .OrderBy(p => sim.RoomById(p.RoomId)?.DefId == "ortho_ward" ? 0 : 1).FirstOrDefault();
+        if (hip != null) root.Camera.CentreOn(hip.X, hip.Y); else root.Camera.CentreOn(66, 115);
+        root.Camera.Zoom = new Vector2(2.6f, 2.6f);
+        await Frames(30);
+        await Shot("phase10_orthopaedic_ward");
+        root.Camera.Zoom = Vector2.One;
+        if (hip != null)
+        {
+            hud.ShowPatient(hip.Id);
+            await Frames(30);
+            await Shot("phase10_patient_hip");
+            hud.CloseWindow();
+        }
+        foreach (var d in new[] { "cardiology", "orthopaedics", "respiratory", "mortuary" })
+        {
+            hud.ShowDepartment(d);
+            await Frames(30);
+            await Shot("phase10_departments_" + d);
+        }
+        hud.CloseWindow();
+        // Overnight sleep study.
+        for (int i = 0; i < 1440 && !(sim.Clock.Hour == 23 && sim.State.Patients.Any(p => p.State == PatientState.OpSleepStudy)); i++) sim.RunMinutes(1);
+        root.Camera.CentreOn(65, 107);
+        root.Camera.Zoom = new Vector2(3f, 3f);
+        await Frames(30);
+        await Shot("phase10_sleep_study_night");
+        root.Camera.Zoom = Vector2.One;
+        hud.SetMode(true);
+        await Frames(10);
+        await Shot("phase10_build_bar_all_departments");
+        await Click("Play");
+        hud.SetMode(false);
+        await Mouse(new Vector2(1500, 300));
 
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;

@@ -39,7 +39,9 @@ with the same commands the player uses and saves a picture of each stage.
 | 7 | Inpatient care: General Ward, Side Room, Ward Toilet and Shower; bed allocation (A&E holds admitted patients until a bed is free, 4-hour alert, 12-hour transfer), porters wheel patients up, nurse observations and drug rounds from ward stock, daily doctor ward rounds (which can correct a wrong diagnosis), urgent reviews, recovery and length of stay, discharge with take-home medicines, inpatient funding | Done |
 | 8 | Surgery and Critical Care: Operating Theatre, Anaesthetic Room, Recovery Room, ICU, HDU and side rooms; emergency surgery from A&E (porter, anaesthetic, theatre team, recovery, post-op to ward/HDU/ICU/home), theatre transfer after 6 hours without a team; ICU/HDU care levels with step-up and step-down; Day Surgery (GP referrals, waiting list, daily booking, pre-op checks, procedure room under local, discharge lounge, on-the-day cancellations); 6 procedures, 7 new illnesses | Done |
 | 9 | Outpatients (unlocks at stage 7, after Inpatient Wards, by agreement): Outpatients Reception and Waiting Room, five clinics (General Medical, Cardiac, Fracture, General Surgery, Emergency Follow-Up); GP referrals (routine, urgent, very urgent) fill waiting lists; a scheduler books clinic calendars inside session hours with no double-booked rooms or doctors and skips sick doctors; patients arrive, check in, wait, see the doctor, and are discharged, followed up, listed for surgery or referred on; A&E nurses book follow-ups; wards book post-discharge follow-ups; did-not-attends, on-the-day reschedules; Outpatients screen (overview, day/week calendar with filters, referrals, performance) | Done |
-| 10 to 13 | Later departments and systems from the brief | Not started |
+| 10 part 1 | Cardiology (ECG Room, Catheter Lab for emergency stents day and night, Heart Ward), Neurology (clinic, EEG, nerve conduction), Respiratory (clinic, lung function lab, overnight sleep study, nebuliser room), Orthopaedics (Orthopaedic Ward, Plaster Room, Physiotherapy area, hip operations by orthopaedic surgeons, daily ward physiotherapy), Mortuary (storage units, technician paperwork, funeral director collection, full-mortuary diversions); clinics order tests in specialist rooms; specialist wards take their own patients first; 4 new illnesses (seizure, atrial fibrillation, COPD flare-up, hip fracture) | Done |
+| 10 parts 2 and 3 | ENT, Gynaecology, Gastroenterology, Oncology; then Maternity, Paediatrics, Mental Health | Not started |
+| 11 to 13 | Later systems from the brief | Not started |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -62,7 +64,7 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 43 automated tests, including clinics opening with staff, GP referrals booked and seen without double-booking, A&E nurses booking the Fracture Clinic, surgical clinics listing patients for surgery, a sick clinic doctor's list being moved, saving and loading the clinic calendar, theatres and critical care opening with their teams, emergency appendicectomies, theatres waiting without a team, HDU admission and step-down, day surgery referrals booked and done the same day, saving and loading mid-operation, wards becoming operational, admission through to discharge over five days, full wards backing up into A&E, ward patients only leaving once discharged, saving and loading ward patients, radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
+`Tests/` holds 50 automated tests, including the specialist rooms opening with staff, heart attacks getting a stent in the cath lab and a Heart Ward bed, hip fractures operated on by orthopaedic surgeons with ward physiotherapy, clinic tests and an overnight sleep study, the Mortuary storing and releasing patients, a full Mortuary diverting when nobody does the paperwork, saving and loading the specialities, clinics opening with staff, GP referrals booked and seen without double-booking, A&E nurses booking the Fracture Clinic, surgical clinics listing patients for surgery, a sick clinic doctor's list being moved, saving and loading the clinic calendar, theatres and critical care opening with their teams, emergency appendicectomies, theatres waiting without a team, HDU admission and step-down, day surgery referrals booked and done the same day, saving and loading mid-operation, wards becoming operational, admission through to discharge over five days, full wards backing up into A&E, ward patients only leaving once discharged, saving and loading ward patients, radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
 cleaning and café income, HR effects, department accounts that add up, day-only offices needing no night cover, day/night handover (the night nurse takes over the triage desk),
 fatigue slowing work and breaks restoring it, pay-rise requests and resignations, migrating v2 saves to shifts, foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
@@ -72,6 +74,32 @@ newer or broken saves, and a three-day run of a complete staffed A&E.
 Latest three-day run (day team of 12, night team of 10, now with a cleaner on each): 255 arrivals,
 237 completed care, 6 left without being seen, 17 transferred out, 1 death, 241 of 246 diagnoses
 correct, average wait 78 minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+
+## Specialities and Mortuary (phase 10 part 1)
+
+- Rooms in `Data/Rooms/specialities.json`, furniture in `Data/Furniture/specialities.json`, clinic tests in
+  `Data/Specialities/investigations.json`, Mortuary tuning in `Data/Settings/mortuary.json`. Department unlocks in
+  `Data/Departments/future.json` (stage 10, Mortuary stage 13).
+- Clinics have an "investigate" outcome: the patient walks to the test room (ECG, EEG, nerve conduction, lung
+  function, nebuliser, cast change), the stationed physiologist, technician or nurse does it, the tariff goes to
+  that department, and results come back as a clinic follow-up. Sleep studies are booked for a night: the patient
+  arrives at 21:00, the night respiratory physiologist wires them up, and they go home at 06:30.
+- Cath lab (`SurgerySystem`): a heart attack goes straight from A&E to the cath table (porter), the stationed
+  cardiologist does primary PCI, and the patient waits on the table for a ward bed (the lab is blocked meanwhile).
+  If the lab is not free within 90 minutes they get clot-busting treatment and are admitted instead. A stent
+  shortens the ward stay (`wardDaysFactor`).
+- Theatre procedures with another speciality (hip hemiarthroplasty) bring a floor-team surgeon of that speciality
+  to theatre; without one employed the general surgeon does it.
+- Wards: `InpatientSystem.WardDept` uses the ward room's own department for its floor team, drug stock and income.
+  Bed allocation prefers the illness's specialist ward, then a general ward, then any (outliers). Illnesses with
+  `ward.physio` get a daily physiotherapy session (floor physio, or a stationed one from the physio area); without
+  it recovery is slower.
+- Mortuary (`Scripts/Sim/Mortuary/MortuarySystem.cs`): 3 places per storage unit; porters bring the covered
+  stretcher to a unit and the wings play there; the technician does the paperwork; the funeral director collects
+  18 hours later between 10:00 and 16:00. Full, or none built: off site, with a reputation hit and an alert.
+- Build bar: with more than 7 departments unlocked, department buttons go into two slim rows so the bar fits.
+- Auto-assign now puts spare doctors and nurses into the floor team that is short of them first (so a
+  cardiologist joins the Heart Ward rather than Outpatients).
 
 ## Outpatients (phase 9)
 

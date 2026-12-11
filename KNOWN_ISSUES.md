@@ -2,22 +2,26 @@
 
 ## Incomplete by design (later phases of the brief)
 
-- A&E, Shared Facilities, Radiology, Pharmacy, Inpatient Wards, Surgery and Critical Care, Day Surgery and
-  Outpatients (five clinics) exist. All other departments and their clinics are later phases: the Departments screen shows their unlock milestones, but they
+- A&E, Shared Facilities, Radiology, Pharmacy, Inpatient Wards, Surgery and Critical Care, Day Surgery,
+  Outpatients, Cardiology, Neurology, Respiratory, Orthopaedics and the Mortuary exist. All other departments and their clinics are later phases: the Departments screen shows their unlock milestones, but they
   stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
 - Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
   Staff Room but not the toilets or café.
 - Comfort (seat quality) is not yet part of satisfaction.
-- No Mortuary room yet: the porter wheels a covered stretcher to the site exit and the farewell effect
-  plays there. It will go to the Mortuary once that room exists.
+- Before a Mortuary is built (or when it is full) the porter wheels the covered stretcher to the site exit.
+  The funeral director is not drawn; collection happens at the storage unit.
+- A hip fracture first missed in A&E and corrected on a ward round is not sent to theatre from the ward; the
+  patient recovers slowly on the ward instead. Only A&E sends patients to theatre.
+- After PCI the patient waits on the cath table for a ward bed, which blocks the lab when the wards are full.
+- When the general wards are full, other patients fill the specialist wards (outliers), as in real hospitals;
+  specialist patients then wait or go to a general ward.
+- Clinic tests other than the sleep study are done the same day, straight after the consultation.
 - Until the Inpatient Wards are open, patients who would be admitted are transferred out. Until Surgery
   is operational, surgical patients are transferred out too.
 - Theatre staff are stationed per room, so each theatre needs its own full team on both shifts; there is
   no theatre rota or on-call team yet. Only general surgery procedures exist so far.
 - The anaesthetic is given by the ODP in the anaesthetic room; the anaesthetist waits in theatre.
 - ICU patients are not ventilated as a separate step; the ventilator is a room requirement only.
-- The build bar is now wider than a 1600 px screen when every department is unlocked; it needs to scroll
-  or wrap.
 - Ward patients have no visitors yet, and the visitor chairs are decoration.
 - One general ward nurse team covers every ward and side room; nurses are not tied to a particular bay.
 - Until Radiology is built, imaging is missing, so the missing-test rule applies: the doctor treats on
@@ -32,7 +36,7 @@
 - Outpatients was moved to unlock after Inpatient Wards (stage 7) instead of last, so it is playable now.
 - A clinic room has one doctor (its stationed day doctor); clinics run days only, Monday to Sunday. Clinic hours
   are set in data, not per clinic in the game yet.
-- Clinic consultations do not yet order tests, prescribe or admit; "tests" are folded into a follow-up visit.
+- Clinic consultations can order specialist tests, but do not yet prescribe or admit.
 - Appointment history older than 14 days is dropped from the calendar to keep saves small.
 - Utilities (electricity, water, gases) are treated as connected to every room; the utility network is
   a later phase. Rooms still list them on the checklist as "site supply".

@@ -83,16 +83,52 @@ public partial class Hud
         {
             CloseWindow();
             AddBuildTool("foundations", "Foundations\n& corridors", "Lay foundations and build corridors (B)");
-            foreach (var dept in _sim.Db.Departments.Values.Where(d => _sim.Departments.IsUnlocked(d.Id)).OrderBy(d => d.Stage))
-                AddBuildTool("dept:" + dept.Id, dept.Name.Replace(" and ", "\n& "), $"{dept.Name} rooms");
+            var unlocked = _sim.Db.Departments.Values.Where(d => _sim.Departments.IsUnlocked(d.Id)).OrderBy(d => d.Stage).ToList();
+            // Many departments: two rows of slim department buttons, so the bar still fits a 1600 px screen.
+            bool compact = unlocked.Count > 7;
+            GridContainer? grid = null;
+            if (compact)
+            {
+                grid = new GridContainer { Columns = (unlocked.Count + 1) / 2 };
+                grid.AddThemeConstantOverride("h_separation", 4);
+                grid.AddThemeConstantOverride("v_separation", 2);
+                _barContent.AddChild(grid);
+            }
+            foreach (var dept in unlocked)
+            {
+                if (!compact)
+                {
+                    AddBuildTool("dept:" + dept.Id, dept.Name.Replace(" and ", "\n& "), $"{dept.Name} rooms");
+                    continue;
+                }
+                string label = dept.Id switch
+                {
+                    "shared" => "Shared Facilities",
+                    "surgery" => "Surgery & ICU",
+                    _ => dept.Name.Replace(" and ", " & ")
+                };
+                var b = AddBuildTool("dept:" + dept.Id, label, $"{dept.Name} rooms", grid);
+                b.CustomMinimumSize = new Vector2(112, 20);
+                b.AddThemeFontSizeOverride("font_size", 11);
+            }
             int locked = _sim.Db.Departments.Values.Count(d => !_sim.Departments.IsUnlocked(d.Id));
             if (locked > 0) AddBuildTool("locked", $"Locked ({locked})", "Departments that unlock as the hospital grows");
+            if (compact)
+                foreach (var key in new[] { "foundations", "locked" })
+                    if (_buildToolButtons.TryGetValue(key, out var tb))
+                    {
+                        tb.CustomMinimumSize = new Vector2(96, 42);
+                        tb.AddThemeFontSizeOverride("font_size", 12);
+                    }
             var divider = new VSeparator();
             divider.AddThemeStyleboxOverride("separator", new StyleBoxLine { Color = Ui.Border, Thickness = 1, Vertical = true });
             _barContent.AddChild(divider);
             AddBuildTool("furniture", "Furniture", "Furniture and equipment catalogue (F)");
             AddBuildTool("doors", "Doors", "Add or remove doors on walls");
             AddBuildTool("demolish", "Demolish", "Demolish a room or corridor");
+            if (compact)
+                foreach (var key in new[] { "furniture", "doors", "demolish" })
+                    _buildToolButtons[key].CustomMinimumSize = new Vector2(92, 42);
         }
         else
         {
@@ -105,12 +141,14 @@ public partial class Hud
         }
     }
 
-    private void AddBuildTool(string id, string text, string tip)
+    private Button AddBuildTool(string id, string text, string tip, Container? parent = null)
     {
         var b = BarButton(text, () => SelectBuildTool(_buildTool == id ? "" : id), tip);
+        if (parent != null) { _barContent.RemoveChild(b); parent.AddChild(b); }
         b.ToggleMode = true;
         if (text.Contains('\n')) b.AddThemeFontSizeOverride("font_size", 13);
         _buildToolButtons[id] = b;
+        return b;
     }
 
     /// <summary>Picks one of the Build mode tools ("rooms", "furniture", "doors", "demolish") or none ("").</summary>
