@@ -455,6 +455,8 @@ public sealed class OutpatientSettings
 /// <summary>Theatres, recovery, day surgery and critical care tuning (Settings/surgery.json).</summary>
 public sealed class SurgerySettings
 {
+    /// <summary>How long a heart attack waits for the cath lab before getting clot-busting drugs instead.</summary>
+    public int CathLabWaitMinutes { get; set; } = 90;
     public int AnaestheticMinutes { get; set; } = 12;
     public int TurnaroundMinutes { get; set; } = 20;
     public int RecoveryMinutesGeneral { get; set; } = 45;
@@ -583,8 +585,23 @@ public sealed class MedicineDefinition
 }
 
 /// <summary>Ward care and inpatient money (Settings/inpatient.json).</summary>
+/// <summary>Data/Settings/mortuary.json.</summary>
+public sealed class MortuarySettings
+{
+    public int PaperworkMinutes { get; set; } = 25;
+    public int ReleaseMinutes { get; set; } = 15;
+    public double ReleaseAfterHours { get; set; } = 18;
+    public int CollectFromHour { get; set; } = 10;
+    public int CollectToHour { get; set; } = 16;
+    /// <summary>Paid to the hospital per release (bereavement services and certification).</summary>
+    public double ReleaseFee { get; set; } = 180;
+}
+
 public sealed class InpatientSettings
 {
+    /// <summary>A bedside physiotherapy session, and how much it moves recovery on.</summary>
+    public int PhysioMinutes { get; set; } = 30;
+    public double PhysioRecoveryBoost { get; set; } = 10;
     public double ObsEveryHours { get; set; } = 4;
     public int ObsMinutes { get; set; } = 6;
     public double DoseEveryHours { get; set; } = 6;

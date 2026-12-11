@@ -63,6 +63,8 @@ public sealed class Simulation
     public InpatientSystem Inpatient { get; }
     public SurgerySystem Surgery { get; }
     public OutpatientSystem Outpatients { get; }
+    public Mortuary.MortuarySystem Mortuary { get; }
+    public Specialities.SpecialistDepartments Specialist { get; }
     public ManagementOffices Offices { get; }
     public FinanceAnalyst FinanceAnalysis { get; }
 
@@ -115,6 +117,8 @@ public sealed class Simulation
         Inpatient = new InpatientSystem(this);
         Surgery = new SurgerySystem(this);
         Outpatients = new OutpatientSystem(this);
+        Mortuary = new Mortuary.MortuarySystem(this);
+        Specialist = new Specialities.SpecialistDepartments(this);
         Offices = new ManagementOffices(this);
         FinanceAnalysis = new FinanceAnalyst(this);
 
@@ -179,6 +183,7 @@ public sealed class Simulation
         Inpatient.UpdateMinute();
         Surgery.UpdateMinute();
         Outpatients.UpdateMinute();
+        Mortuary.UpdateMinute();
         Amenities.UpdateMinute();
         Pharmacy.UpdateMinute();
         Tasks.DispatchMinute();

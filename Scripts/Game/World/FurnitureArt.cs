@@ -84,11 +84,78 @@ public static class FurnitureArt
                 case "recliner": Recliner(p); break;
                 case "clinic_desk": Desk(p, w, h, true); Chair(p, 0.5f, h / 2 + 0.3f, 180, H("#2f6db3"), arms: false); break;
                 case "plaster_trolley": Trolley(p, 0.8f, 0.7f, H("#eceff1")); p.R(-0.25f, -0.2f, 0.5f, 0.14f, 0.05f, Colors.White); p.R(-0.25f, 0.0f, 0.5f, 0.14f, 0.05f, H("#bbdefb")); break;
+                case "cath_table": CathTable(p, h); break;
+                case "c_arm": CArm(p); break;
+                case "eeg_machine": Cart(p, H("#e1d5f0"), H("#6a1b9a"), true); break;
+                case "emg_machine": Cart(p, H("#e3e8ef"), H("#4527a0"), false); break;
+                case "body_box": BodyBox(p, w, h); break;
+                case "sleep_bed": Bed(p, w, h, H("#7986cb"), H("#3f4a6b")); Vitals(p, 0.3f, -h / 2 + 0.25f); p.C(-0.25f, -h / 2 + 0.25f, 0.08f, H("#263238")); break;
+                case "nebuliser_chair": Recliner(p); p.C(0.32f, -0.3f, 0.09f, H("#80cbc4")); p.L(0.32f, -0.3f, 0.1f, -0.15f, H("#b2dfdb"), 0.03f); break;
+                case "parallel_bars": ParallelBars(p, w, h); break;
+                case "physio_plinth": Couch(p, h); p.R(-0.28f, -0.1f, 0.56f, 0.1f, 0.02f, H("#ef6c00"), 0, false); break;
+                case "body_fridge": BodyFridge(p, w, h); break;
                 default: Generic(p, def, w, h); break;
             }
             if (f.Quality == "advanced") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#ffd54a"));
             else if (f.Quality == "basic") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#a0622d"));
         });
+    }
+
+    private static void CathTable(Painter p, float h)
+    {
+        float l = Math.Min(2.2f, h - 0.05f);
+        p.R(-0.18f, -0.15f, 0.36f, 0.3f, 0.04f, H("#78909c"), 6);
+        p.R(-0.32f, -l / 2, 0.64f, l, 0.08f, H("#cfd8dc"), 6);
+        p.R(-0.28f, -l / 2 + 0.05f, 0.56f, l - 0.1f, 0.07f, H("#eceff1"));
+        p.R(-0.2f, -l / 2 + 0.1f, 0.4f, 0.26f, 0.08f, Colors.White);
+        p.R(-0.28f, -0.1f, 0.56f, 0.5f, 0.04f, H("#90caf9"), 0, false);
+    }
+
+    private static void CArm(Painter p)
+    {
+        p.R(-0.3f, -0.3f, 0.6f, 0.6f, 0.12f, H("#eceff1"), 6);
+        p.L(-0.38f, 0.0f, 0.0f, -0.42f, H("#b0bec5"), 0.12f);
+        p.L(0.0f, -0.42f, 0.38f, 0.0f, H("#b0bec5"), 0.12f);
+        p.C(-0.38f, 0.0f, 0.12f, H("#546e7a"));
+        p.C(0.38f, 0.0f, 0.1f, H("#c62828"));
+    }
+
+    private static void Cart(Painter p, Color body, Color accent, bool leads)
+    {
+        p.R(-0.3f, -0.28f, 0.6f, 0.56f, 0.06f, body, 5);
+        p.R(-0.22f, -0.22f, 0.44f, 0.24f, 0.03f, H("#263238"));
+        p.L(-0.18f, -0.1f, 0.18f, -0.12f, accent, 0.025f);
+        p.L(-0.18f, -0.05f, 0.18f, -0.08f, Painter.Lt(accent, 0.35f), 0.02f);
+        if (leads) for (int i = 0; i < 4; i++) p.L(-0.15f + i * 0.1f, 0.28f, -0.2f + i * 0.13f, 0.42f, accent, 0.015f);
+        else p.C(0.14f, 0.15f, 0.06f, accent);
+    }
+
+    private static void BodyBox(Painter p, float w, float h)
+    {
+        p.R(-w / 2 + 0.1f, -h / 2 + 0.1f, w - 0.2f, h - 0.2f, 0.12f, new Color(0.7f, 0.85f, 0.9f, 0.55f), 6);
+        p.R(-w / 2 + 0.1f, -h / 2 + 0.1f, w - 0.2f, h - 0.2f, 0.12f, H("#00897b"), 0, true);
+        Chair(p, 0, 0.1f, 180, H("#26a69a"));
+        p.R(w / 2 - 0.5f, -h / 2 + 0.2f, 0.3f, 0.4f, 0.04f, H("#37474f"));
+    }
+
+    private static void ParallelBars(Painter p, float w, float h)
+    {
+        p.R(-w / 2 + 0.1f, -h / 2 + 0.05f, w - 0.2f, h - 0.1f, 0.04f, H("#90a4ae"), 4);
+        p.L(-w / 2 + 0.12f, -h / 2 + 0.1f, -w / 2 + 0.12f, h / 2 - 0.1f, H("#cfd8dc"), 0.06f);
+        p.L(w / 2 - 0.12f, -h / 2 + 0.1f, w / 2 - 0.12f, h / 2 - 0.1f, H("#cfd8dc"), 0.06f);
+        for (float y = -h / 2 + 0.3f; y < h / 2; y += 0.8f) p.L(-w / 2 + 0.12f, y, w / 2 - 0.12f, y, H("#ef6c00"), 0.03f);
+    }
+
+    private static void BodyFridge(Painter p, float w, float h)
+    {
+        p.R(-w / 2 + 0.04f, -h / 2 + 0.06f, w - 0.08f, h - 0.12f, 0.04f, H("#b0bec5"), 6);
+        p.R(-w / 2 + 0.08f, -h / 2 + 0.1f, w - 0.16f, h - 0.2f, 0.03f, H("#dfe5e8"));
+        for (int i = 0; i < 3; i++)
+        {
+            float x = -w / 2 + 0.12f + i * (w - 0.24f) / 3f;
+            p.R(x + 0.02f, -h / 2 + 0.14f, (w - 0.24f) / 3f - 0.04f, h - 0.28f, 0.02f, H("#eceff1"));
+            p.R(x + (w - 0.24f) / 6f - 0.06f, h / 2 - 0.26f, 0.12f, 0.04f, 0.01f, H("#455a64"));
+        }
     }
 
     private static void Generic(Painter p, FurnitureDefinition def, float w, float h)

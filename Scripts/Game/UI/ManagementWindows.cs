@@ -287,6 +287,18 @@ public partial class DepartmentsWindow : GameWindow
             foreach (var c in _sim.Db.Clinics.Values.OrderBy(c => c.Name))
                 sb.Append($"   {Ui.Tick(_sim.Outpatients.ClinicOpen(c.Id))} {c.Name}: {_sim.Outpatients.CapacitySlots(c)} new-patient slots a day\n");
         }
+        if (dept.Id == "mortuary" && report.Unlocked)
+        {
+            sb.Append("\n[b]Mortuary[/b]\n");
+            foreach (var line in _sim.Mortuary.Summary()) sb.Append(line + "\n");
+            foreach (var b in _sim.Mortuary.Bodies.OrderBy(b => b.StoredAt))
+                sb.Append($"   {b.Name}, {b.Age}: {(b.PaperworkDone ? "paperwork done, awaiting the funeral director" : "awaiting paperwork")}\n");
+        }
+        if (_sim.Specialist.IsSpecialist(dept.Id) && report.Unlocked)
+        {
+            sb.Append("\n[b]Activity[/b]\n");
+            foreach (var line in _sim.Specialist.Summary(dept.Id)) sb.Append(line + "\n");
+        }
         if (dept.Id == "day_surgery" && report.Unlocked)
         {
             sb.Append("\n[b]Waiting list[/b]\n");

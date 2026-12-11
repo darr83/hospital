@@ -37,6 +37,7 @@ public sealed class HospitalState
     public Pharmacy.PharmacyState Pharmacy { get; set; } = new();
     public BlueprintHospital.Sim.Surgery.SurgeryState Surgery { get; set; } = new();
     public BlueprintHospital.Sim.Outpatients.OutpatientState Outpatients { get; set; } = new();
+    public BlueprintHospital.Sim.Mortuary.MortuaryState Mortuary { get; set; } = new();
     public double Reputation { get; set; } = 50;
     public HospitalStats Stats { get; set; } = new();
 
@@ -101,6 +102,7 @@ public sealed class HospitalStats
     public int OpWardBookings { get; set; }
     public int OpTests { get; set; }
     public int PciProcedures { get; set; }
+    public int PciMissed { get; set; }
     public int PhysioSessions { get; set; }
     public int MortuaryAdmissions { get; set; }
     public int MortuaryReleases { get; set; }

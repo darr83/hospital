@@ -184,6 +184,8 @@ public sealed class Patient : Agent
     /// <summary>Clinic that ordered the test, for the results follow-up.</summary>
     public string InvestigationClinicId { get; set; } = "";
     public long SleepUntil { get; set; }
+    /// <summary>Mortuary storage unit a covered stretcher is being taken to (0: off site).</summary>
+    public int MortuaryFridgeId { get; set; }
     public int PhysioSessions { get; set; }
     public int LastPhysioDay { get; set; }
 

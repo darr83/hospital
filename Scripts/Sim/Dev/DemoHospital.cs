@@ -319,4 +319,76 @@ public static class DemoHospital
         }
         sim.Assignment.AutoAssignAll();
     }
+
+    /// <summary>
+    /// Phase 10 part 1: Cardiology, Orthopaedics, Neurology, Respiratory and the Mortuary, along a new corridor
+    /// north of Shared Facilities, reached by a link corridor beside Outpatients Reception.
+    /// </summary>
+    public static List<string> BuildSpecialities(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        foreach (var d in new[] { "cardiology", "neurology", "respiratory", "orthopaedics", "mortuary" }) sim.Departments.Unlock(d);
+        if (sim.State.Finance.Balance < 2_000_000) sim.State.Finance.Balance = 2_000_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 38, 110, 2, 18);
+        Room("corridor", 40, 110, 46, 2);
+        // South side: wards, the cath lab, plaster room, physio and the Mortuary.
+        Room("card_heart_ward", 40, 112, 9, 6);
+        Room("card_ecg_room", 49, 112, 4, 4);
+        Room("card_cath_lab", 53, 112, 7, 7);
+        Room("ortho_ward", 60, 112, 9, 6);
+        Room("ortho_plaster", 69, 112, 4, 4);
+        Room("ortho_physio", 73, 112, 7, 6);
+        Room("mortuary_storage", 80, 112, 6, 4);
+        // North side: neurology and respiratory clinics and their test rooms.
+        Room("neuro_clinic", 40, 105, 5, 5);
+        Room("neuro_eeg", 45, 105, 4, 5);
+        Room("neuro_nerve", 49, 105, 4, 5);
+        Room("resp_clinic", 53, 105, 5, 5);
+        Room("resp_lung_lab", 58, 105, 5, 5);
+        Room("resp_sleep", 63, 105, 5, 5);
+        Room("resp_nebuliser", 68, 105, 5, 5);
+        return log;
+    }
+
+    public static void StaffSpecialities(Simulation sim)
+    {
+        void Hire(string shift, string role, string grade, string speciality)
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, speciality);
+            if (s != null) s.Shift = shift;
+        }
+        foreach (var shift in new[] { "day", "night" })
+        {
+            bool day = shift == "day";
+            // Ward teams for the Heart Ward and the Orthopaedic Ward.
+            Hire(shift, "nurse", "senior_nurse", "cardiology_nursing");
+            Hire(shift, "nurse", "registered_nurse", "cardiology_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "cardiology");
+            Hire(shift, "nurse", "senior_nurse", "orthopaedic_nursing");
+            Hire(shift, "nurse", "registered_nurse", "orthopaedic_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "orthopaedics");
+            // The cath lab runs around the clock.
+            Hire(shift, "doctor", "consultant", "cardiology");
+            Hire(shift, "cardiac_physiologist", "standard", "");
+            Hire(shift, "porter", "standard", "");
+        }
+        Hire("night", "respiratory_physiologist", "standard", "");
+        foreach (var (role, grade, spec) in new[]
+                 {
+                     ("cardiac_physiologist", "standard", ""), ("doctor", "consultant", "neurology"), ("neurophysiology_technician", "standard", ""),
+                     ("neurophysiology_technician", "standard", ""), ("doctor", "consultant", "respiratory_medicine"),
+                     ("respiratory_physiologist", "standard", ""), ("nurse", "registered_nurse", "respiratory_nursing"),
+                     ("nurse", "registered_nurse", "orthopaedic_nursing"), ("physiotherapist", "standard", ""), ("physiotherapist", "standard", ""),
+                     ("mortuary_technician", "standard", "")
+                 })
+            Hire("day", role, grade, spec);
+        sim.Assignment.AutoAssignAll();
+    }
 }

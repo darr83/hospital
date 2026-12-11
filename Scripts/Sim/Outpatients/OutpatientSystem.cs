@@ -83,6 +83,8 @@ public sealed class OutpatientState
     public List<OutpatientReferral> Referrals { get; set; } = new();
     public List<Appointment> Appointments { get; set; } = new();
     public int LastPlannedDay { get; set; }
+    /// <summary>Clinic investigations done, by investigation id.</summary>
+    public Dictionary<string, int> TestCounts { get; set; } = new();
 }
 
 /// <summary>
@@ -808,6 +810,7 @@ public sealed class OutpatientSystem
         string dept = room == null ? Dept : _sim.Db.Rooms[room.DefId].DepartmentId;
         _sim.Finance.Earn(FinanceCategory.OutpatientActivity, test.Tariff, dept);
         _sim.State.Stats.OpTests++;
+        St.TestCounts[test.Id] = St.TestCounts.GetValueOrDefault(test.Id) + 1;
         AE.Log(p, $"{test.Name} by {staff.Name}: {test.ResultText.ToLowerInvariant()}");
         ResultsFollowUp(p.Name, p.Age, p.Gender, p.InvestigationClinicId, p.IllnessId, test);
         p.Outcome = PatientOutcome.FollowUpArranged;
@@ -888,6 +891,7 @@ public sealed class OutpatientSystem
         var test = _sim.Db.Investigations["sleep_study"];
         _sim.Finance.Earn(FinanceCategory.OutpatientActivity, test.Tariff, "respiratory");
         _sim.State.Stats.OpTests++;
+        St.TestCounts[test.Id] = St.TestCounts.GetValueOrDefault(test.Id) + 1;
         AE.Log(p, "Sleep study finished: recording sent to the respiratory team");
         ResultsFollowUp(p.Name, p.Age, p.Gender, p.InvestigationClinicId, p.IllnessId, test);
         p.Outcome = PatientOutcome.FollowUpArranged;
@@ -942,6 +946,13 @@ public sealed class OutpatientSystem
     public List<string> PatientLines(Patient p)
     {
         var lines = new List<string>();
+        if (p.InvestigationId != "" && _sim.Db.Investigations.TryGetValue(p.InvestigationId, out var test))
+        {
+            string where = _sim.Db.Rooms.TryGetValue(test.RoomId, out var rd) ? rd.Name : "";
+            lines.Add(p.State == PatientState.OpSleepStudy
+                ? $"{test.Name} in the {where}: monitored overnight until {Hhmm((int)(p.SleepUntil % SimulationClock.SecondsPerDay / 60))}"
+                : $"Sent for {test.Name.ToLowerInvariant()} in the {where} ({test.Minutes} min)");
+        }
         var a = ApptOf(p);
         if (a == null) return lines;
         var clinic = _sim.Db.Clinics[a.ClinicId];

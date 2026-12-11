@@ -81,6 +81,11 @@ public sealed class PharmacySystem
             meds.AddRange(allIllnesses.SelectMany(i => _sim.Inpatient.WardMedicines(i)));
             meds.Add("noradrenaline");
         }
+        // Specialist wards (Cardiology, Orthopaedics) hold the ward drugs, since any admission can be placed there,
+        // and the medicines for their own procedures (the cath lab's PCI drugs).
+        if (departmentId is not ("ae" or "inpatient" or "surgery") && _sim.Db.Rooms.Values.Any(r => r.DepartmentId == departmentId && r.Function == "ward"))
+            meds.AddRange(allIllnesses.SelectMany(i => _sim.Inpatient.WardMedicines(i)));
+        meds.AddRange(_sim.Db.Procedures.Values.Where(pr => pr.SpecialityId == departmentId && pr.Room == "cath_lab").SelectMany(pr => pr.Medicines));
         return meds.Distinct().OrderBy(m => m);
     }
 

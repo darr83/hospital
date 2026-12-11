@@ -135,7 +135,8 @@ public sealed class StaffAssignmentManager
         }
         foreach (var staff in _sim.State.Staff.Where(IsUnassigned).ToList())
         {
-            foreach (var dept in _sim.State.UnlockedDepartments)
+            // A floor team that is short of this kind of person first (a cardiologist to the Heart Ward, not Outpatients).
+            foreach (var dept in _sim.State.UnlockedDepartments.OrderBy(d => FloorGap(staff, d) ? 0 : 1).ToList())
                 if (CanJoinFloorTeam(staff, dept) && AssignToDepartment(staff.Id, dept).Ok)
                 {
                     assigned++;
@@ -143,6 +144,20 @@ public sealed class StaffAssignmentManager
                 }
         }
         return assigned;
+    }
+
+    /// <summary>True when a room or the department's floor team on this person's shift still needs somebody like them.</summary>
+    private bool FloorGap(StaffMember staff, string dept)
+    {
+        var reqs = _sim.State.Rooms.Where(r => _sim.Db.Rooms[r.DefId].DepartmentId == dept).SelectMany(r => _sim.Db.Rooms[r.DefId].PoolStaff)
+            .Concat(_sim.Db.Departments.TryGetValue(dept, out var d) ? d.RequiredStaff : Enumerable.Empty<StaffRequirement>());
+        foreach (var req in reqs)
+        {
+            if (!StaffMatcher.MatchesAny(_sim.Db, staff, req.AnyOf)) continue;
+            int have = _sim.State.Staff.Count(s => s.RoomId == 0 && s.DepartmentId == dept && s.Shift == staff.Shift && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf));
+            if (have < req.Count) return true;
+        }
+        return false;
     }
 
     /// <summary>Keeps at least one nurse for the floor team instead of stationing every nurse in rooms.</summary>

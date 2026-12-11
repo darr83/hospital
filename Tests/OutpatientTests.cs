@@ -52,7 +52,7 @@ public static class OutpatientTests
             Check.Equal(RoomStatus.Operational, room.Status, sim.Db.Rooms[room.DefId].Name + ": " +
                 string.Join("; ", sim.Operational.Evaluate(room).Items.Where(i => !i.Ok).Select(i => i.Text)));
         Check.True(sim.Outpatients.Open, "outpatients open: " + string.Join("; ", sim.Departments.Evaluate("outpatients").Items.Where(i => !i.Ok).Select(i => i.Text)));
-        foreach (var c in sim.Db.Clinics.Values)
+        foreach (var c in sim.Db.Clinics.Values.Where(c => sim.State.Rooms.Any(r => r.DefId == c.RoomId)))
         {
             Check.True(sim.Outpatients.ClinicOpen(c.Id), c.Name + " open");
             Check.True(sim.Outpatients.CapacitySlots(c) >= 12, c.Name + " capacity " + sim.Outpatients.CapacitySlots(c));

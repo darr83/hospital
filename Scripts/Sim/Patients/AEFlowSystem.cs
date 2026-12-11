@@ -909,6 +909,13 @@ public sealed class AEFlowSystem
         if (diagnosed.Disposition is "admit" or "surgery" || p.Condition < 50)
         {
             bool surgery = diagnosed.Disposition == "surgery";
+            // A heart attack goes straight to the cath lab for a stent when Cardiology has one.
+            if (!surgery && diagnosed.Surgery != null && _sim.Db.Procedures.TryGetValue(diagnosed.Surgery.Procedure, out var pci)
+                && pci.Room == "cath_lab" && _sim.Surgery.CanDo(pci.Id))
+            {
+                _sim.Surgery.RequestTheatre(p);
+                return;
+            }
             if (surgery && _sim.Surgery.CanOperate && diagnosed.Surgery != null)
             {
                 _sim.Surgery.RequestTheatre(p);
@@ -1275,16 +1282,18 @@ public sealed class AEFlowSystem
                 p.CarriedById = staff.Id;
                 SetState(p, PatientState.BeingRemoved);
                 Log(p, $"Taken from the department on a covered stretcher by {staff.Name}");
-                // Until the Mortuary exists, the porter takes the stretcher to the site exit.
-                var transport = _sim.Tasks.Create(TaskType.TransportDeceased, p.Id, 1, 2, _sim.SiteEntrance, roleId: "porter");
+                // To the Mortuary, or off site when there is none (or it is full).
+                var dest = _sim.Mortuary.Destination(p);
+                var transport = _sim.Tasks.Create(TaskType.TransportDeceased, p.Id, 1, 2, dest, roleId: "porter");
                 transport.StaffId = staff.Id;
                 transport.State = TaskState.StaffTravelling;
                 staff.TaskId = transport.Id;
                 p.TaskId = transport.Id;
-                _sim.Movement.MoveTo(staff, _sim.SiteEntrance);
+                _sim.Movement.MoveTo(staff, dest);
                 break;
 
             case TaskType.TransportDeceased:
+                if (p.MortuaryFridgeId != 0) _sim.Mortuary.Store(p, staff);
                 _sim.Events.Publish(new BodyRemovedEvent(p.X, p.Y));
                 p.CarriedById = 0;
                 _sim.Reputation.OnPatientFinished(p);
@@ -1357,7 +1366,7 @@ public sealed class AEFlowSystem
         PatientState.AwaitingBed => "Admitted: waiting for a ward bed",
         PatientState.ToWard => "Going up to the ward",
         PatientState.OnWard => "On the ward",
-        PatientState.AwaitingTheatre => "Waiting for theatre",
+        PatientState.AwaitingTheatre => "Waiting for theatre or the cath lab",
         PatientState.BookingFollowUp => "Follow-up being booked",
         PatientState.OpArriving => "Arriving for an appointment",
         PatientState.OpQueue => "Queueing at Outpatients Reception",
@@ -1366,6 +1375,10 @@ public sealed class AEFlowSystem
         PatientState.OpWaiting => "Waiting for their appointment",
         PatientState.OpToClinic => "Going into clinic",
         PatientState.OpConsulting => "In consultation",
+        PatientState.OpToTest => "Going for a test",
+        PatientState.OpTest => "Having a test",
+        PatientState.OpToSleepStudy => "Arriving for an overnight sleep study",
+        PatientState.OpSleepStudy => "Asleep: overnight sleep study",
         PatientState.ToAnaesthetic => "Going to the anaesthetic room",
         PatientState.Anaesthetic => "Being anaesthetised",
         PatientState.ToTheatre => "Going into theatre",
@@ -1382,7 +1395,7 @@ public sealed class AEFlowSystem
         PatientState.WardTrip => "Using the ward bathroom",
         PatientState.ReturningToWardBed => "Returning to their ward bed",
         PatientState.Deceased => "Died: awaiting a porter",
-        PatientState.BeingRemoved => "Being taken away by a porter",
+        PatientState.BeingRemoved => "Being taken away on a covered stretcher",
         PatientState.Leaving => "Leaving",
         _ => s.ToString()
     };

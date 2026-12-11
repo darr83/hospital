@@ -59,8 +59,48 @@ public sealed class SurgerySystem
     public bool CanOperate => _sim.Departments.IsOperational("surgery");
     public bool ElectivesOpen => _sim.Departments.IsOperational("day_surgery");
 
+    /// <summary>True when the hospital has a working room for this procedure (a theatre, or Cardiology's cath lab).</summary>
+    public bool CanDo(string procedureId)
+    {
+        if (!_sim.Db.Procedures.TryGetValue(procedureId, out var proc)) return false;
+        return proc.Room switch
+        {
+            "cath_lab" => _sim.RoomsWithFunction("cath_lab", operationalOnly: true).Any(),
+            "procedure_room" => ElectivesOpen,
+            _ => CanOperate
+        };
+    }
+
+    /// <summary>Floor-team specialists of this speciality (orthopaedic surgeons on the Orthopaedic Ward).</summary>
+    private IEnumerable<StaffMember> Specialists(string specialityId) =>
+        _sim.State.Staff.Where(s => s.RoomId == 0 && s.SpecialityId == specialityId && _sim.Db.Roles[s.RoleId].Kind == "doctor");
+
+    /// <summary>
+    /// Who operates. General surgery and cath lab cases use the room's stationed doctor. Other theatre operations
+    /// (a hip replacement) bring their own specialist surgeon from the ward team; without one employed, the general
+    /// surgeon in theatre does it.
+    /// </summary>
+    private bool UsesVisitingSurgeon(ProcedureDefinition proc) =>
+        proc.Room == "theatre" && proc.SpecialityId is not ("" or "general_surgery") && Specialists(proc.SpecialityId).Any();
+
+    private bool SurgeonReady(ProcedureDefinition? proc) =>
+        proc != null && (!UsesVisitingSurgeon(proc) || Specialists(proc.SpecialityId).Any(s => s.Available));
+
+    private string ProcedureDept(ProcedureDefinition proc)
+    {
+        if (proc.Room == "procedure_room") return "day_surgery";
+        if (proc.Room == "cath_lab" || UsesVisitingSurgeon(proc))
+        {
+            var spec = _sim.Db.Specialities.GetValueOrDefault(proc.SpecialityId);
+            string d = spec?.Departments.FirstOrDefault(x => _sim.Db.Departments.ContainsKey(x) && x != "outpatients") ?? "";
+            if (d != "") return d;
+        }
+        return "surgery";
+    }
+
     public static bool IsSurgeryTask(TaskType t) => t is TaskType.CollectForTheatre or TaskType.WheelToAnaesthetic or TaskType.Anaesthetise
-        or TaskType.WheelToTheatre or TaskType.Operate or TaskType.WheelToRecovery or TaskType.RecoveryObs or TaskType.PreOpCheck or TaskType.MinorProcedure;
+        or TaskType.WheelToTheatre or TaskType.Operate or TaskType.WheelToRecovery or TaskType.RecoveryObs or TaskType.PreOpCheck or TaskType.MinorProcedure
+        or TaskType.WheelToCathLab;
 
     /// <summary>Patients whose condition is held steady by the anaesthetic and theatre team, or who are well (planned).</summary>
     public static bool HoldsCondition(PatientState s) => s >= PatientState.ToAnaesthetic && s <= PatientState.InDischargeLounge;
@@ -85,7 +125,12 @@ public sealed class SurgerySystem
     private bool RoomInUse(Room room) =>
         _sim.State.Patients.Any(p => p.TheatreRoomId == room.Id && p.State is >= PatientState.ToAnaesthetic and <= PatientState.InTheatre or PatientState.ToProcedure or PatientState.InProcedure)
         || St.RoomReadyAt.GetValueOrDefault(room.Id) > Now
-        || _sim.FurnitureIn(room.Id).Any(f => _sim.Db.Furniture[f.DefId].Tags.Contains(room.DefId == "surg_theatre" ? "operating_table" : "procedure_couch") && f.OccupantId != 0);
+        || _sim.FurnitureIn(room.Id).Any(f => f.OccupantId != 0 && _sim.Db.Furniture[f.DefId].Tags.Contains(_sim.Db.Rooms[room.DefId].Function switch
+        {
+            "theatre" => "operating_table",
+            "cath_lab" => "cath_table",
+            _ => "procedure_couch"
+        }));
 
     private FurnitureInstance? FreeItem(string function, string tag)
     {
@@ -111,7 +156,9 @@ public sealed class SurgerySystem
         p.TheatreRequestedAt = Now;
         _sim.State.Stats.TheatreRequests++;
         AE.SetState(p, PatientState.AwaitingTheatre);
-        AE.Log(p, $"Needs an operation ({_sim.Db.Procedures[p.ProcedureId].Name}): referred to the surgeons");
+        var proc = _sim.Db.Procedures[p.ProcedureId];
+        string team = proc.Room == "cath_lab" ? "the cath lab team" : UsesVisitingSurgeon(proc) && _sim.Db.Specialities.TryGetValue(proc.SpecialityId, out var sp) ? $"the {sp.Name.ToLowerInvariant()} surgeons" : "the surgeons";
+        AE.Log(p, $"Needs {(proc.Room == "cath_lab" ? "an urgent procedure" : "an operation")} ({proc.Name}): referred to {team}");
     }
 
     private void UpdateAwaitingTheatre(Patient p)
@@ -122,6 +169,14 @@ public sealed class SurgerySystem
             return;
         }
         double waited = (Now - p.TheatreRequestedAt) / 3600.0;
+        // A heart attack cannot wait long for the cath lab: clot-busting drugs instead, then a bed on the wards.
+        if (Procedure(p)?.Room == "cath_lab" && (waited * 60 >= Cfg.CathLabWaitMinutes || !CanDo(p.ProcedureId)))
+        {
+            AE.Log(p, "Cath lab not free in time: given clot-busting treatment instead");
+            p.ProcedureId = "";
+            _sim.State.Stats.PciMissed++;
+            if (_sim.Inpatient.CanAdmit) { _sim.Inpatient.RequestBed(p, "ward", chargeAttendance: false); return; }
+        }
         if (waited >= Cfg.TheatreWaitTransferHours)
         {
             _sim.State.Stats.TransferredOut++;
@@ -143,8 +198,7 @@ public sealed class SurgerySystem
         foreach (var room in _sim.RoomsWithFunction("theatre", operationalOnly: true).ToList())
         {
             if (RoomInUse(room) || !TeamReady(room)) continue;
-            var next = _sim.State.Patients.Where(p => p.State == PatientState.AwaitingTheatre && p.TheatreRoomId == 0)
-                           .OrderBy(p => p.TriageCategory == 0 ? 5 : p.TriageCategory).ThenBy(p => p.TheatreRequestedAt).FirstOrDefault()
+            var next = WaitingFor("theatre").FirstOrDefault(p => SurgeonReady(Procedure(p)))
                        ?? (listRunning ? NextPlanned("theatre") : null);
             if (next == null) continue;
             var trolley = Procedure(next)?.Anaesthetic == "general" ? FreeItem("anaesthetic_room", "anaesthetic_trolley") : null;
@@ -153,6 +207,19 @@ public sealed class SurgerySystem
             next.NextFurnitureId = trolley.Id;
             next.TheatreRoomId = room.Id;
             AE.Log(next, $"Called to {_sim.Db.Rooms[room.DefId].Name} for {_sim.Db.Procedures[next.ProcedureId].Name}");
+            StartJourney(next);
+        }
+        // Cardiology's cath lab: emergency heart attacks go straight onto the table (primary PCI), day and night.
+        foreach (var room in _sim.RoomsWithFunction("cath_lab", operationalOnly: true).ToList())
+        {
+            if (RoomInUse(room) || !TeamReady(room)) continue;
+            var next = WaitingFor("cath_lab").FirstOrDefault();
+            var table = ItemIn(room, "cath_table");
+            if (next == null || table == null || table.OccupantId != 0) continue;
+            table.OccupantId = next.Id;
+            next.NextFurnitureId = table.Id;
+            next.TheatreRoomId = room.Id;
+            AE.Log(next, $"Called to the {_sim.Db.Rooms[room.DefId].Name} for {_sim.Db.Procedures[next.ProcedureId].Name}");
             StartJourney(next);
         }
         if (!listRunning) return;
@@ -174,8 +241,13 @@ public sealed class SurgerySystem
 
     private Patient? NextPlanned(string roomKind) =>
         _sim.State.Patients.Where(p => p.Elective && p.State == PatientState.ElectiveWaiting && p.PreOpChecked && p.TheatreRoomId == 0
-                                       && Procedure(p)?.Room == roomKind)
+                                       && Procedure(p)?.Room == roomKind && SurgeonReady(Procedure(p)))
             .OrderBy(p => p.BookedFor).FirstOrDefault();
+
+    /// <summary>Emergency patients waiting for this kind of room, most urgent first.</summary>
+    private IEnumerable<Patient> WaitingFor(string roomKind) =>
+        _sim.State.Patients.Where(p => p.State == PatientState.AwaitingTheatre && p.TheatreRoomId == 0 && (Procedure(p)?.Room ?? "theatre") == roomKind)
+            .OrderBy(p => p.TriageCategory == 0 ? 5 : p.TriageCategory).ThenBy(p => p.TheatreRequestedAt);
 
     /// <summary>To the anaesthetic room: wheeled by a porter from A&amp;E, or walking in from Day Surgery.</summary>
     private void StartJourney(Patient p)
@@ -191,6 +263,14 @@ public sealed class SurgerySystem
         }
         ReleaseSeat(p);
         AE.ReleaseBed(p);
+        // No porter: the A&E team wheels them round, which is the same as arriving straight away.
+        if (Procedure(p)?.Room == "cath_lab")
+        {
+            AE.ReleaseSpot(p);
+            Board(p, trolley);
+            AE.SetState(p, PatientState.InTheatre);
+            return;
+        }
         AE.SetState(p, PatientState.ToAnaesthetic);
         AE.Walk(p, AE.BedsideTile(trolley));
     }
@@ -324,8 +404,18 @@ public sealed class SurgerySystem
         if (!p.Operated)
         {
             if (room == null) return;
-            var task = _sim.Tasks.Create(TaskType.Operate, p.Id, Procedure(p)?.Minutes ?? 60, 1, Bedside(p), stationRoomId: room.Id, roleId: "doctor");
-            task.SpecialityId = "general_surgery";
+            var proc = Procedure(p);
+            WorkTask task;
+            if (proc != null && UsesVisitingSurgeon(proc))
+            {
+                task = _sim.Tasks.Create(TaskType.Operate, p.Id, proc.Minutes, 1, Bedside(p), departmentId: ProcedureDept(proc), staffKind: "doctor");
+                task.SpecialityId = proc.SpecialityId;
+            }
+            else
+            {
+                task = _sim.Tasks.Create(TaskType.Operate, p.Id, proc?.Minutes ?? 60, 1, Bedside(p), stationRoomId: room.Id, roleId: "doctor");
+                task.SpecialityId = proc?.Room == "cath_lab" ? proc.SpecialityId : "general_surgery";
+            }
             p.TaskId = task.Id;
             return;
         }
@@ -414,6 +504,13 @@ public sealed class SurgerySystem
             {
                 var trolley = _sim.FurnitureById(p.NextFurnitureId);
                 if (trolley == null) { CancelSlot(p); break; }
+                if (Procedure(p)?.Room == "cath_lab")
+                {
+                    AE.Log(p, $"Wheeled to the cath lab by {staff.Name}");
+                    Carry(p, staff, TaskType.WheelToCathLab, trolley);
+                    AE.SetState(p, PatientState.ToTheatre);
+                    break;
+                }
                 AE.Log(p, $"Wheeled to the anaesthetic room by {staff.Name}");
                 Carry(p, staff, TaskType.WheelToAnaesthetic, trolley);
                 AE.SetState(p, PatientState.ToAnaesthetic);
@@ -422,6 +519,7 @@ public sealed class SurgerySystem
             case TaskType.WheelToAnaesthetic:
             case TaskType.WheelToTheatre:
             case TaskType.WheelToRecovery:
+            case TaskType.WheelToCathLab:
                 CompleteMove(p, task.Type);
                 break;
             case TaskType.Anaesthetise:
@@ -484,6 +582,7 @@ public sealed class SurgerySystem
                 CreateAnaesthetic(p);
                 break;
             case TaskType.WheelToTheatre:
+            case TaskType.WheelToCathLab:
                 Board(p, to);
                 AE.SetState(p, PatientState.InTheatre);
                 break;
@@ -501,8 +600,9 @@ public sealed class SurgerySystem
         p.Operated = true;
         _sim.State.Stats.Operations++;
         if (p.Elective) _sim.State.Stats.ElectiveOperations++; else _sim.State.Stats.EmergencyOperations++;
-        string dept = proc.Room == "procedure_room" ? "day_surgery" : "surgery";
-        foreach (var m in proc.Medicines) _sim.Pharmacy.UseWardDose("surgery", m);
+        string dept = ProcedureDept(proc);
+        foreach (var m in proc.Medicines) _sim.Pharmacy.UseWardDose(proc.Room == "cath_lab" ? dept : "surgery", m);
+        if (proc.Room == "cath_lab") _sim.State.Stats.PciProcedures++;
         _sim.Finance.Earn(FinanceCategory.SurgicalActivity, proc.Tariff, dept);
 
         double skill = _sim.Clinical.ClinicalSkill(surgeon, p);
@@ -534,6 +634,15 @@ public sealed class SurgerySystem
             AE.Log(p, $"{proc.Name} by {surgeon.Name}: went well");
         }
 
+        if (proc.Room == "cath_lab")
+        {
+            // Stays on the table until a bed is free on the Heart Ward (or wherever there is room); the lab is blocked meanwhile.
+            var room = _sim.RoomById(p.TheatreRoomId);
+            if (room != null) St.RoomReadyAt[room.Id] = Now + 10 * 60L;
+            p.TheatreRoomId = 0;
+            _sim.Inpatient.RequestBed(p, PostOpLevel(p), chargeAttendance: false);
+            return;
+        }
         if (proc.Room == "procedure_room")
         {
             var couch = _sim.FurnitureById(p.TreatmentFurnitureId);

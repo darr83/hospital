@@ -66,7 +66,7 @@ public partial class OutpatientsWindow : GameWindow
         {
             _room.AddItem($"{sim.Db.Rooms[r.DefId].Name} {RoomLabel(r.Id).Replace("Room ", "")}");
             _roomIds.Add(r.Id);
-            foreach (var s in sim.State.Staff.Where(s => s.RoomId == r.Id && s.RoleId == "doctor"))
+            foreach (var s in sim.State.Staff.Where(s => s.RoomId == r.Id && s.RoleId == (sim.Outpatients.ClinicOfRoom(r)?.RoleId ?? "doctor")))
             {
                 _doctor.AddItem(s.Name);
                 _doctorIds.Add(s.Id);
@@ -233,7 +233,7 @@ public partial class OutpatientsWindow : GameWindow
         foreach (var c in _sim.Db.Clinics.Values.OrderBy(c => c.Name))
             foreach (var r in _sim.State.Rooms.Where(r => r.DefId == c.RoomId))
             {
-                var doc = _sim.State.Staff.FirstOrDefault(s => s.RoomId == r.Id && s.RoleId == "doctor" && s.Shift == "day");
+                var doc = _sim.State.Staff.FirstOrDefault(s => s.RoomId == r.Id && s.RoleId == c.RoleId && s.Shift == "day");
                 int minutes = _sim.State.Outpatients.Appointments.Where(a => a.RoomId == r.Id && a.Day == today && a.Status is not (AppointmentStatus.Rescheduled or AppointmentStatus.Cancelled)).Sum(a => a.Minutes);
                 sb.Append($"{c.Name}, {RoomLabel(r.Id).ToLowerInvariant()}: {(doc == null ? $"[color={Ui.Hex(Ui.Bad)}]no day doctor[/color]" : doc.Name)}, {minutes} min booked today\n");
             }
