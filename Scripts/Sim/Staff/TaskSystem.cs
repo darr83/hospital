@@ -12,7 +12,9 @@ public enum TaskType
     CheckIn, Triage, Handover, Assess, Stabilise, BloodDrawBedside, BloodDrawRoom, BedsideTest, ProcessSample, Diagnose, Treat,
     CollectDeceased, TransportDeceased, Clean,
     ImagingScan, Dispense, CollectMedicines, DeliverMedicines, DispensePrescription,
-    CollectForWard, WheelToWard, WardObs, WardMedication, WardRound, WardReview
+    CollectForWard, WheelToWard, WardObs, WardMedication, WardRound, WardReview,
+    CollectForTheatre, WheelToAnaesthetic, Anaesthetise, WheelToTheatre, Operate, WheelToRecovery, RecoveryObs,
+    PreOpCheck, MinorProcedure
 }
 
 public enum TaskState { Pending, StaffTravelling, InProgress }
@@ -42,6 +44,10 @@ public sealed class WorkTask
     public int Priority { get; set; } = 3;
     public long CreatedAt { get; set; }
     public string Param { get; set; } = "";
+    /// <summary>Non-empty: done by someone stationed in any room with this function (ICU nurses for an ICU side room).</summary>
+    public string StationFunction { get; set; } = "";
+    /// <summary>Non-empty: only staff with this speciality (the surgeon rather than the anaesthetist).</summary>
+    public string SpecialityId { get; set; } = "";
 }
 
 /// <summary>Matches waiting work to free staff, walks them there and counts the work down in simulation time.</summary>
@@ -99,6 +105,12 @@ public sealed class TaskSystem
             _sim.Inpatient.OnPorterPulledAway(task);
             return;
         }
+        if (task.Type is TaskType.WheelToAnaesthetic or TaskType.WheelToTheatre or TaskType.WheelToRecovery)
+        {
+            // Somebody else finishes the move: the patient is never left on a trolley in a corridor.
+            _sim.Surgery.FinishMoveNow(task);
+            return;
+        }
         if (task.Type == TaskType.TransportDeceased)
         {
             // The porter was pulled away mid-journey: somebody else must come and collect the stretcher.
@@ -147,7 +159,18 @@ public sealed class TaskSystem
         {
             return _sim.State.Staff.FirstOrDefault(s =>
                 s.TaskId == 0 && s.Available && s.RoomId == task.StationRoomId
-                && (task.StationFurnitureId == 0 || s.StationFurnitureId == task.StationFurnitureId));
+                && (task.StationFurnitureId == 0 || s.StationFurnitureId == task.StationFurnitureId)
+                && (task.RoleId == "" || s.RoleId == task.RoleId || _sim.Db.Roles[s.RoleId].Kind == task.RoleId)
+                && (task.SpecialityId == "" || s.SpecialityId == task.SpecialityId));
+        }
+        if (task.StationFunction != "")
+        {
+            var target0 = new TilePos(task.TargetX, task.TargetY);
+            return _sim.State.Staff.Where(s =>
+                    s.TaskId == 0 && s.Available && s.RoomId != 0
+                    && _sim.RoomById(s.RoomId) is { } r && _sim.Db.Rooms[r.DefId].Function == task.StationFunction
+                    && (task.StaffKind == "" || _sim.Db.Roles[s.RoleId].Kind == task.StaffKind))
+                .OrderBy(s => s.Tile.ManhattanTo(target0)).FirstOrDefault();
         }
 
         StaffMember? best = null;
@@ -218,6 +241,7 @@ public sealed class TaskSystem
                 if (patient != null && patient.HasTarget) continue;
                 task.State = TaskState.InProgress;
                 if (InpatientSystem.IsWardTask(task.Type)) _sim.Inpatient.OnTaskStarted(task, staff);
+                else if (Surgery.SurgerySystem.IsSurgeryTask(task.Type)) _sim.Surgery.OnTaskStarted(task, staff);
                 else if (task.Type is not (TaskType.Clean or TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription))
                     _sim.AEFlow.OnTaskStarted(task, staff);
             }
@@ -232,6 +256,7 @@ public sealed class TaskSystem
                 if (staff.Fatigue >= 75 && _sim.PatientById(task.PatientId) is { } seen) seen.SatisfactionAdjust -= 3;
                 if (task.Type == TaskType.Clean) _sim.Amenities.OnCleaned(task);
                 else if (InpatientSystem.IsWardTask(task.Type)) _sim.Inpatient.OnTaskCompleted(task, staff);
+                else if (Surgery.SurgerySystem.IsSurgeryTask(task.Type)) _sim.Surgery.OnTaskCompleted(task, staff);
                 else if (task.Type is TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription)
                     _sim.Pharmacy.OnTaskCompleted(task, staff);
                 else _sim.AEFlow.OnTaskCompleted(task, staff);

@@ -437,7 +437,9 @@
     "name": "Anaesthetist",
     "category": "Surgery",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "surgery"
+    ],
     "color": "#64748b",
     "grades": [
       {
@@ -459,7 +461,9 @@
     "name": "Operating Department Practitioner",
     "category": "Surgery",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "surgery"
+    ],
     "color": "#64748b",
     "grades": [
       {
@@ -481,7 +485,9 @@
     "name": "Scrub Technician",
     "category": "Surgery",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "surgery"
+    ],
     "color": "#64748b",
     "grades": [
       {

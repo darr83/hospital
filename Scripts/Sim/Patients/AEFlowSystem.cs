@@ -119,7 +119,7 @@ public sealed class AEFlowSystem
         }
     }
 
-    private static bool IsOnBedState(PatientState s) => s >= PatientState.AwaitingAssessment && s <= PatientState.AwaitingBed;
+    private static bool IsOnBedState(PatientState s) => (s >= PatientState.AwaitingAssessment && s <= PatientState.AwaitingBed) || s == PatientState.AwaitingTheatre;
 
     private void RequireTask(Patient p, PatientState fallback)
     {
@@ -909,9 +909,15 @@ public sealed class AEFlowSystem
         if (diagnosed.Disposition is "admit" or "surgery" || p.Condition < 50)
         {
             bool surgery = diagnosed.Disposition == "surgery";
+            if (surgery && _sim.Surgery.CanOperate && diagnosed.Surgery != null)
+            {
+                _sim.Surgery.RequestTheatre(p);
+                return;
+            }
             if (!surgery && _sim.Inpatient.CanAdmit)
             {
-                _sim.Inpatient.RequestBed(p);
+                string level = p.Condition < _sim.Db.Surgery.IcuAdmitBelowCondition && _sim.Inpatient.HasLevel("icu") ? "icu" : diagnosed.AdmitLevel;
+                _sim.Inpatient.RequestBed(p, level);
                 return;
             }
             // Until wards and theatres exist, patients who need them are stabilised and transferred to another hospital.
@@ -976,11 +982,15 @@ public sealed class AEFlowSystem
             _sim.Pharmacy.OnDischarged(p, _sim.Db.Illnesses[p.DiagnosisIllnessId].TakeHome);
     }
 
+    /// <summary>Sends a patient home without completing care (a cancelled planned operation).</summary>
+    internal void SendHome(Patient p) => StartLeaving(p);
+
     private void StartLeaving(Patient p)
     {
         _sim.Tasks.CancelForPatient(p.Id);
         _sim.Inpatient.ReleaseReservation(p);
         _sim.Inpatient.EndBathroomTrip(p);
+        _sim.Surgery.Release(p);
         p.TaskId = 0;
         ReleaseSpot(p);
         ReleaseBed(p);
@@ -1057,6 +1067,7 @@ public sealed class AEFlowSystem
         _sim.Tasks.CancelForPatient(p.Id);
         _sim.Inpatient.ReleaseReservation(p);
         _sim.Inpatient.EndBathroomTrip(p);
+        _sim.Surgery.Release(p);
         p.CarriedById = 0;
         p.TaskId = 0;
         _sim.Movement.Stop(p);
@@ -1337,6 +1348,20 @@ public sealed class AEFlowSystem
         PatientState.AwaitingBed => "Admitted: waiting for a ward bed",
         PatientState.ToWard => "Going up to the ward",
         PatientState.OnWard => "On the ward",
+        PatientState.AwaitingTheatre => "Waiting for theatre",
+        PatientState.ToAnaesthetic => "Going to the anaesthetic room",
+        PatientState.Anaesthetic => "Being anaesthetised",
+        PatientState.ToTheatre => "Going into theatre",
+        PatientState.InTheatre => "In theatre",
+        PatientState.ToRecovery => "Going to recovery",
+        PatientState.InRecovery => "In recovery",
+        PatientState.ElectiveArriving => "Arriving for a planned operation",
+        PatientState.ElectiveWaiting => "Waiting in Day Surgery",
+        PatientState.ElectiveCheck => "Pre-op checks",
+        PatientState.ToProcedure => "Going to the procedure room",
+        PatientState.InProcedure => "Having a procedure",
+        PatientState.ToDischargeLounge => "Going to the discharge lounge",
+        PatientState.InDischargeLounge => "In the discharge lounge",
         PatientState.WardTrip => "Using the ward bathroom",
         PatientState.ReturningToWardBed => "Returning to their ward bed",
         PatientState.Deceased => "Died: awaiting a porter",

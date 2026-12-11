@@ -55,7 +55,7 @@ public static class TestRunner
         int passed = 0, failed = 0;
         var tests = typeof(TestRunner).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))
-            .Where(m => m.GetCustomAttribute<TestAttribute>() != null && m.Name.Contains(filter))
+            .Where(m => m.GetCustomAttribute<TestAttribute>() != null && (m.DeclaringType!.Name + "." + m.Name).Contains(filter))
             .OrderBy(m => m.DeclaringType!.Name).ThenBy(m => m.Name);
         foreach (var test in tests)
         {

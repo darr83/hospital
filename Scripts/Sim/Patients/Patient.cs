@@ -23,6 +23,9 @@ public enum PatientState
     // ---- ... to here
     // ---- on the ward (InpatientSystem)
     ToWard, OnWard, WardTrip, ReturningToWardBed,
+    // ---- surgery (SurgerySystem): emergency patients wait on their A&E bed, planned ones in Day Surgery
+    AwaitingTheatre, ToAnaesthetic, Anaesthetic, ToTheatre, InTheatre, ToRecovery, InRecovery,
+    ElectiveArriving, ElectiveWaiting, ElectiveCheck, ToProcedure, InProcedure, ToDischargeLounge, InDischargeLounge,
     Leaving, Deceased, BeingRemoved
 }
 
@@ -161,6 +164,28 @@ public sealed class Patient : Agent
     public long NextBathroomAt { get; set; }
     public int WardTripFurnitureId { get; set; }
     public long WardTripUntil { get; set; }
+    /// <summary>"ward", "hdu" or "icu" once admitted; RequestedLevel differs while waiting to move.</summary>
+    public string CareLevel { get; set; } = "";
+    public string RequestedLevel { get; set; } = "";
+    public double IcuMinutes { get; set; }
+    public double HduMinutes { get; set; }
+    /// <summary>Minutes spent at the current care level (ICU, HDU or ward) since the last move.</summary>
+    public double LevelMinutes { get; set; }
+
+    // ---- surgery (SurgerySystem)
+    public string ProcedureId { get; set; } = "";
+    public bool Elective { get; set; }
+    public long TheatreRequestedAt { get; set; }
+    /// <summary>The theatre or procedure room this patient's operation is in, once their turn has come.</summary>
+    public int TheatreRoomId { get; set; }
+    /// <summary>The recovery trolley, discharge recliner or seat they move to next.</summary>
+    public int NextFurnitureId { get; set; }
+    public long RecoveryUntil { get; set; }
+    public long LastRecoveryObsAt { get; set; }
+    public bool PreOpChecked { get; set; }
+    public bool Operated { get; set; }
+    /// <summary>Planned patients: when they are booked to arrive.</summary>
+    public long BookedFor { get; set; }
     public PatientOutcome Outcome { get; set; }
     public List<HistoryEntry> History { get; set; } = new();
 }

@@ -71,8 +71,16 @@ public sealed class PharmacySystem
             treatments.AddRange(_sim.Clinical.UnlockedIllnesses().SelectMany(i => i.Treatments.Select(t => t.Id)).Where(_sim.Db.Treatments.ContainsKey));
         var meds = treatments.SelectMany(t => _sim.Db.Treatments[t].Medicines).ToList();
         // The wards hold what admitted patients are given on their drug rounds.
+        var allIllnesses = _sim.Clinical.UnlockedIllnesses().Concat(_sim.Clinical.UnlockedElectives()).ToList();
         if (departmentId == "inpatient")
-            meds.AddRange(_sim.Clinical.UnlockedIllnesses().SelectMany(i => _sim.Inpatient.WardMedicines(i)));
+            meds.AddRange(allIllnesses.SelectMany(i => _sim.Inpatient.WardMedicines(i)));
+        // Theatres hold anaesthetic and procedure drugs; ICU and HDU (run by Surgery) hold the ward drugs and vasopressors too.
+        if (departmentId == "surgery")
+        {
+            meds.AddRange(_sim.Db.Procedures.Values.SelectMany(pr => pr.Medicines));
+            meds.AddRange(allIllnesses.SelectMany(i => _sim.Inpatient.WardMedicines(i)));
+            meds.Add("noradrenaline");
+        }
         return meds.Distinct().OrderBy(m => m);
     }
 

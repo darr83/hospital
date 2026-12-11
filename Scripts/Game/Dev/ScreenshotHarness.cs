@@ -545,6 +545,70 @@ public partial class ScreenshotHarness : Node
         await Shot("phase7_departments_wards");
         hud.CloseWindow();
 
+        // ---- Phase 8: surgery, critical care and day surgery.
+        foreach (string line in DemoHospital.BuildSurgery(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffSurgery(sim);
+        foreach (string line in DemoHospital.BuildDaySurgery(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffDaySurgery(sim);
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Surgery\n& Critical Care");
+        GD.Print("input check: bar Surgery -> tool=", hud.BuildTool);
+        root.Camera.CentreOn(136, 116);
+        root.Camera.Zoom = new Vector2(1.3f, 1.3f);
+        await Frames(10);
+        await Shot("phase8_build_bar_surgery");
+        await Click("Play");
+        sim.RunMinutes(30);
+        for (int i = 0; i < 3; i++) { sim.Arrivals.SpawnWalkIn("appendicitis"); sim.RunMinutes(3); }
+        sim.Arrivals.SpawnWalkIn("sepsis", "severe");
+        // A patient wheeled into theatre, then the operation itself.
+        Patient? toTheatre = null;
+        for (int i = 0; i < 1440 && toTheatre == null; i++)
+        {
+            sim.RunMinutes(1);
+            toTheatre = sim.State.Patients.FirstOrDefault(p => p.State is PatientState.ToAnaesthetic or PatientState.ToTheatre && p.CarriedById != 0);
+        }
+        GD.Print("phase8: patient wheeled to theatre=", toTheatre != null, ", requests ", sim.State.Stats.TheatreRequests);
+        if (toTheatre != null)
+        {
+            root.Camera.CentreOn(toTheatre.X, toTheatre.Y);
+            root.Camera.Zoom = new Vector2(2.6f, 2.6f);
+            await Frames(30);
+            await Shot("phase8_wheeled_to_theatre");
+        }
+        Patient? operating = null;
+        for (int i = 0; i < 600 && operating == null; i++)
+        {
+            sim.RunMinutes(1);
+            operating = sim.State.Patients.FirstOrDefault(p => p.State == PatientState.InTheatre && sim.Tasks.ById(p.TaskId) is { State: BlueprintHospital.Sim.Staff.TaskState.InProgress });
+        }
+        GD.Print("phase8: operation in progress=", operating != null);
+        root.Camera.CentreOn(131, 114);
+        root.Camera.Zoom = new Vector2(2.4f, 2.4f);
+        await Frames(30);
+        await Shot("phase8_theatre_suite");
+        if (operating != null) { hud.ShowPatient(operating.Id); await Frames(30); await Shot("phase8_patient_operation"); hud.CloseWindow(); }
+        root.Camera.CentreOn(141, 113);
+        await Frames(20);
+        await Shot("phase8_icu_hdu");
+        // Day surgery: run into the next day's planned list.
+        for (int i = 0; i < 2 * 1440 && !(sim.Clock.Hour == 10 && sim.State.Patients.Count(p => p.Elective) >= 3); i++) sim.RunMinutes(1);
+        GD.Print("phase8: electives in now ", sim.State.Patients.Count(p => p.Elective), ", operations ", sim.State.Stats.Operations,
+                 " (elective ", sim.State.Stats.ElectiveOperations, "), referrals ", sim.State.Stats.Referrals);
+        root.Camera.CentreOn(138, 131);
+        root.Camera.Zoom = new Vector2(2.4f, 2.4f);
+        await Frames(30);
+        await Shot("phase8_day_surgery");
+        root.Camera.Zoom = Vector2.One;
+        hud.ShowDepartment("surgery");
+        await Frames(30);
+        await Shot("phase8_departments_surgery");
+        hud.ShowDepartment("day_surgery");
+        await Frames(30);
+        await Shot("phase8_departments_day_surgery");
+        hud.CloseWindow();
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

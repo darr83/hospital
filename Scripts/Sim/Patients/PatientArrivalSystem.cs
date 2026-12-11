@@ -155,7 +155,7 @@ public sealed class PatientArrivalSystem
     }
 
     /// <summary>No two patients present quite the same way: each symptom is rolled against its chance.</summary>
-    private void RollSymptoms(Patient p, IllnessDefinition illness)
+    internal void RollSymptoms(Patient p, IllnessDefinition illness)
     {
         foreach (var (symptom, chance) in illness.Symptoms.OrderBy(kv => kv.Key))
             if (_sim.Rng.Chance(chance)) p.TrueSymptoms.Add(symptom);

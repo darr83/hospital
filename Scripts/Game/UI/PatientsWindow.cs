@@ -166,11 +166,23 @@ public partial class PatientsWindow : GameWindow
 
         var sb = new System.Text.StringBuilder();
         sb.Append($"[font_size=18][b]{p.Name}[/b][/font_size]   {p.Age}, {p.Gender}{(p.IsBounceBack ? $"   [color={Ui.Hex(Ui.Warn)}]RETURN VISIT[/color]" : "")}\n");
-        sb.Append($"Arrived by {(p.ArrivalSource == ArrivalSource.Ambulance ? "ambulance" : "walking in")} {Wait(now - p.ArrivedAt)} ago.   ");
-        sb.Append($"Triage: [b]{PatientTriageSystem.CategoryNames[Math.Clamp(p.TriageCategory, 0, 5)]}[/b]\n");
+        if (p.Elective)
+            sb.Append($"Planned admission from the waiting list (GP referral), arrived {Wait(now - p.ArrivedAt)} ago.\n");
+        else
+        {
+            sb.Append($"Arrived by {(p.ArrivalSource == ArrivalSource.Ambulance ? "ambulance" : "walking in")} {Wait(now - p.ArrivedAt)} ago.   ");
+            sb.Append($"Triage: [b]{PatientTriageSystem.CategoryNames[Math.Clamp(p.TriageCategory, 0, 5)]}[/b]\n");
+        }
         sb.Append($"Now: [b]{AEFlowSystem.StateText(p.State)}[/b] ({_sim.LocationName(p)})\n");
         var conditionColor = p.Condition < 30 ? Ui.Bad : p.Condition < 60 ? Ui.Warn : Ui.Good;
         sb.Append($"Condition: {Ui.Bar(p.Condition / 100.0, conditionColor)} {p.Condition:F0}/100\n\n");
+        var op = _sim.Surgery.PatientLines(p);
+        if (op.Count > 0)
+        {
+            sb.Append("[b]Operation[/b]\n");
+            foreach (var line in op) sb.Append(line + "\n");
+            sb.Append("\n");
+        }
         var stay = _sim.Inpatient.PatientLines(p);
         if (stay.Count > 0)
         {

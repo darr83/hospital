@@ -1,0 +1,79 @@
+[
+  {
+    "id": "appendicectomy",
+    "name": "Appendicectomy",
+    "room": "theatre",
+    "minutes": 60,
+    "anaesthetic": "general",
+    "tariff": 3800,
+    "complicationRisk": 0.06,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ]
+  },
+  {
+    "id": "laparotomy",
+    "name": "Laparotomy",
+    "room": "theatre",
+    "minutes": 120,
+    "anaesthetic": "general",
+    "tariff": 7500,
+    "complicationRisk": 0.15,
+    "medicines": [
+      "propofol",
+      "morphine",
+      "iv_antibiotic"
+    ]
+  },
+  {
+    "id": "lap_cholecystectomy",
+    "name": "Laparoscopic cholecystectomy",
+    "room": "theatre",
+    "minutes": 75,
+    "anaesthetic": "general",
+    "tariff": 4200,
+    "complicationRisk": 0.05,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ]
+  },
+  {
+    "id": "hernia_repair",
+    "name": "Inguinal hernia repair",
+    "room": "theatre",
+    "minutes": 50,
+    "anaesthetic": "general",
+    "tariff": 2400,
+    "complicationRisk": 0.03,
+    "medicines": [
+      "propofol",
+      "codeine"
+    ]
+  },
+  {
+    "id": "carpal_tunnel_release",
+    "name": "Carpal tunnel release",
+    "room": "procedure_room",
+    "minutes": 20,
+    "anaesthetic": "local",
+    "tariff": 1100,
+    "complicationRisk": 0.01,
+    "medicines": [
+      "local_anaesthetic"
+    ]
+  },
+  {
+    "id": "skin_lesion_excision",
+    "name": "Skin lesion excision",
+    "room": "procedure_room",
+    "minutes": 15,
+    "anaesthetic": "local",
+    "tariff": 650,
+    "complicationRisk": 0.01,
+    "medicines": [
+      "local_anaesthetic"
+    ]
+  }
+]

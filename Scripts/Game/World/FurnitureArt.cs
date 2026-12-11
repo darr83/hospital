@@ -71,6 +71,17 @@ public static class FurnitureArt
                 case "kitchenette": Kitchenette(p, w, h); break;
                 case "coffee_table": CoffeeTable(p); break;
                 case "water_cooler": WaterCooler(p); break;
+                case "operating_table": OperatingTable(p, h); break;
+                case "anaesthetic_machine": AnaestheticMachine(p); break;
+                case "instrument_trolley": InstrumentTrolley(p); break;
+                case "scrub_sink": ScrubSink(p, w); break;
+                case "theatre_trolley": Bed(p, w, h, H("#4db6ac"), H("#5d6d7a")); break;
+                case "recovery_trolley": Bed(p, w, h, H("#80cbc4"), H("#5d6d7a")); Vitals(p, 0.3f, -h / 2 + 0.25f); break;
+                case "icu_bed": Bed(p, w, h, H("#f48fb1"), H("#6a4b5c")); WallGases(p, 0, -h / 2 - 0.02f, 0.8f); break;
+                case "hdu_bed": Bed(p, w, h, H("#ce93d8"), H("#5f4b6a")); WallGases(p, 0, -h / 2 - 0.02f, 0.8f); break;
+                case "ventilator": Ventilator(p); break;
+                case "procedure_couch": Couch(p, h); p.R(-0.45f, 0.1f, 0.12f, 0.5f, 0.03f, H("#b0bec5")); break;
+                case "recliner": Recliner(p); break;
                 default: Generic(p, def, w, h); break;
             }
             if (f.Quality == "advanced") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#ffd54a"));
@@ -581,5 +592,71 @@ public static class FurnitureArt
         p.Text("Rx", -w / 4, -0.05f, 0.22f, H("#0e8a6b"));
         p.R(0.1f, -0.2f, 0.3f, 0.22f, 0.03f, Colors.White);
         p.R(0.14f, -0.16f, 0.1f, 0.12f, 0.02f, H("#a5d6a7"), 0, false);
+    }
+
+    private static void OperatingTable(Painter p, float h)
+    {
+        float l = Math.Min(2f, h - 0.1f);
+        p.E(0, 0, 0.5f, 0.12f, new Color(0, 0, 0, 0.08f), false, false);
+        p.R(-0.12f, -0.15f, 0.24f, 0.3f, 0.04f, H("#78909c"), 6);
+        p.R(-0.3f, -l / 2, 0.6f, l, 0.06f, H("#455a64"), 8);
+        p.R(-0.27f, -l / 2 + 0.03f, 0.54f, l - 0.06f, 0.05f, H("#26a69a"));
+        p.R(-0.27f, -l / 2 + 0.03f, 0.54f, 0.32f, 0.05f, H("#2bbbad"));
+        p.R(-0.5f, -0.1f, 0.2f, 0.08f, 0.02f, H("#90a4ae"));
+        p.R(0.3f, -0.1f, 0.2f, 0.08f, 0.02f, H("#90a4ae"));
+        p.C(0, -l / 2 - 0.02f, 0.06f, H("#eceff1"));
+    }
+
+    private static void AnaestheticMachine(Painter p)
+    {
+        p.R(-0.4f, -0.38f, 0.8f, 0.76f, 0.06f, H("#e0f2f1"), 7);
+        p.R(-0.34f, -0.32f, 0.68f, 0.28f, 0.03f, H("#263238"));
+        p.L(-0.3f, -0.2f, -0.1f, -0.12f, H("#69f0ae"), 0.02f);
+        p.L(-0.1f, -0.12f, 0.1f, -0.25f, H("#69f0ae"), 0.02f);
+        p.L(0.1f, -0.25f, 0.3f, -0.16f, H("#ffd740"), 0.02f);
+        p.C(-0.2f, 0.15f, 0.07f, H("#1e88e5"));
+        p.C(0f, 0.15f, 0.07f, Colors.White);
+        p.C(0.2f, 0.15f, 0.07f, H("#43a047"));
+        p.L(0.3f, 0.3f, 0.48f, 0.5f, H("#90a4ae"), 0.03f);
+    }
+
+    private static void InstrumentTrolley(Painter p)
+    {
+        p.R(-0.4f, -0.3f, 0.8f, 0.6f, 0.03f, H("#cfd8dc"), 5);
+        p.R(-0.36f, -0.26f, 0.72f, 0.52f, 0.02f, H("#4fc3f7"));
+        for (int i = 0; i < 5; i++)
+            p.L(-0.28f + i * 0.13f, -0.16f, -0.28f + i * 0.13f, 0.14f, H("#eceff1"), 0.025f);
+    }
+
+    private static void ScrubSink(Painter p, float w)
+    {
+        p.R(-w / 2 + 0.05f, -0.35f, w - 0.1f, 0.6f, 0.04f, H("#eceff1"), 5);
+        foreach (float x in new[] { -w / 4, w / 4 })
+        {
+            p.E(x, 0f, 0.28f, 0.18f, H("#cfd8dc"));
+            p.C(x, 0f, 0.03f, H("#78909c"), false, false);
+            p.R(x - 0.03f, -0.33f, 0.06f, 0.18f, 0.02f, H("#b0bec5"));
+        }
+    }
+
+    private static void Ventilator(Painter p)
+    {
+        p.R(-0.32f, -0.36f, 0.64f, 0.72f, 0.06f, H("#f3e5f5"), 7);
+        p.R(-0.26f, -0.3f, 0.52f, 0.3f, 0.03f, H("#212121"));
+        p.L(-0.22f, -0.12f, -0.08f, -0.12f, H("#4dd0e1"), 0.02f);
+        p.L(-0.08f, -0.12f, -0.02f, -0.26f, H("#4dd0e1"), 0.02f);
+        p.L(-0.02f, -0.26f, 0.06f, -0.12f, H("#4dd0e1"), 0.02f);
+        p.L(0.06f, -0.12f, 0.22f, -0.12f, H("#4dd0e1"), 0.02f);
+        p.C(0f, 0.18f, 0.1f, H("#ba68c8"));
+        p.L(0.25f, 0.3f, 0.48f, 0.5f, H("#b0bec5"), 0.03f);
+    }
+
+    private static void Recliner(Painter p)
+    {
+        p.R(-0.34f, -0.4f, 0.68f, 0.8f, 0.1f, H("#5d7f6b"), 6);
+        p.R(-0.28f, -0.36f, 0.56f, 0.24f, 0.08f, H("#7fa88d"));
+        p.R(-0.26f, -0.1f, 0.52f, 0.42f, 0.06f, H("#8fb89d"));
+        p.R(-0.36f, -0.2f, 0.08f, 0.5f, 0.03f, H("#4a6b57"));
+        p.R(0.28f, -0.2f, 0.08f, 0.5f, 0.03f, H("#4a6b57"));
     }
 }

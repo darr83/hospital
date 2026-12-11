@@ -100,5 +100,15 @@
   "id": "enoxaparin",
   "name": "Enoxaparin",
   "unitCost": 4.0
+ },
+ {
+  "id": "propofol",
+  "name": "Propofol",
+  "unitCost": 6.0
+ },
+ {
+  "id": "noradrenaline",
+  "name": "Noradrenaline",
+  "unitCost": 15.0
  }
 ]

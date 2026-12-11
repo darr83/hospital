@@ -261,6 +261,31 @@ public partial class DepartmentsWindow : GameWindow
                 sb.Append("[/table]\n");
             }
         }
+        if (dept.Id == "surgery" && report.Unlocked)
+        {
+            sb.Append("\n[b]Theatres[/b]\n");
+            foreach (var line in _sim.Surgery.Summary()) sb.Append(line + "\n");
+            foreach (var level in new[] { "icu", "hdu" })
+            {
+                var cc = _sim.Inpatient.Beds(level);
+                if (cc.Count == 0) continue;
+                sb.Append($"\n[b]{(level == "icu" ? "Intensive care (ICU)" : "High dependency (HDU)")}[/b]: {cc.Count(b => b.Patient == null)} of {cc.Count} beds free\n");
+                foreach (var b in cc.Where(b => b.Patient != null))
+                {
+                    var pt = b.Patient!;
+                    string dx = _sim.Db.Illnesses.TryGetValue(pt.DiagnosisIllnessId, out var ill) ? ill.Name : "";
+                    var col = pt.Condition < 30 ? Ui.Bad : pt.Condition < 60 ? Ui.Warn : Ui.Good;
+                    sb.Append($"   {pt.Name}, {dx}: {(b.Reserved ? "on the way" : $"{Ui.Bar(pt.Condition / 100.0, col, 10)} {pt.Condition:0}")}\n");
+                }
+            }
+            AppendTheatreList(sb, emergencyOnly: true);
+        }
+        if (dept.Id == "day_surgery" && report.Unlocked)
+        {
+            sb.Append("\n[b]Waiting list[/b]\n");
+            foreach (var line in _sim.Surgery.WaitingListSummary()) sb.Append(line + "\n");
+            AppendTheatreList(sb, emergencyOnly: false);
+        }
         if (dept.Id == "ae")
         {
             var st = _sim.State.Stats;
@@ -270,6 +295,17 @@ public partial class DepartmentsWindow : GameWindow
         }
         string text = sb.ToString();
         if (_text.Text != text) _text.Text = text;
+    }
+
+    private void AppendTheatreList(System.Text.StringBuilder sb, bool emergencyOnly)
+    {
+        var list = _sim.Surgery.TodaysList().Where(e => e.Emergency == emergencyOnly).ToList();
+        sb.Append($"\n[b]{(emergencyOnly ? "Emergency list" : "Today's planned list")}[/b]\n");
+        if (list.Count == 0) { sb.Append($"[color={Ui.Hex(Ui.Muted)}]Nobody on the list right now.[/color]\n"); return; }
+        sb.Append("[table=4][cell][b]Patient[/b]   [/cell][cell][b]Operation[/b]   [/cell][cell][b]Room[/b]   [/cell][cell][b]Status[/b][/cell]");
+        foreach (var e in list.Take(14))
+            sb.Append($"[cell]{e.Name}   [/cell][cell]{e.Procedure}   [/cell][cell]{e.Room}   [/cell][cell]{e.Status}[/cell]");
+        sb.Append("[/table]\n");
     }
 
     private static string Fmt(double v, string label) => label.Contains('£') ? Ui.Money(v) : v.ToString("N0");

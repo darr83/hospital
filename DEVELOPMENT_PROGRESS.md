@@ -37,7 +37,8 @@ with the same commands the player uses and saves a picture of each stage.
 | 5 | Department system: unlock milestones and dependencies from data, Departments screen with progress, Shared Facilities (staff room, toilets, café, waiting area, vending machines, cleanliness and cleaners), HR office, Finance office with department profit and loss, breakdowns, forecast and advice | Done |
 | 6 | Diagnostics: Radiology (X-ray, CT, MRI, ultrasound, radiologist reporting room), imaging tests in the differential, 5 new illnesses (fractured ankle and wrist, pneumonia, stroke, kidney stone), Pharmacy (wholesale stock, A&E ward stock topped up by porter deliveries, take-home prescriptions at the outpatient counter) | Done |
 | 7 | Inpatient care: General Ward, Side Room, Ward Toilet and Shower; bed allocation (A&E holds admitted patients until a bed is free, 4-hour alert, 12-hour transfer), porters wheel patients up, nurse observations and drug rounds from ward stock, daily doctor ward rounds (which can correct a wrong diagnosis), urgent reviews, recovery and length of stay, discharge with take-home medicines, inpatient funding | Done |
-| 8 to 13 | Later departments and systems from the brief | Not started |
+| 8 | Surgery and Critical Care: Operating Theatre, Anaesthetic Room, Recovery Room, ICU, HDU and side rooms; emergency surgery from A&E (porter, anaesthetic, theatre team, recovery, post-op to ward/HDU/ICU/home), theatre transfer after 6 hours without a team; ICU/HDU care levels with step-up and step-down; Day Surgery (GP referrals, waiting list, daily booking, pre-op checks, procedure room under local, discharge lounge, on-the-day cancellations); 6 procedures, 7 new illnesses | Done |
+| 9 to 13 | Later departments and systems from the brief | Not started |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -60,7 +61,7 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 31 automated tests, including wards becoming operational, admission through to discharge over five days, full wards backing up into A&E, ward patients only leaving once discharged, saving and loading ward patients, radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
+`Tests/` holds 37 automated tests, including theatres and critical care opening with their teams, emergency appendicectomies, theatres waiting without a team, HDU admission and step-down, day surgery referrals booked and done the same day, saving and loading mid-operation, wards becoming operational, admission through to discharge over five days, full wards backing up into A&E, ward patients only leaving once discharged, saving and loading ward patients, radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
 cleaning and café income, HR effects, department accounts that add up, day-only offices needing no night cover, day/night handover (the night nurse takes over the triage desk),
 fatigue slowing work and breaks restoring it, pay-rise requests and resignations, migrating v2 saves to shifts, foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
@@ -70,6 +71,24 @@ newer or broken saves, and a three-day run of a complete staffed A&E.
 Latest three-day run (day team of 12, night team of 10, now with a cleaner on each): 255 arrivals,
 237 completed care, 6 left without being seen, 17 transferred out, 1 death, 241 of 246 diagnoses
 correct, average wait 78 minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+
+## Surgery and critical care (phase 8)
+
+- Rooms in `Data/Rooms/surgery.json` and `day_surgery.json`, furniture in `Data/Furniture/surgery.json`,
+  procedures in `Data/Medical/procedures.json`, tuning in `Data/Settings/surgery.json`. Illnesses gain a
+  `surgery` block (procedure, post-op level), `elective`, `referralsPerDay` and `admitLevel`.
+- `Scripts/Sim/Surgery/SurgerySystem.cs`: A&E calls `RequestTheatre` for surgical diagnoses. A theatre is
+  only scheduled when its whole stationed team (surgeon, anaesthetist, scrub, ODP) is on duty and free.
+  Emergencies go first; planned cases run 08:00 to 16:00. Porter wheels the patient to the anaesthetic
+  room, the ODP anaesthetises, then wheels them into theatre; the surgeon operates (tariff to Surgery,
+  complications and finding a different diagnosis are possible); theatre staff take them to recovery,
+  where nurses do obs until they wake; then home, ward, HDU or ICU.
+- ICU and HDU are care levels inside the inpatient bed system (`InpatientSystem`): beds tagged icu_bed /
+  hdu_bed, hourly / 2-hourly obs, ICU reviews at 09:00 and 21:00, step-down once stable and past a minimum
+  stay (18 h ICU, 10 h HDU), escalation when deteriorating. Critical-care bed days pay Surgery.
+- Day Surgery: GP referrals join a waiting list every morning, are booked into theatre and procedure-room
+  time, arrive an hour early, get pre-op checks at the unit desk, have their operation, then go home from
+  the discharge lounge (or to a ward if needed). Anyone not started by 18:00 is cancelled and rebooked.
 
 ## Inpatient wards (phase 7)
 

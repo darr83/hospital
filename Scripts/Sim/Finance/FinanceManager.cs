@@ -22,6 +22,8 @@ public static class FinanceCategory
     public const string Medicines = "Medicines (wholesale)";
     public const string PrescriptionCharges = "Prescription charges";
     public const string InpatientActivity = "Inpatient activity funding";
+    public const string SurgicalActivity = "Surgical activity funding";
+    public const string CriticalCare = "Critical care funding";
 
     /// <summary>One-off spending on buildings and equipment, kept apart from running costs in profitability.</summary>
     public static bool IsCapital(string category) => category is Construction or Equipment or Refunds;

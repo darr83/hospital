@@ -1,0 +1,31 @@
+{
+  "anaestheticMinutes": 12,
+  "turnaroundMinutes": 20,
+  "recoveryMinutesGeneral": 45,
+  "recoveryMinutesLocal": 20,
+  "recoveryObsEveryMinutes": 15,
+  "dischargeLoungeMinutes": 40,
+  "preOpCheckMinutes": 8,
+  "electiveStartHour": 8,
+  "electiveLastStartHour": 16,
+  "cancelHour": 18,
+  "arriveBeforeMinutes": 60,
+  "theatreWaitTransferHours": 6,
+  "icuBedDayTariff": 1800,
+  "hduBedDayTariff": 950,
+  "icuObsEveryHours": 1,
+  "hduObsEveryHours": 2,
+  "icuReviewHours": [
+    9,
+    21
+  ],
+  "stepDownFromIcuCondition": 60,
+  "stepDownFromHduCondition": 75,
+  "escalateToIcuBelowCondition": 25,
+  "icuAdmitBelowCondition": 25,
+  "icuConditionPerMinute": 0.06,
+  "hduConditionPerMinute": 0.045,
+  "waitingListTargetDays": 18,
+  "minIcuHours": 18,
+  "minHduHours": 10
+}

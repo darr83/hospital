@@ -35,6 +35,7 @@ public sealed class HospitalState
     public List<string> UnlockedDepartments { get; set; } = new();
     public FinanceState Finance { get; set; } = new();
     public Pharmacy.PharmacyState Pharmacy { get; set; } = new();
+    public BlueprintHospital.Sim.Surgery.SurgeryState Surgery { get; set; } = new();
     public double Reputation { get; set; } = 50;
     public HospitalStats Stats { get; set; } = new();
 
@@ -74,6 +75,16 @@ public sealed class HospitalStats
     public int WardRounds { get; set; }
     public int WardRediagnoses { get; set; }
     public int WardDeaths { get; set; }
+    public int TheatreRequests { get; set; }
+    public int TheatreTransfers { get; set; }
+    public int Operations { get; set; }
+    public int ElectiveOperations { get; set; }
+    public int EmergencyOperations { get; set; }
+    public int Complications { get; set; }
+    public int NegativeOperations { get; set; }
+    public int DayCases { get; set; }
+    public int Referrals { get; set; }
+    public int Cancellations { get; set; }
 
     public double AverageWaitMinutes => WaitSamples == 0 ? 0 : (double)TotalWaitMinutes / WaitSamples;
 }

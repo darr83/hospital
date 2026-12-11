@@ -2,16 +2,22 @@
 
 ## Incomplete by design (later phases of the brief)
 
-- A&E, Shared Facilities, Radiology, Pharmacy and Inpatient Wards exist. All other departments, theatres,
-  ICU and outpatient clinics are later phases: the Departments screen shows their unlock milestones, but they
+- A&E, Shared Facilities, Radiology, Pharmacy, Inpatient Wards, Surgery and Critical Care, and Day Surgery
+  exist. All other departments and outpatient clinics are later phases: the Departments screen shows their unlock milestones, but they
   stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
 - Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
   Staff Room but not the toilets or café.
 - Comfort (seat quality) is not yet part of satisfaction.
 - No Mortuary room yet: the porter wheels a covered stretcher to the site exit and the farewell effect
   plays there. It will go to the Mortuary once that room exists.
-- Until the Inpatient Wards are open, patients who would be admitted are transferred out. Patients who
-  need surgery (appendicitis) are still transferred out until theatres exist (phase 8).
+- Until the Inpatient Wards are open, patients who would be admitted are transferred out. Until Surgery
+  is operational, surgical patients are transferred out too.
+- Theatre staff are stationed per room, so each theatre needs its own full team on both shifts; there is
+  no theatre rota or on-call team yet. Only general surgery procedures exist so far.
+- The anaesthetic is given by the ODP in the anaesthetic room; the anaesthetist waits in theatre.
+- ICU patients are not ventilated as a separate step; the ventilator is a room requirement only.
+- The build bar is now wider than a 1600 px screen when every department is unlocked; it needs to scroll
+  or wrap.
 - Ward patients have no visitors yet, and the visitor chairs are decoration.
 - One general ward nurse team covers every ward and side room; nurses are not tied to a particular bay.
 - Until Radiology is built, imaging is missing, so the missing-test rule applies: the doctor treats on

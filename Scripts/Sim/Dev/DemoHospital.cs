@@ -201,4 +201,84 @@ public static class DemoHospital
         Hire("day", "cleaner", "standard", "");
         sim.Assignment.AutoAssignAll();
     }
+    /// <summary>Theatres, anaesthetic room, recovery, ICU and HDU along a corridor running north from the wards.</summary>
+    public static List<string> BuildSurgery(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        sim.Departments.Unlock("surgery");
+        if (sim.State.Finance.Balance < 1_500_000) sim.State.Finance.Balance = 1_500_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 135, 104, 2, 26);
+        // West side: the theatre suite.
+        Room("surg_recovery", 129, 104, 6, 6);
+        Room("surg_anaesthetic", 131, 110, 4, 4);
+        Room("surg_theatre", 128, 114, 7, 7);
+        // East side: critical care.
+        Room("icu_bay", 137, 104, 8, 7);
+        Room("icu_side_room", 137, 111, 4, 4);
+        Room("hdu_bay", 137, 115, 7, 5);
+        Room("hdu_side_room", 137, 120, 4, 4);
+        return log;
+    }
+
+    public static void StaffSurgery(Simulation sim)
+    {
+        void Hire(string shift, string role, string grade, string speciality)
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, speciality);
+            if (s != null) s.Shift = shift;
+        }
+        foreach (var shift in new[] { "day", "night" })
+        {
+            bool day = shift == "day";
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "general_surgery");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "anaesthetics");
+            Hire(shift, "scrub_technician", "standard", "");
+            Hire(shift, "odp", "standard", "");
+            Hire(shift, "odp", "standard", "");
+            Hire(shift, "nurse", "registered_nurse", "recovery_nursing");
+            Hire(shift, "nurse", "senior_nurse", "intensive_care_nursing");
+            Hire(shift, "nurse", "registered_nurse", "intensive_care_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "intensive_care");
+            Hire(shift, "nurse", "registered_nurse", "hdu_nursing");
+            Hire(shift, "porter", "standard", "");
+        }
+        sim.Assignment.AutoAssignAll();
+    }
+
+    /// <summary>The day surgery unit, south of the corridor east of the wards. Needs Surgery running first.</summary>
+    public static List<string> BuildDaySurgery(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        sim.Departments.Unlock("day_surgery");
+        if (sim.State.Finance.Balance < 1_000_000) sim.State.Finance.Balance = 1_000_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 137, 128, 10, 2);
+        Room("ds_unit", 130, 130, 5, 5);
+        Room("ds_procedure", 135, 130, 4, 5);
+        Room("ds_discharge", 139, 130, 5, 4);
+        return log;
+    }
+
+    public static void StaffDaySurgery(Simulation sim)
+    {
+        foreach (var (role, grade, spec) in new[] { ("doctor", "consultant", "general_surgery"), ("nurse", "registered_nurse", "surgical_nursing") })
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, spec);
+            if (s != null) s.Shift = "day";
+        }
+        sim.Assignment.AutoAssignAll();
+    }
 }

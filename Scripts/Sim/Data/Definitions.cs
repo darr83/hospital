@@ -350,6 +350,66 @@ public sealed class IllnessDefinition
     public string Unlock { get; set; } = "";
     /// <summary>How an admitted patient is cared for on the ward. Null: one day, on the illness's own medicines.</summary>
     public WardStay? Ward { get; set; }
+    /// <summary>The operation this illness needs, and where the patient goes afterwards.</summary>
+    public SurgeryPlan? Surgery { get; set; }
+    /// <summary>Planned surgery: patients come from GP referrals onto the waiting list, never to A&amp;E.</summary>
+    public bool Elective { get; set; }
+    public double ReferralsPerDay { get; set; }
+    /// <summary>Where an admitted patient goes first: "ward", "hdu" or "icu".</summary>
+    public string AdmitLevel { get; set; } = "ward";
+}
+
+public sealed class SurgeryPlan
+{
+    public string Procedure { get; set; } = "";
+    /// <summary>"home" (day case), "ward", "hdu" or "icu".</summary>
+    public string PostOp { get; set; } = "ward";
+}
+
+/// <summary>An operation (Medical/procedures.json).</summary>
+public sealed class ProcedureDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>"theatre" or "procedure_room".</summary>
+    public string Room { get; set; } = "theatre";
+    public int Minutes { get; set; } = 60;
+    /// <summary>"general" or "local".</summary>
+    public string Anaesthetic { get; set; } = "general";
+    public double Tariff { get; set; }
+    public double ComplicationRisk { get; set; }
+    public List<string> Medicines { get; set; } = new();
+}
+
+/// <summary>Theatres, recovery, day surgery and critical care tuning (Settings/surgery.json).</summary>
+public sealed class SurgerySettings
+{
+    public int AnaestheticMinutes { get; set; } = 12;
+    public int TurnaroundMinutes { get; set; } = 20;
+    public int RecoveryMinutesGeneral { get; set; } = 45;
+    public int RecoveryMinutesLocal { get; set; } = 20;
+    public int RecoveryObsEveryMinutes { get; set; } = 15;
+    public int DischargeLoungeMinutes { get; set; } = 40;
+    public int PreOpCheckMinutes { get; set; } = 8;
+    public int ElectiveStartHour { get; set; } = 8;
+    public int ElectiveLastStartHour { get; set; } = 16;
+    public int CancelHour { get; set; } = 18;
+    public int ArriveBeforeMinutes { get; set; } = 60;
+    public double TheatreWaitTransferHours { get; set; } = 6;
+    public double IcuBedDayTariff { get; set; } = 1800;
+    public double HduBedDayTariff { get; set; } = 950;
+    public double IcuObsEveryHours { get; set; } = 1;
+    public double HduObsEveryHours { get; set; } = 2;
+    public List<int> IcuReviewHours { get; set; } = new() { 9, 21 };
+    public double StepDownFromIcuCondition { get; set; } = 60;
+    public double StepDownFromHduCondition { get; set; } = 75;
+    public double MinIcuHours { get; set; } = 18;
+    public double MinHduHours { get; set; } = 10;
+    public double EscalateToIcuBelowCondition { get; set; } = 25;
+    public double IcuAdmitBelowCondition { get; set; } = 25;
+    public double IcuConditionPerMinute { get; set; } = 0.06;
+    public double HduConditionPerMinute { get; set; } = 0.045;
+    public double WaitingListTargetDays { get; set; } = 18;
 }
 
 /// <summary>An illness's inpatient stay: typical length, the medicines given on the ward, and isolation.</summary>

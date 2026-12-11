@@ -123,8 +123,12 @@ public sealed class ClinicalDecisionService
         return policy;
     }
 
+    /// <summary>Illnesses that can turn up at A&amp;E now. Planned (elective) conditions come only by GP referral.</summary>
     public IEnumerable<IllnessDefinition> UnlockedIllnesses() =>
-        _sim.Db.Illnesses.Values.Where(i => _sim.State.UnlockedDepartments.Contains(i.Unlock));
+        _sim.Db.Illnesses.Values.Where(i => !i.Elective && _sim.State.UnlockedDepartments.Contains(i.Unlock));
+
+    public IEnumerable<IllnessDefinition> UnlockedElectives() =>
+        _sim.Db.Illnesses.Values.Where(i => i.Elective && _sim.State.UnlockedDepartments.Contains(i.Unlock));
 
     public void Refresh(Patient p) => p.Differential = DifferentialEngine.Build(_sim.Db, UnlockedIllnesses(), p);
 
@@ -283,6 +287,7 @@ public sealed class ConditionSystem
         {
             if (p.State >= PatientState.Leaving) continue;
             if (Inpatient.InpatientSystem.IsWardState(p.State)) continue; // the ward looks after its own patients
+            if (Surgery.SurgerySystem.HoldsCondition(p.State) || p.State is PatientState.ElectiveArriving or PatientState.ElectiveWaiting or PatientState.ElectiveCheck) continue; // under anaesthetic/theatre care, or a well elective patient
             if (p.Responding)
             {
                 p.Condition = Math.Min(95, p.Condition + 0.15);

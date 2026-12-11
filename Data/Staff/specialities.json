@@ -19,19 +19,26 @@
   "id": "general_surgery",
   "name": "General Surgery",
   "kind": "doctor",
-  "departments": []
+  "departments": [
+   "surgery",
+   "day_surgery"
+  ]
  },
  {
   "id": "anaesthetics",
   "name": "Anaesthetics",
   "kind": "doctor",
-  "departments": []
+  "departments": [
+   "surgery"
+  ]
  },
  {
   "id": "intensive_care",
   "name": "Intensive Care",
   "kind": "doctor",
-  "departments": []
+  "departments": [
+   "surgery"
+  ]
  },
  {
   "id": "cardiology",
@@ -139,19 +146,26 @@
   "id": "surgical_nursing",
   "name": "Surgical Nursing",
   "kind": "nurse",
-  "departments": []
+  "departments": [
+   "inpatient",
+   "day_surgery"
+  ]
  },
  {
   "id": "intensive_care_nursing",
   "name": "Intensive Care Nursing",
   "kind": "nurse",
-  "departments": []
+  "departments": [
+   "surgery"
+  ]
  },
  {
   "id": "hdu_nursing",
   "name": "HDU Nursing",
   "kind": "nurse",
-  "departments": []
+  "departments": [
+   "surgery"
+  ]
  },
  {
   "id": "cardiology_nursing",
@@ -217,13 +231,18 @@
   "id": "recovery_nursing",
   "name": "Recovery Nursing",
   "kind": "nurse",
-  "departments": []
+  "departments": [
+   "surgery"
+  ]
  },
  {
   "id": "theatre_nursing",
   "name": "Theatre Nursing",
   "kind": "nurse",
-  "departments": []
+  "departments": [
+   "surgery",
+   "day_surgery"
+  ]
  },
  {
   "id": "neonatal_nursing",

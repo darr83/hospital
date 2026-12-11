@@ -426,7 +426,22 @@
   "recoveryDays": 7,
   "observationMinutes": 30,
   "disposition": "surgery",
-  "unlock": "ae"
+  "unlock": "ae",
+  "surgery": {
+   "procedure": "appendicectomy",
+   "postOp": "ward"
+  },
+  "ward": {
+   "days": 1.5,
+   "medicines": [
+    "iv_antibiotic",
+    "paracetamol"
+   ]
+  },
+  "takeHome": [
+   "paracetamol",
+   "codeine"
+  ]
  },
  {
   "id": "gastroenteritis",
@@ -951,5 +966,437 @@
     "saline"
    ]
   }
+ },
+ {
+  "id": "bowel_obstruction",
+  "name": "Bowel obstruction",
+  "description": "A blockage in the bowel. Needs a drip, a scan and often an operation.",
+  "specialty": "general_surgery",
+  "prevalence": {
+   "walk_in": 0.012,
+   "ambulance": 0.035
+  },
+  "ageWeight": {
+   "0-17": 0.2,
+   "18-39": 0.5,
+   "40-64": 1.0,
+   "65+": 1.6
+  },
+  "severityMix": {
+   "mild": 0.2,
+   "moderate": 0.5,
+   "severe": 0.3
+  },
+  "symptoms": {
+   "tummy_pain": 0.95,
+   "vomiting": 0.85,
+   "nausea": 0.8,
+   "dehydration": 0.6,
+   "fast_heart_rate": 0.5,
+   "low_bp": 0.2
+  },
+  "tests": {
+   "ct": 0.95,
+   "xray": 0.7,
+   "fbc_crp": 0.5,
+   "urine_dip": 0.05
+  },
+  "declinePerHour": {
+   "mild": 1.5,
+   "moderate": 3.5,
+   "severe": 7.0
+  },
+  "treatments": [
+   {
+    "id": "iv_fluids",
+    "base": 0.95
+   },
+   {
+    "id": "antiemetic",
+    "base": 0.9
+   },
+   {
+    "id": "strong_pain_relief",
+    "base": 0.9
+   }
+  ],
+  "stabilising": [
+   "iv_fluids"
+  ],
+  "recoveryDays": 28,
+  "observationMinutes": 30,
+  "disposition": "surgery",
+  "unlock": "surgery",
+  "surgery": {
+   "procedure": "laparotomy",
+   "postOp": "hdu"
+  },
+  "ward": {
+   "days": 4,
+   "medicines": [
+    "iv_antibiotic",
+    "saline",
+    "morphine"
+   ]
+  },
+  "takeHome": [
+   "paracetamol",
+   "codeine"
+  ]
+ },
+ {
+  "id": "cholecystitis",
+  "name": "Gallbladder infection",
+  "description": "An inflamed, infected gallbladder, usually from gallstones. Antibiotics, then the gallbladder comes out.",
+  "specialty": "general_surgery",
+  "prevalence": {
+   "walk_in": 0.025,
+   "ambulance": 0.02
+  },
+  "ageWeight": {
+   "0-17": 0.1,
+   "18-39": 0.8,
+   "40-64": 1.3,
+   "65+": 1.0
+  },
+  "severityMix": {
+   "mild": 0.3,
+   "moderate": 0.5,
+   "severe": 0.2
+  },
+  "symptoms": {
+   "tummy_pain": 0.92,
+   "fever": 0.7,
+   "nausea": 0.7,
+   "vomiting": 0.5,
+   "fast_heart_rate": 0.35
+  },
+  "tests": {
+   "ultrasound": 0.9,
+   "fbc_crp": 0.85,
+   "ct": 0.85,
+   "urine_dip": 0.1
+  },
+  "declinePerHour": {
+   "mild": 0.6,
+   "moderate": 1.5,
+   "severe": 4.0
+  },
+  "treatments": [
+   {
+    "id": "iv_antibiotics",
+    "base": 0.9
+   },
+   {
+    "id": "pain_relief",
+    "base": 0.92
+   },
+   {
+    "id": "iv_fluids",
+    "base": 0.9
+   }
+  ],
+  "stabilising": [
+   "iv_fluids"
+  ],
+  "recoveryDays": 14,
+  "observationMinutes": 30,
+  "disposition": "surgery",
+  "unlock": "surgery",
+  "surgery": {
+   "procedure": "lap_cholecystectomy",
+   "postOp": "ward"
+  },
+  "ward": {
+   "days": 2,
+   "medicines": [
+    "iv_antibiotic",
+    "paracetamol"
+   ]
+  },
+  "takeHome": [
+   "paracetamol",
+   "codeine"
+  ]
+ },
+ {
+  "id": "sepsis",
+  "name": "Sepsis",
+  "description": "The body's overwhelming reaction to an infection. Needs antibiotics and fluids fast, and often intensive care.",
+  "specialty": "intensive_care",
+  "prevalence": {
+   "walk_in": 0.015,
+   "ambulance": 0.05
+  },
+  "ageWeight": {
+   "0-17": 0.3,
+   "18-39": 0.5,
+   "40-64": 1.0,
+   "65+": 2.0
+  },
+  "severityMix": {
+   "mild": 0.15,
+   "moderate": 0.45,
+   "severe": 0.4
+  },
+  "symptoms": {
+   "fever": 0.85,
+   "fast_heart_rate": 0.9,
+   "low_bp": 0.65,
+   "breathlessness": 0.4,
+   "low_spo2": 0.4,
+   "dizziness": 0.35,
+   "vomiting": 0.2
+  },
+  "tests": {
+   "fbc_crp": 0.95,
+   "urine_dip": 0.4,
+   "xray": 0.3
+  },
+  "declinePerHour": {
+   "mild": 2.0,
+   "moderate": 5.0,
+   "severe": 10.0
+  },
+  "treatments": [
+   {
+    "id": "iv_antibiotics",
+    "base": 0.88
+   },
+   {
+    "id": "iv_fluids",
+    "base": 0.95
+   },
+   {
+    "id": "oxygen",
+    "base": 0.9
+   }
+  ],
+  "stabilising": [
+   "iv_fluids",
+   "oxygen"
+  ],
+  "recoveryDays": 21,
+  "observationMinutes": 30,
+  "disposition": "admit",
+  "unlock": "surgery",
+  "admitLevel": "hdu",
+  "ward": {
+   "days": 3,
+   "medicines": [
+    "iv_antibiotic",
+    "saline"
+   ]
+  },
+  "takeHome": [
+   "amoxicillin"
+  ]
+ },
+ {
+  "id": "inguinal_hernia",
+  "name": "Inguinal hernia",
+  "description": "A bulge in the groin. Repaired as a day case under general anaesthetic.",
+  "specialty": "general_surgery",
+  "prevalence": {
+   "elective": 1
+  },
+  "ageWeight": {
+   "0-17": 0.1,
+   "18-39": 0.8,
+   "40-64": 1.2,
+   "65+": 1.0
+  },
+  "severityMix": {
+   "mild": 1
+  },
+  "symptoms": {
+   "swelling": 0.95,
+   "tummy_pain": 0.4
+  },
+  "tests": {
+   "examination": 0.9
+  },
+  "declinePerHour": {
+   "mild": 0,
+   "moderate": 0,
+   "severe": 0
+  },
+  "treatments": [
+   {
+    "id": "pain_relief",
+    "base": 0.9
+   }
+  ],
+  "stabilising": [],
+  "recoveryDays": 7,
+  "observationMinutes": 30,
+  "disposition": "surgery",
+  "unlock": "day_surgery",
+  "elective": true,
+  "referralsPerDay": 2.0,
+  "surgery": {
+   "procedure": "hernia_repair",
+   "postOp": "home"
+  },
+  "takeHome": [
+   "paracetamol",
+   "codeine"
+  ]
+ },
+ {
+  "id": "gallstones",
+  "name": "Gallstones",
+  "description": "Gallstones that keep causing pain. The gallbladder is removed by keyhole surgery with one night on a ward.",
+  "specialty": "general_surgery",
+  "prevalence": {
+   "elective": 1
+  },
+  "ageWeight": {
+   "0-17": 0.1,
+   "18-39": 0.8,
+   "40-64": 1.2,
+   "65+": 1.0
+  },
+  "severityMix": {
+   "mild": 1
+  },
+  "symptoms": {
+   "tummy_pain": 0.95,
+   "nausea": 0.5
+  },
+  "tests": {
+   "examination": 0.9
+  },
+  "declinePerHour": {
+   "mild": 0,
+   "moderate": 0,
+   "severe": 0
+  },
+  "treatments": [
+   {
+    "id": "pain_relief",
+    "base": 0.9
+   }
+  ],
+  "stabilising": [],
+  "recoveryDays": 7,
+  "observationMinutes": 30,
+  "disposition": "surgery",
+  "unlock": "day_surgery",
+  "elective": true,
+  "referralsPerDay": 1.4,
+  "surgery": {
+   "procedure": "lap_cholecystectomy",
+   "postOp": "ward"
+  },
+  "takeHome": [
+   "paracetamol",
+   "codeine"
+  ],
+  "ward": {
+   "days": 1,
+   "medicines": [
+    "paracetamol",
+    "codeine"
+   ]
+  }
+ },
+ {
+  "id": "carpal_tunnel",
+  "name": "Carpal tunnel syndrome",
+  "description": "A trapped nerve at the wrist. A quick release under local anaesthetic.",
+  "specialty": "general_surgery",
+  "prevalence": {
+   "elective": 1
+  },
+  "ageWeight": {
+   "0-17": 0.1,
+   "18-39": 0.8,
+   "40-64": 1.2,
+   "65+": 1.0
+  },
+  "severityMix": {
+   "mild": 1
+  },
+  "symptoms": {
+   "limb_pain": 0.9
+  },
+  "tests": {
+   "examination": 0.9
+  },
+  "declinePerHour": {
+   "mild": 0,
+   "moderate": 0,
+   "severe": 0
+  },
+  "treatments": [
+   {
+    "id": "pain_relief",
+    "base": 0.9
+   }
+  ],
+  "stabilising": [],
+  "recoveryDays": 7,
+  "observationMinutes": 30,
+  "disposition": "surgery",
+  "unlock": "day_surgery",
+  "elective": true,
+  "referralsPerDay": 2.0,
+  "surgery": {
+   "procedure": "carpal_tunnel_release",
+   "postOp": "home"
+  },
+  "takeHome": [
+   "paracetamol"
+  ]
+ },
+ {
+  "id": "skin_lesion",
+  "name": "Skin lesion",
+  "description": "A mole or lump to be cut out and checked under local anaesthetic.",
+  "specialty": "general_surgery",
+  "prevalence": {
+   "elective": 1
+  },
+  "ageWeight": {
+   "0-17": 0.1,
+   "18-39": 0.8,
+   "40-64": 1.2,
+   "65+": 1.0
+  },
+  "severityMix": {
+   "mild": 1
+  },
+  "symptoms": {
+   "swelling": 0.8
+  },
+  "tests": {
+   "examination": 0.9
+  },
+  "declinePerHour": {
+   "mild": 0,
+   "moderate": 0,
+   "severe": 0
+  },
+  "treatments": [
+   {
+    "id": "pain_relief",
+    "base": 0.9
+   }
+  ],
+  "stabilising": [],
+  "recoveryDays": 7,
+  "observationMinutes": 30,
+  "disposition": "surgery",
+  "unlock": "day_surgery",
+  "elective": true,
+  "referralsPerDay": 2.5,
+  "surgery": {
+   "procedure": "skin_lesion_excision",
+   "postOp": "home"
+  },
+  "takeHome": [
+   "paracetamol"
+  ]
  }
 ]

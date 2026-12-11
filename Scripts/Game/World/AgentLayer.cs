@@ -102,9 +102,9 @@ public partial class AgentLayer : Node2D
         var (deg, walk) = Facing(p);
         var skin = PersonArt.SkinFor(p.Id);
         var hair = PersonArt.HairFor(p.Id);
-        if (p.CarriedById != 0 && p.State == PatientState.ToWard)
+        if (p.CarriedById != 0 && p.State is PatientState.ToWard or PatientState.ToAnaesthetic or PatientState.ToTheatre or PatientState.ToRecovery)
         {
-            // Wheeled up to the ward on a bed, just ahead of the porter.
+            // Wheeled on a bed or theatre trolley, just ahead of whoever is pushing.
             _p.At(p.X - 1.1f, p.Y, 90, () =>
             {
                 FurnitureArt.Bed(_p, 0.9f, 1.9f, new Color("#5fa8d3"), new Color("#8a9aaa"));

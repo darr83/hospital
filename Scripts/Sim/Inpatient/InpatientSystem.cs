@@ -11,7 +11,7 @@ using BlueprintHospital.Sim.World;
 namespace BlueprintHospital.Sim.Inpatient;
 
 /// <summary>One ward bed and who is in it (or has it reserved), for the screens.</summary>
-public sealed record WardBedInfo(FurnitureInstance Bed, Room Room, Patient? Patient, bool Reserved);
+public sealed record WardBedInfo(FurnitureInstance Bed, Room Room, Patient? Patient, bool Reserved, string Level);
 
 /// <summary>
 /// Inpatient care. A&amp;E asks for a bed when a patient needs admitting; the patient keeps their A&amp;E bed until a
@@ -28,6 +28,7 @@ public sealed class InpatientSystem
     public InpatientSystem(Simulation sim) => _sim = sim;
 
     private InpatientSettings Cfg => _sim.Db.Inpatient;
+    private SurgerySettings Crit => _sim.Db.Surgery;
     private long Now => _sim.State.TimeSeconds;
     private AEFlowSystem AE => _sim.AEFlow;
 
@@ -41,30 +42,56 @@ public sealed class InpatientSystem
 
     // ---------------------------------------------------------------- beds
 
-    private static bool IsBedRoom(RoomDefinition def) => def.Function is "ward" or "side_room";
+    /// <summary>The level of care a room gives: "ward", "hdu" or "icu"; empty for any other room.</summary>
+    public static string LevelOf(RoomDefinition def) => def.Function switch
+    {
+        "ward" or "side_room" => "ward",
+        "hdu" => "hdu",
+        "icu" => "icu",
+        _ => ""
+    };
 
-    /// <summary>Every ward bed in an operational ward or side room.</summary>
-    public List<WardBedInfo> Beds()
+    private static string BedTag(string level) => level switch { "icu" => "icu_bed", "hdu" => "hdu_bed", _ => "ward_bed" };
+
+    public static string LevelName(string level) => level switch { "icu" => "ICU", "hdu" => "HDU", _ => "ward" };
+
+    /// <summary>Department whose budget, staff and medicines a level of care uses.</summary>
+    public static string DeptOf(string level) => level is "icu" or "hdu" ? "surgery" : Dept;
+
+    /// <summary>Every bed in an operational ward, side room, HDU or ICU (one level only if given).</summary>
+    public List<WardBedInfo> Beds(string? level = "ward")
     {
         var list = new List<WardBedInfo>();
         foreach (var room in _sim.State.Rooms)
         {
             var def = _sim.Db.Rooms[room.DefId];
-            if (!IsBedRoom(def) || room.Status != RoomStatus.Operational) continue;
+            string lv = LevelOf(def);
+            if (lv == "" || (level != null && lv != level) || room.Status != RoomStatus.Operational) continue;
             foreach (var f in _sim.FurnitureIn(room.Id))
             {
-                if (!_sim.Db.Furniture[f.DefId].Tags.Contains("ward_bed")) continue;
+                if (!_sim.Db.Furniture[f.DefId].Tags.Contains(BedTag(lv))) continue;
                 var p = _sim.PatientById(f.OccupantId);
-                list.Add(new WardBedInfo(f, room, p, p != null && p.WardBedId == f.Id));
+                list.Add(new WardBedInfo(f, room, p, p != null && p.WardBedId == f.Id, lv));
             }
         }
         return list;
     }
 
+    /// <summary>True when the hospital has an operational room giving this level of care.</summary>
+    public bool HasLevel(string level) => level == "ward"
+        ? CanAdmit
+        : _sim.State.Rooms.Any(r => LevelOf(_sim.Db.Rooms[r.DefId]) == level && r.Status == RoomStatus.Operational);
+
     public IEnumerable<Patient> WaitingForBed => _sim.State.Patients.Where(p => p.State == PatientState.AwaitingBed);
 
     /// <summary>The medicines an admitted patient with this illness gets on the ward drug rounds.</summary>
     public IEnumerable<string> WardMedicines(IllnessDefinition illness)
+    {
+        var meds = BaseWardMedicines(illness);
+        return meds;
+    }
+
+    private IEnumerable<string> BaseWardMedicines(IllnessDefinition illness)
     {
         if (illness.Ward != null && illness.Ward.Medicines.Count > 0) return illness.Ward.Medicines;
         return illness.Treatments.Where(t => _sim.Db.Treatments.ContainsKey(t.Id)).SelectMany(t => _sim.Db.Treatments[t.Id].Medicines).Distinct();
@@ -72,15 +99,38 @@ public sealed class InpatientSystem
 
     private IllnessDefinition? Diagnosed(Patient p) => _sim.Db.Illnesses.GetValueOrDefault(p.DiagnosisIllnessId);
 
-    /// <summary>Called by A&amp;E: the patient needs a bed. They stay on their A&amp;E bed until one is free.</summary>
-    public void RequestBed(Patient p)
+    /// <summary>
+    /// The patient needs a bed at this level (A&amp;E admissions, or after an operation). They stay where they are
+    /// (an A&amp;E bed or a recovery trolley) until one is free. Falls back to a lower level the hospital has.
+    /// </summary>
+    public void RequestBed(Patient p, string level = "ward", bool chargeAttendance = true)
     {
-        AE.ChargeAttendance(p, paid: true);
+        if (chargeAttendance) AE.ChargeAttendance(p, paid: true);
         p.BedRequestedAt = Now;
         p.BedWaitAlerted = false;
+        p.RequestedLevel = Available(level);
         _sim.State.Stats.Admissions++;
         AE.SetState(p, PatientState.AwaitingBed);
-        AE.Log(p, "Needs admitting: a ward bed has been requested");
+        AE.Log(p, $"Needs admitting: {(p.RequestedLevel == "ward" ? "a ward" : "an " + LevelName(p.RequestedLevel))} bed has been requested");
+    }
+
+    /// <summary>The level asked for, or the nearest one below it that the hospital has.</summary>
+    private string Available(string level)
+    {
+        if (level == "icu" && !HasLevel("icu")) level = "hdu";
+        if (level == "hdu" && !HasLevel("hdu")) level = "ward";
+        return level;
+    }
+
+    /// <summary>An admitted patient needs to move up (escalation) or down (step-down) a level.</summary>
+    private void RequestMove(Patient p, string level, string why)
+    {
+        level = level == "ward" ? "ward" : HasLevel(level) ? level : level == "icu" ? (HasLevel("hdu") ? "hdu" : "") : "ward";
+        if (level == "" || level == p.CareLevel || p.RequestedLevel == level) return;
+        ReleaseReservation(p);
+        p.RequestedLevel = level;
+        p.BedRequestedAt = Now;
+        AE.Log(p, $"{why}: {(level == "ward" ? "a ward" : "an " + LevelName(level))} bed requested");
     }
 
     /// <summary>Lets go of a reserved ward bed (the patient died, left or lost their A&amp;E bed).</summary>
@@ -93,20 +143,25 @@ public sealed class InpatientSystem
 
     private void AllocateBeds()
     {
-        var waiting = WaitingForBed.Where(p => p.WardBedId == 0)
-            .OrderBy(p => p.TriageCategory == 0 ? 5 : p.TriageCategory).ThenBy(p => p.BedRequestedAt).ToList();
+        // Escalations to ICU first, then by urgency and how long they have waited.
+        var waiting = _sim.State.Patients.Where(p => p.WardBedId == 0 && p.RequestedLevel != ""
+                && (p.State == PatientState.AwaitingBed || (p.State == PatientState.OnWard && p.RequestedLevel != p.CareLevel)))
+            .OrderBy(p => p.RequestedLevel == "icu" ? 0 : 1)
+            .ThenBy(p => p.TriageCategory == 0 ? 5 : p.TriageCategory).ThenBy(p => p.BedRequestedAt).ToList();
         if (waiting.Count == 0) return;
-        var free = Beds().Where(b => b.Patient == null && b.Bed.OccupantId == 0).ToList();
+        var free = Beds(null).Where(b => b.Patient == null && b.Bed.OccupantId == 0).ToList();
         foreach (var p in waiting)
         {
-            if (free.Count == 0) return;
             bool isolate = Diagnosed(p)?.Ward?.Isolation == true;
-            var pick = free.OrderBy(b => (_sim.Db.Rooms[b.Room.DefId].Function == "side_room") == isolate ? 0 : 1)
-                .ThenBy(b => b.Bed.Id).First();
+            var pick = free.Where(b => b.Level == p.RequestedLevel)
+                .OrderBy(b => (_sim.Db.Rooms[b.Room.DefId].Function is "side_room" || _sim.Db.Rooms[b.Room.DefId].Name.Contains("Side")) == isolate ? 0 : 1)
+                .ThenBy(b => b.Bed.Id).FirstOrDefault();
+            if (pick == null) continue;
             free.Remove(pick);
             pick.Bed.OccupantId = p.Id;
             p.WardBedId = pick.Bed.Id;
-            AE.Log(p, $"Bed found on the {_sim.Db.Rooms[pick.Room.DefId].Name}");
+            AE.Log(p, $"Bed found in {_sim.Db.Rooms[pick.Room.DefId].Name}");
+            if (p.State == PatientState.OnWard) _sim.Tasks.CancelForPatient(p.Id);
             StartTransfer(p);
         }
     }
@@ -181,6 +236,13 @@ public sealed class InpatientSystem
         p.TreatmentFurnitureId = bed.Id;
         p.RoomId = bed.RoomId;
         p.WardBedId = 0;
+        var bedRoom = _sim.RoomById(bed.RoomId);
+        string newLevel = bedRoom == null ? "ward" : LevelOf(_sim.Db.Rooms[bedRoom.DefId]);
+        if (p.AdmittedAt != 0 && newLevel != p.CareLevel)
+            AE.Log(p, $"Moved to {(bedRoom == null ? "the ward" : _sim.Db.Rooms[bedRoom.DefId].Name)}");
+        if (newLevel != p.CareLevel) p.LevelMinutes = 0;
+        p.CareLevel = newLevel;
+        p.RequestedLevel = newLevel;
         if (p.AdmittedAt == 0)
         {
             p.AdmittedAt = Now;
@@ -266,15 +328,19 @@ public sealed class InpatientSystem
         if (p.TaskId == 0) MaybeBathroom(p, bed);
     }
 
-    /// <summary>Recovery while on the ward: steady on the right treatment, slowed by missed doses and checks.</summary>
+    /// <summary>Recovery while admitted: steady on the right treatment, slowed by missed doses and checks.</summary>
     private void UpdateRecovery(Patient p)
     {
         if (p.AdmittedAt == 0) return;
+        p.LevelMinutes++;
+        if (p.CareLevel == "icu") p.IcuMinutes++;
+        else if (p.CareLevel == "hdu") p.HduMinutes++;
         bool correct = p.DiagnosisIllnessId == p.IllnessId;
         if (!correct)
         {
-            // Treated for the wrong thing: ward care slows the decline but cannot stop it.
-            p.Condition -= _sim.Condition.DeclinePerMinute(p) * 0.3;
+            // Treated for the wrong thing: good care slows the decline but cannot stop it.
+            double slow = p.CareLevel == "icu" ? 0.15 : p.CareLevel == "hdu" ? 0.22 : 0.3;
+            p.Condition -= _sim.Condition.DeclinePerMinute(p) * slow;
         }
         else
         {
@@ -282,7 +348,7 @@ public sealed class InpatientSystem
             var meds = Diagnosed(p) is { } ill ? WardMedicines(ill).ToList() : new List<string>();
             if (meds.Count > 0 && p.LastDoseAt != 0 && Now - p.LastDoseAt > (Cfg.DoseEveryHours + 2) * 3600) factor *= 0.6;
             if (meds.Count > 0 && p.LastDoseAt == 0 && Now - p.AdmittedAt > 3 * 3600) factor *= 0.6;
-            if (Now - Math.Max(p.LastObsAt, p.AdmittedAt) > (Cfg.ObsEveryHours + 2) * 3600) factor *= 0.8;
+            if (Now - Math.Max(p.LastObsAt, p.AdmittedAt) > (ObsHours(p) + 2) * 3600) factor *= 0.8;
             var room = _sim.RoomById(p.RoomId);
             if (room != null)
             {
@@ -292,7 +358,8 @@ public sealed class InpatientSystem
                 factor *= 1 + _sim.Db.QualityOrDefault(room.Quality).EfficiencyBonus;
             }
             p.RecoveryProgress = Math.Min(100, p.RecoveryProgress + factor * 100.0 / (p.WardDaysNeeded * 1440));
-            p.Condition = Math.Min(100, p.Condition + 0.03 * factor);
+            double gain = p.CareLevel == "icu" ? Crit.IcuConditionPerMinute : p.CareLevel == "hdu" ? Crit.HduConditionPerMinute : 0.03;
+            p.Condition = Math.Min(100, p.Condition + gain * factor);
         }
         if (p.Condition <= 0)
         {
@@ -303,6 +370,46 @@ public sealed class InpatientSystem
         if (p.Condition < Cfg.EscalateBelowCondition && !p.NeedsReview && Now - p.LastObsAt < 3600) p.NeedsReview = true;
     }
 
+    private double ObsHours(Patient p) => p.CareLevel switch
+    {
+        "icu" => Crit.IcuObsEveryHours,
+        "hdu" => Crit.HduObsEveryHours,
+        _ => p.Condition < Cfg.EscalateBelowCondition + 10 ? 1 : Cfg.ObsEveryHours
+    };
+
+    /// <summary>A care task for the right team: ward floor staff, or the nurses and doctors stationed in HDU and ICU.</summary>
+    private WorkTask NewTask(Patient p, TaskType type, int minutes, int priority, TilePos tile, string kind)
+    {
+        if (p.CareLevel == "icu" || (p.CareLevel == "hdu" && kind == "doctor"))
+        {
+            // ICU doctors cover HDU too; without one, the ward doctors do.
+            if (kind == "nurse" || _sim.State.Staff.Any(s => _sim.RoomById(s.RoomId) is { } r && _sim.Db.Rooms[r.DefId].Function == "icu" && _sim.Db.Roles[s.RoleId].Kind == "doctor"))
+            {
+                var t = _sim.Tasks.Create(type, p.Id, minutes, priority, tile, staffKind: kind);
+                t.StationFunction = "icu";
+                return t;
+            }
+        }
+        else if (p.CareLevel == "hdu")
+        {
+            var t = _sim.Tasks.Create(type, p.Id, minutes, priority, tile, staffKind: kind);
+            t.StationFunction = "hdu";
+            return t;
+        }
+        return _sim.Tasks.Create(type, p.Id, minutes, priority, tile, departmentId: Dept, staffKind: kind);
+    }
+
+    private bool RoundDue(Patient p)
+    {
+        int hour = _sim.Clock.Hour;
+        if (p.CareLevel is "icu" or "hdu")
+            return Crit.IcuReviewHours.Any(h => hour >= h && hour < h + 3) && Now - p.LastWardRoundAt >= 6 * 3600 && Now - p.AdmittedAt >= 3600;
+        if (p.LastWardRoundDay != _sim.Clock.Day && hour >= Cfg.WardRoundStartHour && hour < Cfg.WardRoundEndHour && Now - p.AdmittedAt >= 2 * 3600)
+            return true;
+        // Patients who become well later in the day get a quick discharge check from the day team.
+        return p.RecoveryProgress >= 100 && hour >= Cfg.WardRoundStartHour && hour < 20 && Now - p.LastWardRoundAt >= 2 * 3600;
+    }
+
     private void CreateCareTask(Patient p, FurnitureInstance bed)
     {
         var tile = AE.BedsideTile(bed);
@@ -310,17 +417,13 @@ public sealed class InpatientSystem
         var illness = Diagnosed(p);
         bool sick = p.Condition < Cfg.EscalateBelowCondition + 10;
         if (p.NeedsReview)
-            task = _sim.Tasks.Create(TaskType.WardReview, p.Id, Cfg.ReviewMinutes, 1, tile, departmentId: Dept, staffKind: "doctor");
+            task = NewTask(p, TaskType.WardReview, Cfg.ReviewMinutes, 1, tile, "doctor");
         else if (illness != null && WardMedicines(illness).Any() && (p.LastDoseAt == 0 || Now - p.LastDoseAt >= Cfg.DoseEveryHours * 3600))
-            task = _sim.Tasks.Create(TaskType.WardMedication, p.Id, Cfg.DoseMinutes, 3, tile, departmentId: Dept, staffKind: "nurse");
-        else if (p.LastObsAt == 0 || Now - p.LastObsAt >= (sick ? 1 : Cfg.ObsEveryHours) * 3600)
-            task = _sim.Tasks.Create(TaskType.WardObs, p.Id, Cfg.ObsMinutes, sick ? 2 : 3, tile, departmentId: Dept, staffKind: "nurse");
-        else if (p.LastWardRoundDay != _sim.Clock.Day && _sim.Clock.Hour >= Cfg.WardRoundStartHour && _sim.Clock.Hour < Cfg.WardRoundEndHour
-                 && Now - p.AdmittedAt >= 2 * 3600)
-            task = _sim.Tasks.Create(TaskType.WardRound, p.Id, Cfg.WardRoundMinutes, 4, tile, departmentId: Dept, staffKind: "doctor");
-        // Patients who become well later in the day get a quick discharge check from the day team.
-        else if (p.RecoveryProgress >= 100 && _sim.Clock.Hour >= Cfg.WardRoundStartHour && _sim.Clock.Hour < 20 && Now - p.LastWardRoundAt >= 2 * 3600)
-            task = _sim.Tasks.Create(TaskType.WardRound, p.Id, Cfg.WardRoundMinutes, 4, tile, departmentId: Dept, staffKind: "doctor");
+            task = NewTask(p, TaskType.WardMedication, Cfg.DoseMinutes, 3, tile, "nurse");
+        else if (p.LastObsAt == 0 || Now - p.LastObsAt >= ObsHours(p) * 3600)
+            task = NewTask(p, TaskType.WardObs, Cfg.ObsMinutes, sick || p.CareLevel == "icu" ? 2 : 3, tile, "nurse");
+        else if (RoundDue(p))
+            task = NewTask(p, TaskType.WardRound, Cfg.WardRoundMinutes, 4, tile, "doctor");
         if (task != null) p.TaskId = task.Id;
     }
 
@@ -470,6 +573,9 @@ public sealed class InpatientSystem
                     p.NeedsReview = true;
                     AE.Log(p, $"Observations worrying: {staff.Name} called a doctor");
                 }
+                // HDU nurses step patients down to the ward once they are stable.
+                if (p.CareLevel == "hdu" && ReadyToStepDown(p))
+                    RequestMove(p, "ward", "Stable enough for a ward");
                 break;
             case TaskType.WardMedication:
                 GiveDoses(p, staff);
@@ -480,8 +586,12 @@ public sealed class InpatientSystem
             case TaskType.WardReview:
                 p.NeedsReview = false;
                 p.Condition = Math.Min(100, p.Condition + 15);
+                if (p.CareLevel == "icu") _sim.Pharmacy.UseWardDose(DeptOf("icu"), "noradrenaline");
                 AE.Log(p, $"Reviewed urgently by {staff.Name} and stabilised");
                 Rethink(p, staff, 0.5);
+                // Still very unwell outside intensive care: move them up.
+                if (p.CareLevel != "icu" && p.Condition < Crit.EscalateToIcuBelowCondition + 15)
+                    RequestMove(p, p.CareLevel == "ward" && !HasLevel("icu") ? "hdu" : "icu", "Too unwell for the " + LevelName(p.CareLevel));
                 break;
         }
     }
@@ -492,7 +602,7 @@ public sealed class InpatientSystem
         if (illness == null) return;
         var missing = new List<string>();
         foreach (var m in WardMedicines(illness))
-            if (!_sim.Pharmacy.UseWardDose(Dept, m)) missing.Add(_sim.Db.Medicines[m].Name);
+            if (!_sim.Pharmacy.UseWardDose(DeptOf(p.CareLevel), m)) missing.Add(_sim.Db.Medicines[m].Name);
         p.LastDoseAt = Now;
         if (missing.Count == 0)
         {
@@ -509,12 +619,30 @@ public sealed class InpatientSystem
         }
     }
 
+    /// <summary>Stable, correctly diagnosed and past the minimum stay for their level of critical care.</summary>
+    private bool ReadyToStepDown(Patient p) => p.DiagnosisIllnessId == p.IllnessId && (p.CareLevel == "icu"
+        ? p.Condition >= Crit.StepDownFromIcuCondition && p.LevelMinutes >= Crit.MinIcuHours * 60
+        : p.Condition >= Crit.StepDownFromHduCondition && p.LevelMinutes >= Crit.MinHduHours * 60);
+
     private void WardRound(Patient p, StaffMember doctor)
     {
         p.LastWardRoundDay = _sim.Clock.Day;
         p.LastWardRoundAt = Now;
         _sim.State.Stats.WardRounds++;
         Rethink(p, doctor, 0.3);
+        if (p.CareLevel == "icu")
+        {
+            if (ReadyToStepDown(p))
+                RequestMove(p, HasLevel("hdu") ? "hdu" : "ward", "Improving on ICU");
+            else AE.Log(p, $"ICU review with {doctor.Name}: {(p.Condition < 30 ? "still on the ventilator" : "not ready to step down yet")}");
+            return;
+        }
+        if (p.CareLevel == "hdu")
+        {
+            if (ReadyToStepDown(p)) RequestMove(p, "ward", "Stable enough for a ward");
+            else AE.Log(p, $"HDU review with {doctor.Name}");
+            return;
+        }
         if (p.RecoveryProgress >= 100 && p.DiagnosisIllnessId == p.IllnessId)
         {
             Discharge(p, doctor);
@@ -548,8 +676,12 @@ public sealed class InpatientSystem
         double days = (Now - p.AdmittedAt) / (double)SimulationClock.SecondsPerDay;
         _sim.State.Stats.InpatientDischarges++;
         _sim.State.Stats.BedDays += days;
-        if (!p.IsBounceBack)
-            _sim.Finance.Earn(FinanceCategory.InpatientActivity, Cfg.AdmissionTariff + Cfg.BedDayTariff * Math.Max(1, Math.Ceiling(days)), Dept);
+        // Planned operations are paid for by their procedure tariff; emergency admissions by the bed day.
+        double wardDays = Math.Max(0, days - (p.IcuMinutes + p.HduMinutes) / 1440.0);
+        if (!p.IsBounceBack && !p.Elective)
+            _sim.Finance.Earn(FinanceCategory.InpatientActivity, Cfg.AdmissionTariff + Cfg.BedDayTariff * Math.Max(1, Math.Ceiling(wardDays)), Dept);
+        double critical = Crit.IcuBedDayTariff * p.IcuMinutes / 1440.0 + Crit.HduBedDayTariff * p.HduMinutes / 1440.0;
+        if (!p.IsBounceBack && critical > 0) _sim.Finance.Earn(FinanceCategory.CriticalCare, critical, "surgery");
         AE.Log(p, $"Discharged home by {doctor.Name} after {days:0.0} days on the ward");
         AE.Finish(p, p.Condition >= 70 ? PatientOutcome.Recovered : PatientOutcome.Improved, paid: true);
     }
@@ -592,6 +724,9 @@ public sealed class InpatientSystem
         lines.Add($"Recovery: {p.RecoveryProgress:0}%{(p.RecoveryProgress >= 100 ? " (going home after the next ward round)" : "")}");
         lines.Add($"Doses given {p.DosesGiven}, missed {p.DosesMissed}. Last obs {(p.LastObsAt == 0 ? "not yet" : $"{(Now - p.LastObsAt) / 60} min ago")}");
         lines.Add(p.LastWardRoundDay == _sim.Clock.Day ? "Seen on today's ward round" : "Not yet seen on today's ward round");
+        if (p.IcuMinutes + p.HduMinutes > 0 || p.CareLevel != "ward")
+            lines.Add($"Care level: {LevelName(p.CareLevel)}. Time in ICU {p.IcuMinutes / 60:0} h, HDU {p.HduMinutes / 60:0} h" +
+                      (p.RequestedLevel != p.CareLevel && p.RequestedLevel != "" ? $" (moving to {LevelName(p.RequestedLevel)})" : ""));
         return lines;
     }
 }

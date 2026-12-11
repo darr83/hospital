@@ -30,6 +30,13 @@ public sealed class SimulationClock
 
     public string Format() => $"Day {Day} ({DayName})  {Hour:00}:{Minute:00}";
 
+    public static string TimeOfDay(long seconds)
+    {
+        int hour = (int)(seconds % SecondsPerDay / 3600);
+        int minute = (int)(seconds % 3600 / 60);
+        return $"{hour:00}:{minute:00}";
+    }
+
     public static string FormatTime(long seconds)
     {
         int day = (int)(seconds / SecondsPerDay) + 1;
