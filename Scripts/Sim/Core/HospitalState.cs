@@ -103,6 +103,8 @@ public sealed class HospitalStats
     public int OpTests { get; set; }
     public int PciProcedures { get; set; }
     public int PciMissed { get; set; }
+    public int EmergencyEndoscopies { get; set; }
+    public int EndoscopyMissed { get; set; }
     public int PhysioSessions { get; set; }
     public int MortuaryAdmissions { get; set; }
     public int MortuaryReleases { get; set; }

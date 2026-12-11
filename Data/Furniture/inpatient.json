@@ -24,7 +24,8 @@
       "ward_general",
       "ward_side_room",
       "card_heart_ward",
-      "ortho_ward"
+      "ortho_ward",
+      "gynae_ward"
     ]
   },
   {
@@ -80,7 +81,9 @@
     "allowedRooms": [
       "ward_general",
       "card_heart_ward",
-      "ortho_ward"
+      "ortho_ward",
+      "gynae_ward",
+      "onc_chemo"
     ]
   },
   {
@@ -99,7 +102,8 @@
     "allowedRooms": [
       "ward_general",
       "card_heart_ward",
-      "ortho_ward"
+      "ortho_ward",
+      "gynae_ward"
     ]
   },
   {

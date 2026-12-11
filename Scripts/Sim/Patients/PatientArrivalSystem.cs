@@ -145,6 +145,26 @@ public sealed class PatientArrivalSystem
             illness = rng.PickWeighted(pool, i => DifferentialEngine.Prior(i, p));
         }
         p.IllnessId = illness.Id;
+        if (illness.AgeWeight.Count > 0 && illness.AgeWeight.GetValueOrDefault(DifferentialEngine.AgeBand(p.Age)) <= 0)
+        {
+            // An illness chosen for them that their age rules out (an ectopic pregnancy at 85): pick a fitting adult age.
+            var bands = new[] { ("18-39", 18, 39), ("40-64", 40, 64), ("65+", 65, 92) }
+                .Where(b => illness.AgeWeight.GetValueOrDefault(b.Item1) > 0).ToList();
+            if (bands.Count > 0)
+            {
+                var band = rng.PickWeighted(bands, b => illness.AgeWeight[b.Item1]);
+                p.Age = rng.Range(band.Item2, band.Item3);
+            }
+        }
+        if (illness.Gender != "" && illness.Gender != p.Gender)
+        {
+            // An illness only one sex gets (chosen by a test or a scenario): the patient is of that sex.
+            bool f = illness.Gender == "Female";
+            var fn = f ? names.FemaleFirstNames : names.MaleFirstNames;
+            if (fn.Count == 0) fn = names.FirstNames;
+            p.Gender = illness.Gender;
+            p.Name = $"{rng.Pick(fn)} {p.Name.Split(' ').Last()}";
+        }
 
         var severities = new List<string> { "mild", "moderate", "severe" };
         p.Severity = severity ?? rng.PickWeighted(severities, s => illness.SeverityMix.GetValueOrDefault(s));

@@ -391,4 +391,58 @@ public static class DemoHospital
             Hire("day", role, grade, spec);
         sim.Assignment.AutoAssignAll();
     }
+
+    /// <summary>Phase 10 part 2: ENT, Gynaecology, Gastroenterology and Oncology, east along the specialities corridor.</summary>
+    public static List<string> BuildSpecialities2(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        foreach (var d in new[] { "ent", "gynaecology", "gastroenterology", "oncology" }) sim.Departments.Unlock(d);
+        if (sim.State.Finance.Balance < 2_000_000) sim.State.Finance.Balance = 2_000_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 86, 110, 36, 2);
+        Room("gynae_ward", 86, 112, 9, 7);
+        Room("gynae_colposcopy", 95, 112, 4, 4);
+        Room("gynae_clinic", 99, 112, 5, 5);
+        Room("gastro_endoscopy", 104, 112, 6, 6);
+        Room("gastro_clinic", 110, 112, 5, 5);
+        Room("onc_chemo", 115, 112, 7, 6);
+        Room("ent_clinic", 86, 105, 5, 5);
+        Room("ent_audiology", 91, 105, 4, 5);
+        Room("onc_clinic", 95, 105, 5, 5);
+        return log;
+    }
+
+    public static void StaffSpecialities2(Simulation sim)
+    {
+        void Hire(string shift, string role, string grade, string speciality)
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, speciality);
+            if (s != null) s.Shift = shift;
+        }
+        foreach (var shift in new[] { "day", "night" })
+        {
+            bool day = shift == "day";
+            Hire(shift, "nurse", "senior_nurse", "gynaecology_nursing");
+            Hire(shift, "nurse", "registered_nurse", "gynaecology_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "gynaecology");
+            // Emergency endoscopy runs around the clock.
+            Hire(shift, "doctor", "consultant", "gastroenterology");
+            Hire(shift, "nurse", "registered_nurse", "endoscopy_nursing");
+        }
+        foreach (var (role, grade, spec) in new[]
+                 {
+                     ("doctor", "consultant", "ent"), ("doctor", "consultant", "ent"), ("audiologist", "standard", ""),
+                     ("doctor", "consultant", "gynaecology"), ("nurse", "registered_nurse", "gynaecology_nursing"),
+                     ("doctor", "consultant", "gastroenterology"), ("doctor", "consultant", "oncology"),
+                     ("nurse", "registered_nurse", "oncology_nursing"), ("nurse", "senior_nurse", "oncology_nursing")
+                 })
+            Hire("day", role, grade, spec);
+        sim.Assignment.AutoAssignAll();
+    }
 }

@@ -249,5 +249,129 @@
     },
     "investigations": [],
     "referTo": []
+  },
+  {
+    "id": "ent_clinic",
+    "name": "ENT Clinic",
+    "roomId": "ent_clinic",
+    "specialityId": "ent",
+    "newMinutes": 20,
+    "followUpMinutes": 15,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "recurrent_tonsillitis",
+      "tonsillitis",
+      "epistaxis"
+    ],
+    "reasons": [
+      "Hearing loss",
+      "Blocked nose",
+      "Ringing in the ears",
+      "Hoarse voice"
+    ],
+    "outcomes": {
+      "discharge": 0.35,
+      "followUp": 0.2,
+      "investigate": 0.3,
+      "listForSurgery": 0.15
+    },
+    "investigations": [
+      "hearing_test"
+    ],
+    "referTo": []
+  },
+  {
+    "id": "gynae_clinic",
+    "name": "Gynaecology Clinic",
+    "roomId": "gynae_clinic",
+    "specialityId": "gynaecology",
+    "gender": "Female",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "fibroids"
+    ],
+    "reasons": [
+      "Heavy periods",
+      "Pelvic pain",
+      "Abnormal smear result",
+      "Bleeding after the menopause"
+    ],
+    "outcomes": {
+      "discharge": 0.3,
+      "followUp": 0.2,
+      "investigate": 0.35,
+      "listForSurgery": 0.15
+    },
+    "investigations": [
+      "colposcopy"
+    ],
+    "referTo": [
+      "oncology_clinic"
+    ]
+  },
+  {
+    "id": "gastro_clinic",
+    "name": "Gastroenterology Clinic",
+    "roomId": "gastro_clinic",
+    "specialityId": "gastroenterology",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "inflammatory_bowel_disease",
+      "gastroenteritis"
+    ],
+    "reasons": [
+      "Indigestion",
+      "Change in bowel habit",
+      "Difficulty swallowing",
+      "Abnormal liver tests"
+    ],
+    "outcomes": {
+      "discharge": 0.25,
+      "followUp": 0.2,
+      "investigate": 0.5,
+      "refer": 0.05
+    },
+    "investigations": [
+      "gastroscopy",
+      "colonoscopy"
+    ],
+    "referTo": [
+      "oncology_clinic"
+    ]
+  },
+  {
+    "id": "oncology_clinic",
+    "name": "Oncology Clinic",
+    "roomId": "onc_clinic",
+    "specialityId": "oncology",
+    "newMinutes": 40,
+    "followUpMinutes": 20,
+    "followUpDays": 14,
+    "gpReferralsPerDay": 2,
+    "referralIllnesses": [
+      "bowel_cancer",
+      "breast_cancer"
+    ],
+    "reasons": [
+      "Urgent suspected cancer referral",
+      "Treatment planning",
+      "Review between chemotherapy cycles"
+    ],
+    "outcomes": {
+      "discharge": 0.1,
+      "followUp": 0.3,
+      "investigate": 0.6
+    },
+    "investigations": [
+      "chemotherapy"
+    ],
+    "referTo": []
   }
 ]

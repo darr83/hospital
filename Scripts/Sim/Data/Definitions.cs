@@ -361,6 +361,8 @@ public sealed class IllnessDefinition
     public double FollowUpChance { get; set; }
     /// <summary>Clinic that sees the patient after a ward stay, if any.</summary>
     public string WardFollowUpClinic { get; set; } = "";
+    /// <summary>"Female" or "Male" when the illness affects only one sex (ectopic pregnancy); empty for anyone.</summary>
+    public string Gender { get; set; } = "";
 }
 
 public sealed class SurgeryPlan
@@ -387,6 +389,14 @@ public sealed class ProcedureDefinition
     public string SpecialityId { get; set; } = "general_surgery";
     /// <summary>Multiplies the expected ward stay afterwards (a stent shortens a heart attack stay).</summary>
     public double WardDaysFactor { get; set; } = 1;
+    /// <summary>
+    /// For emergency procedures in a dedicated room (cath lab, endoscopy): how long the patient can wait for it before
+    /// being treated another way and admitted. 0 uses the cath lab setting.
+    /// </summary>
+    public int MaxWaitMinutes { get; set; }
+
+    /// <summary>Done in a dedicated room the patient is taken straight to (no anaesthetic room or recovery).</summary>
+    public bool IsDirect => Room is "cath_lab" or "endoscopy";
 }
 
 /// <summary>A test or treatment done in a specialist room during a clinic visit (Data/Specialities/investigations.json).</summary>
@@ -402,12 +412,18 @@ public sealed class InvestigationDefinition
     /// <summary>Booked for a night in the room (sleep study) instead of done during the visit.</summary>
     public bool Overnight { get; set; }
     public string ResultText { get; set; } = "";
+    /// <summary>Furniture tag the patient sits or lies on for the test (a chemo chair); empty to stand.</summary>
+    public string PatientTag { get; set; } = "";
+    /// <summary>Medicines used, from the test room's department stock (chemotherapy drugs).</summary>
+    public List<string> Medicines { get; set; } = new();
 }
 
 /// <summary>A specialist outpatient clinic (Data/Outpatients/clinics.json).</summary>
 public sealed class ClinicDefinition
 {
     public string Id { get; set; } = "";
+    /// <summary>"Female" or "Male" when only one sex is referred (Gynaecology); empty for anyone.</summary>
+    public string Gender { get; set; } = "";
     public string Name { get; set; } = "";
     /// <summary>The room type the clinic runs in.</summary>
     public string RoomId { get; set; } = "";

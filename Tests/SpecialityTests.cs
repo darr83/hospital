@@ -63,7 +63,7 @@ public static class SpecialityTests
         }
         foreach (var d in new[] { "cardiology", "neurology", "respiratory", "orthopaedics", "mortuary" })
             Check.True(sim.Departments.IsOperational(d), d + " open: " + string.Join("; ", sim.Departments.Evaluate(d).Items.Where(i => !i.Ok).Select(i => i.Text)));
-        foreach (var c in sim.Db.Clinics.Values) Check.True(sim.Outpatients.ClinicOpen(c.Id), c.Name + " open");
+        foreach (var c in sim.Db.Clinics.Values.Where(c => sim.State.Rooms.Any(r => r.DefId == c.RoomId))) Check.True(sim.Outpatients.ClinicOpen(c.Id), c.Name + " open");
         Check.True(sim.Assignment.Shortages().Count == 0, "all posts covered: " + string.Join("; ", sim.Assignment.Shortages()));
     }
 

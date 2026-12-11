@@ -755,6 +755,65 @@ public partial class ScreenshotHarness : Node
         hud.SetMode(false);
         await Mouse(new Vector2(1500, 300));
 
+        // ---- Phase 10 part 2: ENT, Gynaecology, Gastroenterology and Oncology.
+        foreach (string line in DemoHospital.BuildSpecialities2(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffSpecialities2(sim);
+        sim.RunMinutes(150);
+        for (int i = 0; i < 2; i++) { sim.Arrivals.SpawnWalkIn("upper_gi_bleed"); sim.RunMinutes(5); }
+        sim.Arrivals.SpawnWalkIn("ectopic_pregnancy");
+        Patient? Scope() => sim.State.Patients.FirstOrDefault(p => p.State == PatientState.InTheatre && p.ProcedureId == "emergency_endoscopy");
+        for (int i = 0; i < 600 && Scope() == null; i++) sim.RunMinutes(1);
+        root.Camera.CentreOn(104, 111);
+        root.Camera.Zoom = new Vector2(1.6f, 1.6f);
+        await Frames(30);
+        await Shot("phase10b_specialities_overview");
+        var scope = Scope();
+        GD.Print("phase10b: endoscopy patient ", scope?.Name ?? "none");
+        if (scope != null)
+        {
+            root.Camera.CentreOn(scope.X, scope.Y);
+            root.Camera.Zoom = new Vector2(3.2f, 3.2f);
+            await Frames(30);
+            await Shot("phase10b_emergency_endoscopy");
+        }
+        // Clinic day: chemotherapy, hearing tests, colposcopy and scopes.
+        for (int i = 0; i < 3 * 1440 && !(sim.Clock.Hour >= 11 && sim.State.Patients.Count(p => p.State == PatientState.OpTest && p.InvestigationId == "chemotherapy") >= 1); i++) sim.RunMinutes(1);
+        GD.Print("phase10b: tests ", string.Join(", ", sim.State.Outpatients.TestCounts.Select(kv => kv.Key + " " + kv.Value)), ", endoscopies ", sim.State.Stats.EmergencyEndoscopies);
+        root.Camera.CentreOn(118, 115);
+        root.Camera.Zoom = new Vector2(3f, 3f);
+        await Frames(30);
+        await Shot("phase10b_chemotherapy_unit");
+        root.Camera.CentreOn(96, 110);
+        root.Camera.Zoom = new Vector2(2.2f, 2.2f);
+        await Frames(30);
+        await Shot("phase10b_ent_and_gynae");
+        root.Camera.Zoom = Vector2.One;
+        var chemo = sim.State.Patients.FirstOrDefault(p => p.State == PatientState.OpTest && p.InvestigationId == "chemotherapy");
+        if (chemo != null)
+        {
+            hud.ShowPatient(chemo.Id);
+            await Frames(30);
+            await Shot("phase10b_patient_chemo");
+            hud.CloseWindow();
+        }
+        foreach (var d in new[] { "gastroenterology", "gynaecology", "oncology", "ent" })
+        {
+            hud.ShowDepartment(d);
+            await Frames(30);
+            await Shot("phase10b_departments_" + d);
+        }
+        hud.CloseWindow();
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Oncology");
+        root.Camera.CentreOn(104, 111);
+        root.Camera.Zoom = new Vector2(1.4f, 1.4f);
+        await Frames(10);
+        await Shot("phase10b_build_bar_oncology");
+        await Click("Play");
+        hud.SetMode(false);
+        await Mouse(new Vector2(1500, 300));
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

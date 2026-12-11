@@ -63,6 +63,7 @@ public static class DifferentialEngine
 
     public static double Prior(IllnessDefinition illness, Patient p)
     {
+        if (illness.Gender != "" && p.Gender != "" && illness.Gender != p.Gender) return 0;
         double prevalence = illness.Prevalence.GetValueOrDefault(RouteKey(p.ArrivalSource));
         double age = illness.AgeWeight.Count == 0 ? 1 : illness.AgeWeight.GetValueOrDefault(AgeBand(p.Age));
         return prevalence * age;

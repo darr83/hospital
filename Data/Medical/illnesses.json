@@ -1686,5 +1686,582 @@
       "physio": true
     },
     "wardFollowUpClinic": "physio_clinic"
+  },
+  {
+    "id": "epistaxis",
+    "name": "Nosebleed",
+    "description": "A nosebleed that will not stop, often in older people on blood thinners.",
+    "specialty": "ent",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.01
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.5,
+      "40-64": 1.0,
+      "65+": 1.8
+    },
+    "severityMix": {
+      "mild": 0.6,
+      "moderate": 0.35,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "nosebleed": 0.98,
+      "dizziness": 0.2,
+      "fast_heart_rate": 0.15
+    },
+    "tests": {
+      "examination": 0.9,
+      "fbc_crp": 0.2
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 1.0,
+      "severe": 3.0
+    },
+    "treatments": [
+      {
+        "id": "nasal_packing",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 2,
+    "observationMinutes": 60,
+    "disposition": "discharge",
+    "followUpClinic": "ent_clinic",
+    "followUpChance": 0.3,
+    "unlock": "ent",
+    "takeHome": []
+  },
+  {
+    "id": "tonsillitis",
+    "name": "Tonsillitis",
+    "description": "Infected tonsils: a very sore throat, fever and difficulty swallowing.",
+    "specialty": "ent",
+    "prevalence": {
+      "walk_in": 0.03
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.6,
+      "65+": 0.2
+    },
+    "severityMix": {
+      "mild": 0.7,
+      "moderate": 0.28,
+      "severe": 0.02
+    },
+    "symptoms": {
+      "sore_throat": 0.98,
+      "fever": 0.7,
+      "swollen_tonsils": 0.85,
+      "headache": 0.3
+    },
+    "tests": {
+      "examination": 0.9,
+      "fbc_crp": 0.4
+    },
+    "declinePerHour": {
+      "mild": 0.1,
+      "moderate": 0.4,
+      "severe": 1.5
+    },
+    "treatments": [
+      {
+        "id": "penicillin",
+        "base": 0.9
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 5,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "followUpClinic": "ent_clinic",
+    "followUpChance": 0.15,
+    "unlock": "ent",
+    "takeHome": [
+      "phenoxymethylpenicillin",
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "recurrent_tonsillitis",
+    "name": "Recurrent tonsillitis",
+    "description": "Repeated bouts of tonsillitis. The tonsils are removed as a planned day case.",
+    "specialty": "ent",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.5,
+      "65+": 0.1
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "sore_throat": 0.9,
+      "swollen_tonsils": 0.5
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 10,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "ent",
+    "elective": true,
+    "referralsPerDay": 1.0,
+    "surgery": {
+      "procedure": "tonsillectomy",
+      "postOp": "home"
+    },
+    "takeHome": [
+      "paracetamol",
+      "ibuprofen"
+    ]
+  },
+  {
+    "id": "ectopic_pregnancy",
+    "name": "Ectopic pregnancy",
+    "description": "A pregnancy growing outside the womb, usually in a fallopian tube. It can rupture and bleed, so it needs an operation.",
+    "specialty": "gynaecology",
+    "gender": "Female",
+    "prevalence": {
+      "walk_in": 0.012,
+      "ambulance": 0.02
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.2,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.3,
+      "moderate": 0.5,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "pelvic_pain": 0.9,
+      "tummy_pain": 0.6,
+      "vaginal_bleeding": 0.7,
+      "dizziness": 0.35,
+      "low_bp": 0.25,
+      "fast_heart_rate": 0.35
+    },
+    "tests": {
+      "pregnancy_test": 0.98,
+      "ultrasound": 0.9,
+      "fbc_crp": 0.2
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 4.0,
+      "severe": 9.0
+    },
+    "treatments": [
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "iv_fluids",
+      "pain_relief"
+    ],
+    "recoveryDays": 14,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "gynaecology",
+    "surgery": {
+      "procedure": "laparoscopic_salpingectomy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "paracetamol",
+        "codeine"
+      ],
+      "department": "gynaecology"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "wardFollowUpClinic": "gynae_clinic"
+  },
+  {
+    "id": "fibroids",
+    "name": "Fibroids",
+    "description": "Non-cancerous growths in the womb causing heavy periods. Some women choose a hysterectomy.",
+    "specialty": "gynaecology",
+    "gender": "Female",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.6,
+      "40-64": 1.5,
+      "65+": 0.1
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "pelvic_pain": 0.6,
+      "vaginal_bleeding": 0.8
+    },
+    "tests": {
+      "ultrasound": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 42,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "gynaecology",
+    "elective": true,
+    "referralsPerDay": 0.6,
+    "surgery": {
+      "procedure": "hysterectomy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "paracetamol",
+        "codeine",
+        "enoxaparin"
+      ],
+      "department": "gynaecology"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ]
+  },
+  {
+    "id": "upper_gi_bleed",
+    "name": "Bleeding stomach ulcer",
+    "description": "An ulcer bleeding into the stomach: vomiting blood and black stools. Needs an urgent endoscopy to stop the bleeding.",
+    "specialty": "gastroenterology",
+    "prevalence": {
+      "walk_in": 0.008,
+      "ambulance": 0.04
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.4,
+      "40-64": 1.0,
+      "65+": 1.6
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.5,
+      "severe": 0.3
+    },
+    "symptoms": {
+      "vomiting_blood": 0.85,
+      "black_stools": 0.7,
+      "dizziness": 0.4,
+      "low_bp": 0.35,
+      "fast_heart_rate": 0.5,
+      "tummy_pain": 0.3
+    },
+    "tests": {
+      "fbc_crp": 0.85
+    },
+    "declinePerHour": {
+      "mild": 1.0,
+      "moderate": 3.0,
+      "severe": 7.0
+    },
+    "treatments": [
+      {
+        "id": "gi_bleed_resuscitation",
+        "base": 0.85
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 10,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "gastroenterology",
+    "surgery": {
+      "procedure": "emergency_endoscopy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 2.5,
+      "medicines": [
+        "omeprazole"
+      ],
+      "department": "gastroenterology"
+    },
+    "takeHome": [
+      "omeprazole"
+    ],
+    "wardFollowUpClinic": "gastro_clinic"
+  },
+  {
+    "id": "inflammatory_bowel_disease",
+    "name": "Inflammatory bowel disease flare",
+    "description": "Crohn's disease or ulcerative colitis flaring up: bloody diarrhoea, tummy pain and weight loss.",
+    "specialty": "gastroenterology",
+    "prevalence": {
+      "walk_in": 0.012
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.8,
+      "65+": 0.4
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "diarrhoea": 0.95,
+      "tummy_pain": 0.8,
+      "weight_loss": 0.5,
+      "fever": 0.3,
+      "dehydration": 0.4
+    },
+    "tests": {
+      "fbc_crp": 0.85,
+      "examination": 0.4
+    },
+    "declinePerHour": {
+      "mild": 0.2,
+      "moderate": 0.8,
+      "severe": 2.0
+    },
+    "treatments": [
+      {
+        "id": "steroids",
+        "base": 0.85
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 14,
+    "observationMinutes": 60,
+    "disposition": "follow_up",
+    "followUpClinic": "gastro_clinic",
+    "unlock": "gastroenterology",
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "prednisolone"
+      ],
+      "department": "gastroenterology"
+    },
+    "takeHome": [
+      "prednisolone"
+    ]
+  },
+  {
+    "id": "neutropenic_sepsis",
+    "name": "Neutropenic sepsis",
+    "description": "A dangerous infection in someone whose chemotherapy has wiped out their white cells. Antibiotics within the hour.",
+    "specialty": "oncology",
+    "prevalence": {
+      "walk_in": 0.006,
+      "ambulance": 0.02
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.5,
+      "40-64": 1.2,
+      "65+": 1.2
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.5,
+      "severe": 0.3
+    },
+    "symptoms": {
+      "fever": 0.95,
+      "fast_heart_rate": 0.7,
+      "low_bp": 0.4,
+      "confusion": 0.2,
+      "weight_loss": 0.4
+    },
+    "tests": {
+      "fbc_crp": 0.95,
+      "xray": 0.2
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 4.0,
+      "severe": 8.0
+    },
+    "treatments": [
+      {
+        "id": "iv_antibiotics",
+        "base": 0.9
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 10,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "oncology",
+    "ward": {
+      "days": 3,
+      "medicines": [
+        "iv_antibiotic"
+      ],
+      "department": "oncology"
+    },
+    "takeHome": [
+      "amoxicillin"
+    ],
+    "wardFollowUpClinic": "oncology_clinic"
+  },
+  {
+    "id": "bowel_cancer",
+    "name": "Bowel cancer",
+    "description": "Cancer of the large bowel, found by colonoscopy. Treated with surgery and chemotherapy.",
+    "specialty": "oncology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.2,
+      "40-64": 1.0,
+      "65+": 1.8
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "weight_loss": 0.6,
+      "black_stools": 0.3,
+      "tummy_pain": 0.4
+    },
+    "tests": {
+      "fbc_crp": 0.5
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 90,
+    "observationMinutes": 30,
+    "disposition": "follow_up",
+    "followUpClinic": "oncology_clinic",
+    "unlock": "oncology",
+    "takeHome": []
+  },
+  {
+    "id": "breast_cancer",
+    "name": "Breast cancer",
+    "description": "Cancer of the breast, referred urgently by the GP. Treated with chemotherapy, surgery and radiotherapy.",
+    "specialty": "oncology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.3,
+      "40-64": 1.3,
+      "65+": 1.2
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "swelling": 0.9,
+      "weight_loss": 0.2
+    },
+    "tests": {
+      "ultrasound": 0.8
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 90,
+    "observationMinutes": 30,
+    "disposition": "follow_up",
+    "followUpClinic": "oncology_clinic",
+    "unlock": "oncology",
+    "takeHome": []
   }
 ]

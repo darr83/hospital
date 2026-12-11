@@ -85,7 +85,9 @@ public sealed class PharmacySystem
         // and the medicines for their own procedures (the cath lab's PCI drugs).
         if (departmentId is not ("ae" or "inpatient" or "surgery") && _sim.Db.Rooms.Values.Any(r => r.DepartmentId == departmentId && r.Function == "ward"))
             meds.AddRange(allIllnesses.SelectMany(i => _sim.Inpatient.WardMedicines(i)));
-        meds.AddRange(_sim.Db.Procedures.Values.Where(pr => pr.SpecialityId == departmentId && pr.Room == "cath_lab").SelectMany(pr => pr.Medicines));
+        meds.AddRange(_sim.Db.Procedures.Values.Where(pr => pr.SpecialityId == departmentId && pr.IsDirect).SelectMany(pr => pr.Medicines));
+        // Clinic treatments given in the department's rooms (chemotherapy).
+        meds.AddRange(_sim.Db.Investigations.Values.Where(i => _sim.Db.Rooms.TryGetValue(i.RoomId, out var r) && r.DepartmentId == departmentId).SelectMany(i => i.Medicines));
         return meds.Distinct().OrderBy(m => m);
     }
 

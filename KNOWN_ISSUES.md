@@ -3,7 +3,8 @@
 ## Incomplete by design (later phases of the brief)
 
 - A&E, Shared Facilities, Radiology, Pharmacy, Inpatient Wards, Surgery and Critical Care, Day Surgery,
-  Outpatients, Cardiology, Neurology, Respiratory, Orthopaedics and the Mortuary exist. All other departments and their clinics are later phases: the Departments screen shows their unlock milestones, but they
+  Outpatients, Cardiology, Neurology, Respiratory, Orthopaedics, ENT, Gynaecology, Gastroenterology, Oncology
+  and the Mortuary exist. All other departments and their clinics are later phases: the Departments screen shows their unlock milestones, but they
   stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
 - Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
   Staff Room but not the toilets or café.
@@ -16,6 +17,9 @@
 - When the general wards are full, other patients fill the specialist wards (outliers), as in real hospitals;
   specialist patients then wait or go to a general ward.
 - Clinic tests other than the sleep study are done the same day, straight after the consultation.
+- Chemotherapy is one treatment for every cancer, given in cycles through clinic follow-ups; there is no
+  radiotherapy or cancer surgery pathway yet. Cancer patients only come through GP referrals.
+- The Endoscopy Room is staffed day and night so bleeding ulcers can be scoped at once; there is no on-call rota.
 - Until the Inpatient Wards are open, patients who would be admitted are transferred out. Until Surgery
   is operational, surgical patients are transferred out too.
 - Theatre staff are stationed per room, so each theatre needs its own full team on both shifts; there is

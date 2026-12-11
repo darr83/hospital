@@ -911,7 +911,7 @@ public sealed class AEFlowSystem
             bool surgery = diagnosed.Disposition == "surgery";
             // A heart attack goes straight to the cath lab for a stent when Cardiology has one.
             if (!surgery && diagnosed.Surgery != null && _sim.Db.Procedures.TryGetValue(diagnosed.Surgery.Procedure, out var pci)
-                && pci.Room == "cath_lab" && _sim.Surgery.CanDo(pci.Id))
+                && pci.IsDirect && _sim.Surgery.CanDo(pci.Id))
             {
                 _sim.Surgery.RequestTheatre(p);
                 return;

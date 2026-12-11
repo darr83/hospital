@@ -181,10 +181,11 @@ public sealed class OutpatientSystem
             int n = (int)Math.Floor(expected) + (_sim.Rng.Chance(expected - Math.Floor(expected)) ? 1 : 0);
             for (int i = 0; i < n; i++)
             {
-                bool female = _sim.Rng.Chance(0.5);
+                var illness = _sim.Db.Illnesses[_sim.Rng.Pick(illnesses)];
+                string sex = c.Gender != "" ? c.Gender : illness.Gender;
+                bool female = sex == "" ? _sim.Rng.Chance(0.5) : sex == "Female";
                 var first = female ? names.FemaleFirstNames : names.MaleFirstNames;
                 if (first.Count == 0) first = names.FirstNames;
-                var illness = _sim.Db.Illnesses[_sim.Rng.Pick(illnesses)];
                 string reason = c.Reasons.Count > 0 && _sim.Rng.Chance(0.5) ? _sim.Rng.Pick(c.Reasons) : illness.Name;
                 double roll = _sim.Rng.NextDouble();
                 var urgency = roll < Cfg.UrgencyMix.GetValueOrDefault("very_urgent", 0.08) ? ReferralUrgency.VeryUrgent
@@ -777,6 +778,16 @@ public sealed class OutpatientSystem
         p.RoomId = room.Id;
         p.State = PatientState.OpToTest;
         p.StateSince = Now;
+        // Sit or lie on the test furniture when it is free (a chemo chair, the endoscopy trolley), otherwise stand.
+        var seat = test.PatientTag == "" ? null : _sim.FurnitureIn(room.Id)
+            .FirstOrDefault(f => f.OccupantId == 0 && _sim.Db.Furniture[f.DefId].Tags.Contains(test.PatientTag));
+        if (seat != null)
+        {
+            seat.OccupantId = p.Id;
+            p.TreatmentFurnitureId = seat.Id;
+            AE.Walk(p, AE.BedsideTile(seat));
+            return;
+        }
         var spot = _sim.FindStandingTile(room);
         if (spot.HasValue) AE.Walk(p, spot.Value);
     }
@@ -797,7 +808,13 @@ public sealed class OutpatientSystem
             AE.SendHome(p);
             return;
         }
-        var task = _sim.Tasks.Create(TaskType.OpTest, p.Id, test.Minutes, 3, p.Tile, stationRoomId: room.Id);
+        var target = p.Tile;
+        if (_sim.FurnitureById(p.TreatmentFurnitureId) is { } seat && seat.OccupantId == p.Id)
+        {
+            AE.HopOnto(p, seat);
+            target = AE.BedsideTile(seat);
+        }
+        var task = _sim.Tasks.Create(TaskType.OpTest, p.Id, test.Minutes, 3, target, stationRoomId: room.Id);
         p.TaskId = task.Id;
         p.State = PatientState.OpTest;
         p.StateSince = Now;
@@ -809,8 +826,11 @@ public sealed class OutpatientSystem
         var room = _sim.RoomById(p.RoomId);
         string dept = room == null ? Dept : _sim.Db.Rooms[room.DefId].DepartmentId;
         _sim.Finance.Earn(FinanceCategory.OutpatientActivity, test.Tariff, dept);
+        foreach (var m in test.Medicines) _sim.Pharmacy.UseWardDose(dept, m);
         _sim.State.Stats.OpTests++;
         St.TestCounts[test.Id] = St.TestCounts.GetValueOrDefault(test.Id) + 1;
+        if (_sim.FurnitureById(p.TreatmentFurnitureId) is { } used && used.OccupantId == p.Id) used.OccupantId = 0;
+        p.TreatmentFurnitureId = 0;
         AE.Log(p, $"{test.Name} by {staff.Name}: {test.ResultText.ToLowerInvariant()}");
         ResultsFollowUp(p.Name, p.Age, p.Gender, p.InvestigationClinicId, p.IllnessId, test);
         p.Outcome = PatientOutcome.FollowUpArranged;

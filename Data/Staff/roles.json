@@ -349,7 +349,9 @@
     "name": "Audiologist",
     "category": "Diagnostics",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "ent"
+    ],
     "color": "#64748b",
     "grades": [
       {

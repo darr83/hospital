@@ -326,5 +326,64 @@
       "apixaban"
     ],
     "targetCondition": 85
+  },
+  {
+    "id": "nasal_packing",
+    "name": "Nasal packing",
+    "room": [],
+    "staff": [
+      {
+        "role": "doctor"
+      }
+    ],
+    "minutes": 15,
+    "cost": 20,
+    "medicines": [
+      "nasal_pack"
+    ],
+    "targetCondition": 85
+  },
+  {
+    "id": "penicillin",
+    "name": "Penicillin tablets",
+    "room": [],
+    "staff": [
+      {
+        "role": "nurse"
+      }
+    ],
+    "minutes": 5,
+    "cost": 4,
+    "medicines": [
+      "phenoxymethylpenicillin"
+    ],
+    "targetCondition": 85
+  },
+  {
+    "id": "gi_bleed_resuscitation",
+    "name": "GI bleed resuscitation (fluids, acid suppression, tranexamic acid)",
+    "room": [
+      "ae_resus",
+      "ae_majors"
+    ],
+    "staff": [
+      {
+        "role": "doctor",
+        "minGrade": "doctor"
+      },
+      {
+        "role": "nurse"
+      }
+    ],
+    "equipment": [
+      "patient_monitor"
+    ],
+    "minutes": 40,
+    "cost": 180,
+    "medicines": [
+      "omeprazole",
+      "tranexamic_acid"
+    ],
+    "targetCondition": 70
   }
 ]

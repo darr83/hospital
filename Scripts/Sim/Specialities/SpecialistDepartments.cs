@@ -15,7 +15,7 @@ public sealed class SpecialistDepartments
     private readonly Simulation _sim;
     public SpecialistDepartments(Simulation sim) => _sim = sim;
 
-    public static readonly string[] Ids = { "cardiology", "neurology", "respiratory", "orthopaedics" };
+    public static readonly string[] Ids = { "cardiology", "neurology", "respiratory", "orthopaedics", "ent", "gynaecology", "gastroenterology", "oncology" };
 
     public bool IsSpecialist(string deptId) => Ids.Contains(deptId);
 
@@ -45,6 +45,23 @@ public sealed class SpecialistDepartments
         {
             bool lab = _sim.RoomsWithFunction("cath_lab", operationalOnly: true).Any();
             lines.Add($"Cath lab: {(lab ? "open day and night" : "not open")}. Primary PCI (stents) done: {st.PciProcedures}. Heart attacks that missed the lab: {st.PciMissed}");
+        }
+        if (deptId == "gastroenterology")
+        {
+            bool unit = _sim.RoomsWithFunction("endoscopy", operationalOnly: true).Any();
+            lines.Add($"Endoscopy: {(unit ? "open day and night" : "not open")}. Emergency endoscopies for bleeding: {st.EmergencyEndoscopies}. Bleeds that could not wait: {st.EndoscopyMissed}");
+        }
+        if (deptId == "oncology")
+        {
+            int cycles = _sim.State.Outpatients.TestCounts.GetValueOrDefault("chemotherapy");
+            int onWard = _sim.State.Patients.Count(p => p.IllnessId == "neutropenic_sepsis" && p.State == PatientState.OnWard);
+            lines.Add($"Chemotherapy cycles given: {cycles}. Patients in with neutropenic sepsis now: {onWard}");
+        }
+        if (deptId is "ent" or "gynaecology")
+        {
+            var procs = _sim.Db.Procedures.Values.Where(p => p.SpecialityId == deptId).Select(p => p.Name).ToList();
+            bool surgeon = _sim.State.Staff.Any(s => s.RoomId == 0 && s.SpecialityId == deptId && _sim.Db.Roles[s.RoleId].Kind == "doctor");
+            lines.Add($"Operations: {string.Join(", ", procs)}. {(surgeon ? "Done by this department's own surgeons." : "No surgeon on the floor team: the general surgeons step in.")}");
         }
         if (deptId == "orthopaedics")
         {

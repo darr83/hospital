@@ -136,7 +136,10 @@ public sealed class StaffAssignmentManager
         foreach (var staff in _sim.State.Staff.Where(IsUnassigned).ToList())
         {
             // A floor team that is short of this kind of person first (a cardiologist to the Heart Ward, not Outpatients).
-            foreach (var dept in _sim.State.UnlockedDepartments.OrderBy(d => FloorGap(staff, d) ? 0 : 1).ToList())
+            var home = _sim.Db.Specialities.TryGetValue(staff.SpecialityId, out var sp) ? sp.Departments : new List<string>();
+            // Then their speciality's own department first (an ENT surgeon to ENT rather than Outpatients).
+            foreach (var dept in _sim.State.UnlockedDepartments.OrderBy(d => FloorGap(staff, d) ? 0 : 1)
+                         .ThenBy(d => home.IndexOf(d) is var i && i >= 0 ? i : 99).ToList())
                 if (CanJoinFloorTeam(staff, dept) && AssignToDepartment(staff.Id, dept).Ok)
                 {
                     assigned++;

@@ -112,5 +112,62 @@
       "enoxaparin"
     ],
     "specialityId": "orthopaedics"
+  },
+  {
+    "id": "tonsillectomy",
+    "name": "Tonsillectomy",
+    "room": "theatre",
+    "minutes": 45,
+    "anaesthetic": "general",
+    "tariff": 2100,
+    "complicationRisk": 0.04,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "ent"
+  },
+  {
+    "id": "laparoscopic_salpingectomy",
+    "name": "Laparoscopic salpingectomy",
+    "room": "theatre",
+    "minutes": 60,
+    "anaesthetic": "general",
+    "tariff": 3500,
+    "complicationRisk": 0.05,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "gynaecology"
+  },
+  {
+    "id": "hysterectomy",
+    "name": "Hysterectomy",
+    "room": "theatre",
+    "minutes": 120,
+    "anaesthetic": "general",
+    "tariff": 5200,
+    "complicationRisk": 0.06,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "gynaecology"
+  },
+  {
+    "id": "emergency_endoscopy",
+    "name": "Emergency endoscopy",
+    "room": "endoscopy",
+    "minutes": 40,
+    "anaesthetic": "local",
+    "tariff": 1800,
+    "complicationRisk": 0.04,
+    "medicines": [
+      "omeprazole"
+    ],
+    "specialityId": "gastroenterology",
+    "wardDaysFactor": 0.7,
+    "maxWaitMinutes": 360
   }
 ]

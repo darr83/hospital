@@ -245,13 +245,17 @@ public sealed class GameDatabase
 
         foreach (var pr in Procedures.Values)
         {
-            if (pr.Room is not ("theatre" or "procedure_room" or "cath_lab")) problems.Add($"{file}procedures.json '{pr.Id}': unknown room '{pr.Room}'");
+            if (pr.Room is not ("theatre" or "procedure_room" or "cath_lab" or "endoscopy")) problems.Add($"{file}procedures.json '{pr.Id}': unknown room '{pr.Room}'");
             foreach (var m in pr.Medicines)
                 if (!Medicines.ContainsKey(m)) problems.Add($"{file}procedures.json '{pr.Id}': unknown medicine '{m}'");
         }
 
         foreach (var inv in Investigations.Values)
+        {
             if (!Rooms.ContainsKey(inv.RoomId)) problems.Add($"Specialities/investigations.json '{inv.Id}': unknown room '{inv.RoomId}'");
+            foreach (var m in inv.Medicines)
+                if (!Medicines.ContainsKey(m)) problems.Add($"Specialities/investigations.json '{inv.Id}': unknown medicine '{m}'");
+        }
         foreach (var c in Clinics.Values)
         {
             string where = $"Outpatients/clinics.json '{c.Id}'";

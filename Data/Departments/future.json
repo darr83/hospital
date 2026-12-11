@@ -576,41 +576,6 @@
     ]
   },
   {
-    "id": "additional_specialities",
-    "name": "Additional Specialities",
-    "description": "ENT, Gynaecology, Gastroenterology and Oncology.",
-    "stage": 11,
-    "unlockedAtStart": false,
-    "requiredRooms": [],
-    "optionalRooms": [],
-    "requiredStaff": [],
-    "equipment": [],
-    "operatingCostPerDay": 0,
-    "patientTypes": [],
-    "illnesses": [],
-    "treatments": [],
-    "dependencies": [
-      "cardiology"
-    ],
-    "unlockMilestones": [
-      {
-        "type": "departmentOperational",
-        "target": "cardiology",
-        "value": 0
-      },
-      {
-        "type": "reputation",
-        "target": "",
-        "value": 75
-      },
-      {
-        "type": "balance",
-        "target": "",
-        "value": 1500000
-      }
-    ]
-  },
-  {
     "id": "mental_health",
     "name": "Mental Health",
     "description": "Mental health assessment and inpatient services.",
@@ -676,6 +641,188 @@
         "type": "staff",
         "target": "",
         "value": 80
+      }
+    ]
+  },
+  {
+    "id": "ent",
+    "name": "ENT",
+    "description": "Ear, nose and throat: ENT clinic, audiology booth, tonsillectomies in theatre, nosebleeds and tonsillitis from A&E.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "ent_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "ent_audiology"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "epistaxis",
+      "tonsillitis"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients",
+      "surgery"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
+      }
+    ]
+  },
+  {
+    "id": "gynaecology",
+    "name": "Gynaecology",
+    "description": "Women's health: gynaecology clinic, colposcopy, a gynaecology ward, hysterectomies and emergency surgery for ectopic pregnancy.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "gynae_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "gynae_colposcopy",
+      "gynae_ward"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "ectopic_pregnancy"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients",
+      "surgery"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
+      }
+    ]
+  },
+  {
+    "id": "gastroenterology",
+    "name": "Gastroenterology",
+    "description": "Digestive system: gastro clinic and an endoscopy room for gastroscopies, colonoscopies and emergency endoscopy for bleeding ulcers.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "gastro_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "gastro_endoscopy"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "upper_gi_bleed",
+      "inflammatory_bowel_disease"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
+      }
+    ]
+  },
+  {
+    "id": "oncology",
+    "name": "Oncology",
+    "description": "Cancer care: oncology clinic and a chemotherapy day unit. Patients come back for a cycle every few weeks.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "onc_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "onc_chemo"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "neutropenic_sepsis"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients",
+      "pharmacy"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
       }
     ]
   }

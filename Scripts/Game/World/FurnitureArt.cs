@@ -94,6 +94,14 @@ public static class FurnitureArt
                 case "parallel_bars": ParallelBars(p, w, h); break;
                 case "physio_plinth": Couch(p, h); p.R(-0.28f, -0.1f, 0.56f, 0.1f, 0.02f, H("#ef6c00"), 0, false); break;
                 case "body_fridge": BodyFridge(p, w, h); break;
+                case "audiometry_booth": AudioBooth(p, w, h); break;
+                case "audiometer": Cart(p, H("#e3f2fd"), H("#1565c0"), false); break;
+                case "colposcopy_chair": Couch(p, h); p.R(-0.3f, h / 2 - 0.45f, 0.6f, 0.3f, 0.05f, H("#f48fb1"), 0, false); break;
+                case "colposcope": Cart(p, H("#fce4ec"), H("#ad1457"), false); p.L(0.0f, 0.0f, -0.35f, 0.4f, H("#78909c"), 0.04f); break;
+                case "endoscopy_trolley": Bed(p, w, h, H("#ffe082"), H("#6d5a1e")); break;
+                case "endoscopy_stack": Cart(p, H("#eceff1"), H("#8d6e00"), false); p.L(0.2f, 0.25f, 0.45f, 0.45f, H("#263238"), 0.03f); break;
+                case "chemo_chair": Recliner(p); p.L(0.38f, -0.42f, 0.38f, 0.1f, H("#b0bec5"), 0.03f); p.R(0.3f, -0.48f, 0.16f, 0.12f, 0.03f, H("#d1c4e9")); break;
+                case "infusion_pump": Cart(p, H("#ede7f6"), H("#4527a0"), false); break;
                 default: Generic(p, def, w, h); break;
             }
             if (f.Quality == "advanced") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#ffd54a"));
@@ -136,6 +144,16 @@ public static class FurnitureArt
         p.R(-w / 2 + 0.1f, -h / 2 + 0.1f, w - 0.2f, h - 0.2f, 0.12f, H("#00897b"), 0, true);
         Chair(p, 0, 0.1f, 180, H("#26a69a"));
         p.R(w / 2 - 0.5f, -h / 2 + 0.2f, 0.3f, 0.4f, 0.04f, H("#37474f"));
+    }
+
+    private static void AudioBooth(Painter p, float w, float h)
+    {
+        p.R(-w / 2 + 0.06f, -h / 2 + 0.06f, w - 0.12f, h - 0.12f, 0.08f, H("#90a4ae"), 6);
+        p.R(-w / 2 + 0.16f, -h / 2 + 0.16f, w - 0.32f, h - 0.32f, 0.05f, H("#cfd8dc"));
+        for (float x = -w / 2 + 0.25f; x < w / 2 - 0.2f; x += 0.2f)
+            for (float y = -h / 2 + 0.25f; y < h / 2 - 0.4f; y += 0.2f) p.C(x, y, 0.03f, H("#b0bec5"), false, false);
+        Chair(p, 0, 0.15f, 0, H("#1565c0"), false);
+        p.R(-0.35f, h / 2 - 0.12f, 0.7f, 0.08f, 0.02f, H("#e3f2fd"));
     }
 
     private static void ParallelBars(Painter p, float w, float h)

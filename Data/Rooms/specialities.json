@@ -997,5 +997,682 @@
     "shifts": [
       "day"
     ]
+  },
+  {
+    "id": "ent_clinic",
+    "name": "ENT Clinic",
+    "description": "An ENT surgeon sees patients with ear, nose and throat problems: hearing loss, tonsillitis and nosebleeds.",
+    "departmentId": "ent",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#e3f2fd",
+    "floor": "vinyl",
+    "floorColor": "#e3f2fd",
+    "accent": "#1565c0",
+    "signName": "ENT",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "ENT surgeon",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "ent"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "ent_audiology",
+    "name": "Audiology Booth",
+    "description": "A soundproof booth where an audiologist tests hearing for the ENT clinic.",
+    "departmentId": "ent",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3000,
+    "costPerTile": 460,
+    "color": "#e3f2fd",
+    "floor": "vinyl",
+    "floorColor": "#e3f2fd",
+    "accent": "#1565c0",
+    "signName": "Audiology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "audiometry_booth",
+        "count": 1,
+        "label": "Sound booth"
+      },
+      {
+        "tag": "audiometer",
+        "count": 1,
+        "label": "Audiometer"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "audiometry_booth",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "audiometer",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Audiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "audiologist"
+          }
+        ],
+        "stationTag": "audiometer"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gynae_clinic",
+    "name": "Gynaecology Clinic",
+    "description": "A gynaecologist sees women with heavy periods, pelvic pain and abnormal smear results.",
+    "departmentId": "gynaecology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fce4ec",
+    "floor": "vinyl",
+    "floorColor": "#fce4ec",
+    "accent": "#ad1457",
+    "signName": "Gynaecology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Gynaecologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gynaecology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gynae_colposcopy",
+    "name": "Colposcopy Room",
+    "description": "A specialist nurse examines the cervix closely after an abnormal smear.",
+    "departmentId": "gynaecology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fce4ec",
+    "floor": "vinyl",
+    "floorColor": "#fce4ec",
+    "accent": "#ad1457",
+    "signName": "Colposcopy",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "colposcopy_chair",
+        "count": 1,
+        "label": "Examination chair"
+      },
+      {
+        "tag": "colposcope",
+        "count": 1,
+        "label": "Colposcope"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "colposcopy_chair",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "colposcope",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Colposcopy nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "gynaecology_nursing"
+          }
+        ],
+        "stationTag": "colposcope"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gynae_ward",
+    "name": "Gynaecology Ward",
+    "description": "Ward for women after gynaecological operations and emergencies such as ectopic pregnancy.",
+    "departmentId": "gynaecology",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#fce4ec",
+    "floor": "vinyl",
+    "floorColor": "#fce4ec",
+    "accent": "#ad1457",
+    "signName": "Gynae Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "gynaecology_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gynaecology"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gastro_clinic",
+    "name": "Gastroenterology Clinic",
+    "description": "A gastroenterologist sees patients with indigestion, bowel problems and liver disease.",
+    "departmentId": "gastroenterology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fff8e1",
+    "floor": "vinyl",
+    "floorColor": "#fff8e1",
+    "accent": "#8d6e00",
+    "signName": "Gastro",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Gastroenterologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gastroenterology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gastro_endoscopy",
+    "name": "Endoscopy Room",
+    "description": "Camera tests of the gullet, stomach and bowel. Gastroscopies and colonoscopies for clinic patients, and emergency endoscopy day and night for bleeding stomach ulcers.",
+    "departmentId": "gastroenterology",
+    "function": "endoscopy",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 30000,
+    "costPerTile": 900,
+    "color": "#fff8e1",
+    "floor": "vinyl",
+    "floorColor": "#fff8e1",
+    "accent": "#8d6e00",
+    "signName": "Endoscopy",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "endoscopy_trolley",
+        "count": 1,
+        "label": "Endoscopy trolley"
+      },
+      {
+        "tag": "endoscopy_stack",
+        "count": 1,
+        "label": "Endoscopy stack"
+      },
+      {
+        "tag": "patient_monitor",
+        "count": 1,
+        "label": "Patient monitor"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "endoscopy_trolley",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "endoscopy_stack",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "patient_monitor",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Endoscopist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gastroenterology"
+          }
+        ],
+        "stationTag": "endoscopy_trolley"
+      },
+      {
+        "label": "Endoscopy nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "endoscopy_nursing"
+          }
+        ],
+        "stationTag": "endoscopy_stack"
+      }
+    ]
+  },
+  {
+    "id": "onc_clinic",
+    "name": "Oncology Clinic",
+    "description": "An oncologist sees patients with cancer, plans their treatment and checks how they are doing between chemotherapy cycles.",
+    "departmentId": "oncology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#ede7f6",
+    "floor": "vinyl",
+    "floorColor": "#ede7f6",
+    "accent": "#4527a0",
+    "signName": "Oncology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Oncologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "oncology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "onc_chemo",
+    "name": "Chemotherapy Day Unit",
+    "description": "Reclining chairs where chemotherapy nurses give cancer treatment through a drip. Patients come for a cycle every few weeks.",
+    "departmentId": "oncology",
+    "function": "investigation",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 12000,
+    "costPerTile": 620,
+    "color": "#ede7f6",
+    "floor": "vinyl",
+    "floorColor": "#ede7f6",
+    "accent": "#4527a0",
+    "signName": "Chemo Unit",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "chemo_chair",
+        "count": 2,
+        "label": "Treatment chairs"
+      },
+      {
+        "tag": "infusion_pump",
+        "count": 1,
+        "label": "Infusion pumps"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "chemo_chair",
+        "count": 2,
+        "perTiles": 5,
+        "max": 8,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "infusion_pump",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Chemotherapy nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "oncology_nursing"
+          }
+        ],
+        "stationTag": "infusion_pump"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
   }
 ]

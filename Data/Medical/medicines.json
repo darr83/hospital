@@ -130,5 +130,35 @@
     "id": "tiotropium",
     "name": "Tiotropium inhaler",
     "unitCost": 3.0
+  },
+  {
+    "id": "omeprazole",
+    "name": "Omeprazole",
+    "unitCost": 0.6
+  },
+  {
+    "id": "tranexamic_acid",
+    "name": "Tranexamic acid",
+    "unitCost": 3
+  },
+  {
+    "id": "chemotherapy_regimen",
+    "name": "Chemotherapy regimen",
+    "unitCost": 420
+  },
+  {
+    "id": "ondansetron",
+    "name": "Ondansetron",
+    "unitCost": 0.9
+  },
+  {
+    "id": "nasal_pack",
+    "name": "Nasal pack",
+    "unitCost": 8
+  },
+  {
+    "id": "phenoxymethylpenicillin",
+    "name": "Penicillin V",
+    "unitCost": 0.5
   }
 ]

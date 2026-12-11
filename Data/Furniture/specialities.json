@@ -198,5 +198,176 @@
     ],
     "color": "#cfd8dc",
     "label": "Store"
+  },
+  {
+    "id": "audiometry_booth",
+    "name": "Sound Booth",
+    "category": "Equipment",
+    "width": 2,
+    "height": 2,
+    "cost": 9000,
+    "maintenancePerDay": 2,
+    "tags": [
+      "audiometry_booth"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "role": "user"
+      }
+    ],
+    "color": "#90caf9",
+    "label": "Booth"
+  },
+  {
+    "id": "audiometer",
+    "name": "Audiometer",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 4000,
+    "maintenancePerDay": 1,
+    "tags": [
+      "audiometer"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#1565c0",
+    "label": "Audio"
+  },
+  {
+    "id": "colposcopy_chair",
+    "name": "Gynaecology Examination Chair",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 5000,
+    "maintenancePerDay": 1,
+    "tags": [
+      "colposcopy_chair"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#f48fb1",
+    "label": "Chair"
+  },
+  {
+    "id": "colposcope",
+    "name": "Colposcope",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 12000,
+    "maintenancePerDay": 3,
+    "tags": [
+      "colposcope"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#ad1457",
+    "label": "Scope"
+  },
+  {
+    "id": "endoscopy_trolley",
+    "name": "Endoscopy Trolley",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 6000,
+    "maintenancePerDay": 2,
+    "tags": [
+      "endoscopy_trolley"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#ffe082",
+    "label": "Trolley"
+  },
+  {
+    "id": "endoscopy_stack",
+    "name": "Endoscopy Stack",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 60000,
+    "maintenancePerDay": 12,
+    "tags": [
+      "endoscopy_stack"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#8d6e00",
+    "label": "Scope"
+  },
+  {
+    "id": "chemo_chair",
+    "name": "Chemotherapy Chair",
+    "category": "Seating",
+    "width": 1,
+    "height": 1,
+    "cost": 1800,
+    "maintenancePerDay": 0.5,
+    "tags": [
+      "chemo_chair",
+      "seat"
+    ],
+    "blocking": false,
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#9575cd",
+    "label": "",
+    "comfort": 4
+  },
+  {
+    "id": "infusion_pump",
+    "name": "Infusion Pump Stand",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 3000,
+    "maintenancePerDay": 1,
+    "tags": [
+      "infusion_pump"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#4527a0",
+    "label": "Pump"
   }
 ]

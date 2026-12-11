@@ -82,13 +82,21 @@
     "id": "ent",
     "name": "ENT",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "ent",
+      "outpatients",
+      "surgery"
+    ]
   },
   {
     "id": "gynaecology",
     "name": "Gynaecology",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "gynaecology",
+      "outpatients",
+      "surgery"
+    ]
   },
   {
     "id": "obstetrics",
@@ -106,13 +114,19 @@
     "id": "gastroenterology",
     "name": "Gastroenterology",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "gastroenterology",
+      "outpatients"
+    ]
   },
   {
     "id": "oncology",
     "name": "Oncology",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "oncology",
+      "outpatients"
+    ]
   },
   {
     "id": "psychiatry",
@@ -218,13 +232,17 @@
     "id": "ent_nursing",
     "name": "ENT Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "ent"
+    ]
   },
   {
     "id": "gynaecology_nursing",
     "name": "Gynaecology Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "gynaecology"
+    ]
   },
   {
     "id": "maternity_nursing",
@@ -242,7 +260,9 @@
     "id": "oncology_nursing",
     "name": "Oncology Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "oncology"
+    ]
   },
   {
     "id": "mental_health_nursing",
@@ -277,7 +297,9 @@
     "id": "endoscopy_nursing",
     "name": "Endoscopy Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "gastroenterology"
+    ]
   },
   {
     "id": "outpatient_nursing",

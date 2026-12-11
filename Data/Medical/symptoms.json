@@ -252,5 +252,60 @@
     "name": "Shortened, turned-out leg",
     "kind": "finding",
     "icon": "sym_deformity"
+  },
+  {
+    "id": "nosebleed",
+    "name": "Nosebleed that won't stop",
+    "kind": "reported",
+    "icon": "sym_bleeding",
+    "urgency": 3
+  },
+  {
+    "id": "sore_throat",
+    "name": "Sore throat",
+    "kind": "reported",
+    "icon": "sym_cough",
+    "urgency": 4
+  },
+  {
+    "id": "swollen_tonsils",
+    "name": "Swollen tonsils with pus",
+    "kind": "finding",
+    "icon": "sym_swelling"
+  },
+  {
+    "id": "pelvic_pain",
+    "name": "Low tummy (pelvic) pain",
+    "kind": "reported",
+    "icon": "sym_tummy_pain",
+    "urgency": 2
+  },
+  {
+    "id": "vaginal_bleeding",
+    "name": "Vaginal bleeding",
+    "kind": "reported",
+    "icon": "sym_bleeding",
+    "urgency": 3
+  },
+  {
+    "id": "vomiting_blood",
+    "name": "Vomiting blood",
+    "kind": "reported",
+    "icon": "sym_vomiting",
+    "urgency": 2
+  },
+  {
+    "id": "black_stools",
+    "name": "Black, tarry stools",
+    "kind": "reported",
+    "icon": "sym_diarrhoea",
+    "urgency": 3
+  },
+  {
+    "id": "weight_loss",
+    "name": "Unexplained weight loss",
+    "kind": "reported",
+    "icon": "sym_weakness",
+    "urgency": 4
   }
 ]
