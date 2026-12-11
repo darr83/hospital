@@ -69,7 +69,40 @@ public sealed class PharmacySystem
         // A&E treats everything the hospital can diagnose.
         if (departmentId == "ae")
             treatments.AddRange(_sim.Clinical.UnlockedIllnesses().SelectMany(i => i.Treatments.Select(t => t.Id)).Where(_sim.Db.Treatments.ContainsKey));
-        return treatments.SelectMany(t => _sim.Db.Treatments[t].Medicines).Distinct().OrderBy(m => m);
+        var meds = treatments.SelectMany(t => _sim.Db.Treatments[t].Medicines).ToList();
+        // The wards hold what admitted patients are given on their drug rounds.
+        if (departmentId == "inpatient")
+            meds.AddRange(_sim.Clinical.UnlockedIllnesses().SelectMany(i => _sim.Inpatient.WardMedicines(i)));
+        return meds.Distinct().OrderBy(m => m);
+    }
+
+    /// <summary>
+    /// One dose for a patient on a ward drug round. Before the Pharmacy opens it comes from the emergency cupboard
+    /// at a premium; afterwards from ward stock, or not at all when the ward has run out (a missed dose).
+    /// </summary>
+    public bool UseWardDose(string departmentId, string medicineId)
+    {
+        var med = _sim.Db.Medicines[medicineId];
+        if (!Active)
+        {
+            _sim.Finance.Spend(FinanceCategory.Supplies, med.UnitCost * _sim.Db.Inpatient.CupboardMarkup, departmentId);
+            return true;
+        }
+        var ward = WardStock(departmentId);
+        if (ward.GetValueOrDefault(medicineId) <= 0)
+        {
+            _sim.State.Stats.MedicineShortages++;
+            int hour = (int)(Now / 3600);
+            if (_lastShortageAlertHour != hour)
+            {
+                _lastShortageAlertHour = hour;
+                _sim.Events.Publish(new AlertEvent($"{_sim.Db.Departments[departmentId].Name} ran out of {med.Name}: a dose was missed", AlertLevel.Warning));
+            }
+            return false;
+        }
+        ward[medicineId]--;
+        _sim.Finance.Recharge(med.UnitCost, "pharmacy", departmentId);
+        return true;
     }
 
     /// <summary>A stock level for one medicine: expensive, rarely used ones (clot-busters) are kept in small numbers.</summary>

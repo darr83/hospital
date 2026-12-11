@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BlueprintHospital.Sim.Core;
+using BlueprintHospital.Sim.Inpatient;
 using BlueprintHospital.Sim.World;
 
 namespace BlueprintHospital.Sim.Staff;
@@ -10,7 +11,8 @@ public enum TaskType
 {
     CheckIn, Triage, Handover, Assess, Stabilise, BloodDrawBedside, BloodDrawRoom, BedsideTest, ProcessSample, Diagnose, Treat,
     CollectDeceased, TransportDeceased, Clean,
-    ImagingScan, Dispense, CollectMedicines, DeliverMedicines, DispensePrescription
+    ImagingScan, Dispense, CollectMedicines, DeliverMedicines, DispensePrescription,
+    CollectForWard, WheelToWard, WardObs, WardMedication, WardRound, WardReview
 }
 
 public enum TaskState { Pending, StaffTravelling, InProgress }
@@ -92,6 +94,11 @@ public sealed class TaskSystem
         if (task == null) return;
         task.StaffId = 0;
         task.State = TaskState.Pending;
+        if (task.Type == TaskType.WheelToWard)
+        {
+            _sim.Inpatient.OnPorterPulledAway(task);
+            return;
+        }
         if (task.Type == TaskType.TransportDeceased)
         {
             // The porter was pulled away mid-journey: somebody else must come and collect the stretcher.
@@ -210,7 +217,8 @@ public sealed class TaskSystem
                 }
                 if (patient != null && patient.HasTarget) continue;
                 task.State = TaskState.InProgress;
-                if (task.Type is not (TaskType.Clean or TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription))
+                if (InpatientSystem.IsWardTask(task.Type)) _sim.Inpatient.OnTaskStarted(task, staff);
+                else if (task.Type is not (TaskType.Clean or TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription))
                     _sim.AEFlow.OnTaskStarted(task, staff);
             }
             else
@@ -223,6 +231,7 @@ public sealed class TaskSystem
                 // Exhausted staff are short with people, and patients notice.
                 if (staff.Fatigue >= 75 && _sim.PatientById(task.PatientId) is { } seen) seen.SatisfactionAdjust -= 3;
                 if (task.Type == TaskType.Clean) _sim.Amenities.OnCleaned(task);
+                else if (InpatientSystem.IsWardTask(task.Type)) _sim.Inpatient.OnTaskCompleted(task, staff);
                 else if (task.Type is TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription)
                     _sim.Pharmacy.OnTaskCompleted(task, staff);
                 else _sim.AEFlow.OnTaskCompleted(task, staff);

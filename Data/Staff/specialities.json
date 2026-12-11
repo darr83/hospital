@@ -11,7 +11,9 @@
   "id": "general_medicine",
   "name": "General Medicine",
   "kind": "doctor",
-  "departments": []
+  "departments": [
+   "inpatient"
+  ]
  },
  {
   "id": "general_surgery",
@@ -129,7 +131,9 @@
   "id": "general_ward_nursing",
   "name": "General Ward Nursing",
   "kind": "nurse",
-  "departments": []
+  "departments": [
+   "inpatient"
+  ]
  },
  {
   "id": "surgical_nursing",

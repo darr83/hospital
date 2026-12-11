@@ -24,7 +24,8 @@
   "allowedRooms": [
    "shared_toilet_male",
    "shared_toilet_female",
-   "shared_toilet_accessible"
+   "shared_toilet_accessible",
+   "ward_bathroom"
   ]
  },
  {

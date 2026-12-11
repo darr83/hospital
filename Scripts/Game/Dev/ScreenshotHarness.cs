@@ -490,6 +490,61 @@ public partial class ScreenshotHarness : Node
         await Shot("phase6_departments_pharmacy");
         hud.CloseWindow();
 
+        // ---- Phase 7: inpatient wards.
+        foreach (string line in DemoHospital.BuildInpatient(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffInpatient(sim);
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Inpatient Wards");
+        GD.Print("input check: bar Inpatient -> tool=", hud.BuildTool);
+        root.Camera.CentreOn(122, 129);
+        await Frames(10);
+        await Shot("phase7_build_bar_wards");
+        await Click("Play");
+        // A porter wheeling a patient up to the ward.
+        Patient? wheeled = null;
+        for (int i = 0; i < 1440 && wheeled == null; i++)
+        {
+            sim.RunMinutes(1);
+            wheeled = sim.State.Patients.FirstOrDefault(p => p.State == PatientState.ToWard && p.CarriedById != 0);
+        }
+        GD.Print("phase7: patient wheeled to ward=", wheeled != null, ", admissions ", sim.State.Stats.Admissions);
+        if (wheeled != null)
+        {
+            root.Camera.CentreOn(wheeled.X, wheeled.Y);
+            root.Camera.Zoom = new Vector2(2.6f, 2.6f);
+            await Frames(30);
+            await Shot("phase7_porter_wheels_patient_up");
+        }
+        // Into the next morning's ward round.
+        for (int i = 0; i < 2 * 1440 && !(sim.Clock.Hour == 10 && sim.State.Patients.Count(p => p.State == PatientState.OnWard) >= 6); i++) sim.RunMinutes(1);
+        BlueprintHospital.Sim.Staff.StaffMember? rounding = null;
+        for (int i = 0; i < 180 && rounding == null; i++)
+        {
+            sim.RunMinutes(1);
+            rounding = sim.State.Staff.FirstOrDefault(s => sim.Tasks.ById(s.TaskId) is { Type: BlueprintHospital.Sim.Staff.TaskType.WardRound, State: BlueprintHospital.Sim.Staff.TaskState.InProgress });
+        }
+        GD.Print("phase7: ward round in progress=", rounding != null, ", on ward ", sim.State.Patients.Count(p => p.State == PatientState.OnWard));
+        root.Camera.CentreOn(121, 130.5f);
+        root.Camera.Zoom = new Vector2(1.7f, 1.7f);
+        await Frames(30);
+        await Shot("phase7_wards");
+        if (rounding != null) root.Camera.CentreOn(rounding.X, rounding.Y);
+        else root.Camera.CentreOn(116.5f, 133);
+        root.Camera.Zoom = new Vector2(2.8f, 2.8f);
+        await Frames(30);
+        await Shot("phase7_ward_round");
+        root.Camera.CentreOn(126, 131.5f);
+        await Frames(20);
+        await Shot("phase7_side_rooms_and_bathroom");
+        root.Camera.Zoom = Vector2.One;
+        var inpatient = sim.State.Patients.Where(p => p.State == PatientState.OnWard).OrderByDescending(p => p.RecoveryProgress).FirstOrDefault();
+        if (inpatient != null) { hud.ShowPatient(inpatient.Id); await Frames(30); await Shot("phase7_patient_inpatient_stay"); hud.CloseRight(); }
+        hud.ShowDepartment("inpatient");
+        await Frames(30);
+        await Shot("phase7_departments_wards");
+        hud.CloseWindow();
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

@@ -171,6 +171,15 @@ public partial class PatientsWindow : GameWindow
         sb.Append($"Now: [b]{AEFlowSystem.StateText(p.State)}[/b] ({_sim.LocationName(p)})\n");
         var conditionColor = p.Condition < 30 ? Ui.Bad : p.Condition < 60 ? Ui.Warn : Ui.Good;
         sb.Append($"Condition: {Ui.Bar(p.Condition / 100.0, conditionColor)} {p.Condition:F0}/100\n\n");
+        var stay = _sim.Inpatient.PatientLines(p);
+        if (stay.Count > 0)
+        {
+            sb.Append("[b]Inpatient stay[/b]\n");
+            if (p.AdmittedAt > 0)
+                sb.Append($"{Ui.Bar(p.RecoveryProgress / 100.0, Ui.Good)} ");
+            foreach (var line in stay) sb.Append(line + "\n");
+            sb.Append("\n");
+        }
 
         sb.Append("[b]Symptoms and findings[/b]\n");
         sb.Append(p.KnownSymptoms.Count == 0

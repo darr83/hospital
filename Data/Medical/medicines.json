@@ -85,5 +85,20 @@
   "id": "tamsulosin",
   "name": "Tamsulosin",
   "unitCost": 2.0
+ },
+ {
+  "id": "clopidogrel",
+  "name": "Clopidogrel",
+  "unitCost": 1.0
+ },
+ {
+  "id": "atorvastatin",
+  "name": "Atorvastatin",
+  "unitCost": 0.5
+ },
+ {
+  "id": "enoxaparin",
+  "name": "Enoxaparin",
+  "unitCost": 4.0
  }
 ]

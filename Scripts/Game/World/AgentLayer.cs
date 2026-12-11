@@ -102,6 +102,17 @@ public partial class AgentLayer : Node2D
         var (deg, walk) = Facing(p);
         var skin = PersonArt.SkinFor(p.Id);
         var hair = PersonArt.HairFor(p.Id);
+        if (p.CarriedById != 0 && p.State == PatientState.ToWard)
+        {
+            // Wheeled up to the ward on a bed, just ahead of the porter.
+            _p.At(p.X - 1.1f, p.Y, 90, () =>
+            {
+                FurnitureArt.Bed(_p, 0.9f, 1.9f, new Color("#5fa8d3"), new Color("#8a9aaa"));
+                PersonArt.InBed(_p, 1.9f, skin, hair, new Color("#cfe0f0"));
+            });
+            _p.Reset();
+            return;
+        }
         var furniture = p.HasTarget ? null : _sim.FurnitureById(p.FurnitureId != 0 ? p.FurnitureId : p.TreatmentFurnitureId);
         var fdef = furniture == null ? null : _sim.Db.Furniture[furniture.DefId];
         bool onIt = furniture != null && fdef != null && FurnitureGeometry.Footprint(fdef, furniture.X, furniture.Y, furniture.Rotation).Contains(p.Tile);

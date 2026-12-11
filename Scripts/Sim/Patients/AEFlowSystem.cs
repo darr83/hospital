@@ -35,14 +35,14 @@ public sealed class AEFlowSystem
         ProcessLab();
     }
 
-    private void SetState(Patient p, PatientState state)
+    internal void SetState(Patient p, PatientState state)
     {
         if (p.State == state) return;
         p.State = state;
         p.StateSince = Now;
     }
 
-    private void Log(Patient p, string text) => p.History.Add(new HistoryEntry { Time = Now, Text = text });
+    internal void Log(Patient p, string text) => p.History.Add(new HistoryEntry { Time = Now, Text = text });
 
     private void UpdatePatient(Patient p)
     {
@@ -50,6 +50,7 @@ public sealed class AEFlowSystem
         {
             // The bed was removed or the room demolished: back to the queue, keeping the notes so far.
             _sim.Tasks.CancelForPatient(p.Id);
+            _sim.Inpatient.ReleaseReservation(p);
             p.TaskId = 0;
             p.TreatmentFurnitureId = 0;
             p.RoomId = 0;
@@ -118,7 +119,7 @@ public sealed class AEFlowSystem
         }
     }
 
-    private static bool IsOnBedState(PatientState s) => s >= PatientState.AwaitingAssessment && s <= PatientState.Observation;
+    private static bool IsOnBedState(PatientState s) => s >= PatientState.AwaitingAssessment && s <= PatientState.AwaitingBed;
 
     private void RequireTask(Patient p, PatientState fallback)
     {
@@ -147,21 +148,21 @@ public sealed class AEFlowSystem
         return f != null && Def(f).Tags.Contains("handover_space");
     }
 
-    private void ReleaseSpot(Patient p)
+    internal void ReleaseSpot(Patient p)
     {
         var f = _sim.FurnitureById(p.FurnitureId);
         if (f != null && f.OccupantId == p.Id) f.OccupantId = 0;
         p.FurnitureId = 0;
     }
 
-    private void ReleaseBed(Patient p)
+    internal void ReleaseBed(Patient p)
     {
         var f = _sim.FurnitureById(p.TreatmentFurnitureId);
         if (f != null && f.OccupantId == p.Id) f.OccupantId = 0;
         p.TreatmentFurnitureId = 0;
     }
 
-    private void HopOnto(Patient p, FurnitureInstance f)
+    internal void HopOnto(Patient p, FurnitureInstance f)
     {
         var (w, h) = FurnitureGeometry.Size(Def(f), f.Rotation);
         _sim.Movement.Stop(p);
@@ -173,7 +174,7 @@ public sealed class AEFlowSystem
     /// Sends a patient walking. Somebody lying on a bed or trolley first gets up onto the tile beside it,
     /// because the bed itself may be boxed in by the wall and other furniture.
     /// </summary>
-    private bool Walk(Patient p, TilePos goal)
+    internal bool Walk(Patient p, TilePos goal)
     {
         if (_sim.Grid.InBounds(p.Tile.X, p.Tile.Y))
         {
@@ -184,7 +185,7 @@ public sealed class AEFlowSystem
         return _sim.Movement.MoveTo(p, goal);
     }
 
-    private TilePos BedsideTile(FurnitureInstance bed) =>
+    internal TilePos BedsideTile(FurnitureInstance bed) =>
         FurnitureGeometry.AccessTile(Def(bed), bed, "staff") ?? new TilePos(bed.X, bed.Y);
 
     // ---------------------------------------------------------------- reception
@@ -907,9 +908,16 @@ public sealed class AEFlowSystem
 
         if (diagnosed.Disposition is "admit" or "surgery" || p.Condition < 50)
         {
+            bool surgery = diagnosed.Disposition == "surgery";
+            if (!surgery && _sim.Inpatient.CanAdmit)
+            {
+                _sim.Inpatient.RequestBed(p);
+                return;
+            }
             // Until wards and theatres exist, patients who need them are stabilised and transferred to another hospital.
-            string why = diagnosed.Disposition == "surgery" ? "needs surgery" : "needs admitting";
-            Log(p, $"{char.ToUpper(why[0]) + why[1..]}: transferred to another hospital (this hospital has no {(diagnosed.Disposition == "surgery" ? "theatres" : "inpatient beds")} yet)");
+            string why = surgery ? "needs surgery" : "needs admitting";
+            string lacking = surgery ? "no theatres yet" : _sim.Departments.IsUnlocked("inpatient") ? "its wards are not open" : "no inpatient beds yet";
+            Log(p, $"{char.ToUpper(why[0]) + why[1..]}: transferred to another hospital (this hospital has {lacking})");
             _sim.State.Stats.TransferredOut++;
             _sim.Events.Publish(new PatientMedicalEvent(p.Id, MedicalEventKind.PatientTransferredOut, why));
             Finish(p, PatientOutcome.TransferredOut, paid: true);
@@ -942,14 +950,21 @@ public sealed class AEFlowSystem
         Finish(p, PatientOutcome.TransferredOut, paid: false);
     }
 
-    private void Finish(Patient p, PatientOutcome outcome, bool paid)
+    /// <summary>Pays A&amp;E for the attendance (or records it as lost or unpaid). Done once, at admission for inpatients.</summary>
+    internal void ChargeAttendance(Patient p, bool paid)
     {
-        p.Outcome = outcome;
+        p.AttendanceCharged = true;
         int category = p.TriageCategory == 0 ? 4 : p.TriageCategory;
         double tariff = _sim.Db.Settings.TariffByCategory[category - 1];
         if (!paid) _sim.State.Finance.LostToTransfers += tariff;
         else if (p.IsBounceBack) _sim.State.Finance.UnpaidRepeatAttendances += tariff; // repeat attendances are not paid for
         else _sim.Finance.Earn(FinanceCategory.EmergencyActivity, tariff, Dept);
+    }
+
+    internal void Finish(Patient p, PatientOutcome outcome, bool paid)
+    {
+        p.Outcome = outcome;
+        if (!p.AttendanceCharged) ChargeAttendance(p, paid);
 
         p.Satisfaction = _sim.Outcomes.FinalSatisfaction(p);
         _sim.State.Stats.Treated++;
@@ -964,6 +979,8 @@ public sealed class AEFlowSystem
     private void StartLeaving(Patient p)
     {
         _sim.Tasks.CancelForPatient(p.Id);
+        _sim.Inpatient.ReleaseReservation(p);
+        _sim.Inpatient.EndBathroomTrip(p);
         p.TaskId = 0;
         ReleaseSpot(p);
         ReleaseBed(p);
@@ -1036,7 +1053,11 @@ public sealed class AEFlowSystem
 
     public void OnPatientDied(Patient p)
     {
+        if (Inpatient.InpatientSystem.IsWardState(p.State)) _sim.State.Stats.WardDeaths++;
         _sim.Tasks.CancelForPatient(p.Id);
+        _sim.Inpatient.ReleaseReservation(p);
+        _sim.Inpatient.EndBathroomTrip(p);
+        p.CarriedById = 0;
         p.TaskId = 0;
         _sim.Movement.Stop(p);
         _sim.State.LabOrders.RemoveAll(o => o.PatientId == p.Id);
@@ -1313,8 +1334,14 @@ public sealed class AEFlowSystem
         PatientState.AwaitingTreatment => "Waiting for treatment",
         PatientState.BeingTreated => "Being treated",
         PatientState.Observation => "Under observation",
+        PatientState.AwaitingBed => "Admitted: waiting for a ward bed",
+        PatientState.ToWard => "Going up to the ward",
+        PatientState.OnWard => "On the ward",
+        PatientState.WardTrip => "Using the ward bathroom",
+        PatientState.ReturningToWardBed => "Returning to their ward bed",
         PatientState.Deceased => "Died: awaiting a porter",
         PatientState.BeingRemoved => "Being taken away by a porter",
-        _ => "Leaving"
+        PatientState.Leaving => "Leaving",
+        _ => s.ToString()
     };
 }

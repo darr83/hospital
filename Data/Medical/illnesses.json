@@ -107,7 +107,13 @@
   "recoveryDays": 3,
   "observationMinutes": 240,
   "disposition": "discharge",
-  "unlock": "ae"
+  "unlock": "ae",
+  "ward": {
+   "days": 0.75,
+   "medicines": [
+    "paracetamol"
+   ]
+  }
  },
  {
   "id": "laceration",
@@ -216,7 +222,14 @@
   "unlock": "ae",
   "takeHome": [
    "amoxicillin"
-  ]
+  ],
+  "ward": {
+   "days": 1.5,
+   "medicines": [
+    "amoxicillin",
+    "paracetamol"
+   ]
+  }
  },
  {
   "id": "heart_attack",
@@ -273,7 +286,21 @@
   "observationMinutes": 30,
   "disposition": "admit",
   "complications": [],
-  "unlock": "ae"
+  "unlock": "ae",
+  "ward": {
+   "days": 2,
+   "medicines": [
+    "aspirin",
+    "clopidogrel",
+    "atorvastatin"
+   ]
+  },
+  "takeHome": [
+   "aspirin",
+   "clopidogrel",
+   "atorvastatin",
+   "gtn"
+  ]
  },
  {
   "id": "angina",
@@ -329,7 +356,15 @@
   "unlock": "ae",
   "takeHome": [
    "gtn"
-  ]
+  ],
+  "ward": {
+   "days": 1,
+   "medicines": [
+    "aspirin",
+    "gtn",
+    "atorvastatin"
+   ]
+  }
  },
  {
   "id": "appendicitis",
@@ -450,7 +485,15 @@
   "recoveryDays": 3,
   "observationMinutes": 30,
   "disposition": "discharge",
-  "unlock": "ae"
+  "unlock": "ae",
+  "ward": {
+   "days": 1,
+   "medicines": [
+    "saline",
+    "antiemetic"
+   ],
+   "isolation": true
+  }
  },
  {
   "id": "migraine",
@@ -506,7 +549,14 @@
   "recoveryDays": 1,
   "observationMinutes": 30,
   "disposition": "discharge",
-  "unlock": "ae"
+  "unlock": "ae",
+  "ward": {
+   "days": 0.5,
+   "medicines": [
+    "paracetamol",
+    "antiemetic"
+   ]
+  }
  },
  {
   "id": "asthma_attack",
@@ -567,7 +617,14 @@
   "takeHome": [
    "prednisolone",
    "salbutamol"
-  ]
+  ],
+  "ward": {
+   "days": 1,
+   "medicines": [
+    "salbutamol",
+    "prednisolone"
+   ]
+  }
  },
  {
   "id": "fractured_ankle",
@@ -742,7 +799,17 @@
   "observationMinutes": 30,
   "disposition": "admit",
   "complications": [],
-  "unlock": "radiology"
+  "unlock": "radiology",
+  "ward": {
+   "days": 2.5,
+   "medicines": [
+    "iv_antibiotic",
+    "paracetamol"
+   ]
+  },
+  "takeHome": [
+   "amoxicillin"
+  ]
  },
  {
   "id": "stroke",
@@ -798,7 +865,19 @@
   "observationMinutes": 60,
   "disposition": "admit",
   "complications": [],
-  "unlock": "radiology"
+  "unlock": "radiology",
+  "ward": {
+   "days": 4,
+   "medicines": [
+    "aspirin",
+    "atorvastatin",
+    "enoxaparin"
+   ]
+  },
+  "takeHome": [
+   "clopidogrel",
+   "atorvastatin"
+  ]
  },
  {
   "id": "kidney_stone",
@@ -864,6 +943,13 @@
    "codeine",
    "tamsulosin"
   ],
-  "unlock": "radiology"
+  "unlock": "radiology",
+  "ward": {
+   "days": 1,
+   "medicines": [
+    "codeine",
+    "saline"
+   ]
+  }
  }
 ]

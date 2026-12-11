@@ -160,4 +160,45 @@ public static class DemoHospital
         Hire("day", "porter", "standard", "");
         sim.Assignment.AutoAssignAll();
     }
+    /// <summary>Inpatient wards on an extended corridor east of the Pharmacy. Unlocks the department first.</summary>
+    public static List<string> BuildInpatient(Simulation sim, string quality = "standard", bool sideRoomsOnly = false)
+    {
+        var log = new List<string>();
+        sim.Departments.Unlock("inpatient");
+        if (sim.State.Finance.Balance < 1_000_000) sim.State.Finance.Balance = 1_000_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 125, 128, 10, 2);
+        Room("ward_general", 112, 130, 9, 6);
+        Room("ward_side_room", 121, 130, 3, 4);
+        Room("ward_side_room", 124, 130, 3, 4);
+        Room("ward_bathroom", 127, 130, 3, 3);
+        if (!sideRoomsOnly) Room("ward_general", 125, 122, 9, 6);
+        return log;
+    }
+
+    public static void StaffInpatient(Simulation sim)
+    {
+        void Hire(string shift, string role, string grade, string speciality)
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, speciality);
+            if (s != null) s.Shift = shift;
+        }
+        foreach (var shift in new[] { "day", "night" })
+        {
+            bool day = shift == "day";
+            Hire(shift, "nurse", "senior_nurse", "general_ward_nursing");
+            Hire(shift, "nurse", "registered_nurse", "general_ward_nursing");
+            if (day) Hire(shift, "nurse", "registered_nurse", "general_ward_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "general_medicine");
+            Hire(shift, "porter", "standard", "");
+        }
+        Hire("day", "cleaner", "standard", "");
+        sim.Assignment.AutoAssignAll();
+    }
 }

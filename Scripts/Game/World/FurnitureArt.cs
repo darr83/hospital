@@ -49,6 +49,12 @@ public static class FurnitureArt
                 case "supply_trolley": Trolley(p, 0.7f, 0.5f, H("#e5eaef")); break;
                 case "medicine_cabinet": MedCabinet(p, w, h); break;
                 case "toilet": Toilet(p); break;
+                case "ward_bed": Bed(p, w, h, H("#5fa8d3"), H("#8a9aaa")); WardCurtain(p, w, h); break;
+                case "bedside_locker": Locker(p); break;
+                case "visitor_chair": Chair(p, 0, 0, 0, H("#7d9fb5")); break;
+                case "nurses_station": NursesStation(p, w, h); break;
+                case "medicine_trolley": MedTrolley(p); break;
+                case "shower": Shower(p); break;
                 case "xray_table": XrayTable(p, w, h); break;
                 case "lead_screen": LeadScreen(p); break;
                 case "ct_scanner": Scanner(p, w, h, 0.62f, H("#eef1f4"), H("#5c6bc0")); break;
@@ -332,6 +338,61 @@ public static class FurnitureArt
         p.R(-0.04f, -0.13f, 0.08f, 0.26f, 0, H("#2e7d32"), 0, false);
         p.R(-0.13f, -0.04f, 0.26f, 0.08f, 0, H("#2e7d32"), 0, false);
         p.R(w / 2 - 0.22f, -0.05f, 0.04f, 0.1f, 0.01f, H("#8a8f98"), 0, false);
+    }
+
+    // ---------------------------------------------------------------- wards
+
+    /// <summary>A privacy curtain rail around the bed, drawn as a light dashed outline.</summary>
+    private static void WardCurtain(Painter p, float w, float h)
+    {
+        var rail = new Color(0.42f, 0.56f, 0.68f, 0.55f);
+        float x0 = -w / 2 + 0.02f, x1 = w / 2 - 0.02f, y0 = -h / 2 + 0.02f, y1 = h / 2 - 0.02f;
+        for (float y = y0; y < y1; y += 0.16f)
+        {
+            p.L(x0, y, x0, Math.Min(y1, y + 0.09f), rail, 0.025f);
+            p.L(x1, y, x1, Math.Min(y1, y + 0.09f), rail, 0.025f);
+        }
+        p.R(x0 - 0.02f, y0 - 0.02f, 0.1f, 0.05f, 0.02f, H("#c8a2c8"), 0, false); // curtain bunched at the head
+        p.R(x1 - 0.08f, y0 - 0.02f, 0.1f, 0.05f, 0.02f, H("#c8a2c8"), 0, false);
+    }
+
+    private static void Locker(Painter p)
+    {
+        p.R(-0.32f, -0.32f, 0.64f, 0.64f, 0.05f, H("#d8c3a0"), 5);
+        p.R(-0.26f, -0.26f, 0.52f, 0.24f, 0.03f, H("#e9dcc2"));
+        p.R(-0.08f, 0.08f, 0.16f, 0.04f, 0.01f, H("#7a6a55"), 0, false);
+        p.C(0.12f, -0.14f, 0.07f, H("#90caf9")); // water jug
+        p.R(-0.2f, -0.2f, 0.14f, 0.1f, 0.02f, Colors.White, 0, false); // get-well card
+    }
+
+    private static void NursesStation(Painter p, float w, float h)
+    {
+        var top = H("#e7edf2");
+        p.R(-w / 2 + 0.06f, -h / 2 + 0.08f, w - 0.12f, h - 0.24f, 0.08f, top, 6);
+        p.R(-w / 2 + 0.06f, -h / 2 + 0.08f, w - 0.12f, 0.1f, 0.05f, H("#2e86ab"));
+        p.At(-w / 4, 0.02f, 180, () => Workstation(p));
+        Papers(p, w / 4, 0.02f, 4);
+        p.C(w / 4 + 0.22f, -0.12f, 0.06f, H("#e53935")); // call bell panel light
+        Chair(p, -w / 4, h / 2 - 0.02f, 180, H("#30353d"), false);
+    }
+
+    private static void MedTrolley(Painter p)
+    {
+        p.R(-0.34f, -0.3f, 0.68f, 0.6f, 0.05f, H("#4f8a6b"), 5);
+        p.R(-0.3f, -0.26f, 0.6f, 0.2f, 0.03f, H("#6fae8b"));
+        for (int i = 0; i < 3; i++) p.R(-0.26f + i * 0.18f, 0.0f, 0.14f, 0.2f, 0.02f, H("#e8f3ec"), 0, false);
+        p.R(-0.04f, -0.22f, 0.08f, 0.12f, 0.02f, H("#ffd54a"), 0, false); // lock
+    }
+
+    /// <summary>Shower tray seen from above, with the head on the wall at the top and a curtain at the front.</summary>
+    private static void Shower(Painter p)
+    {
+        p.R(-0.44f, -0.44f, 0.88f, 0.86f, 0.06f, H("#dbe9f0"), 4);
+        p.R(-0.38f, -0.38f, 0.76f, 0.74f, 0.05f, H("#eef6fa"));
+        p.C(0, 0.0f, 0.06f, H("#9aa6b2"));
+        p.R(-0.06f, -0.44f, 0.12f, 0.08f, 0.02f, H("#b0bec5"), 0, false);
+        p.C(0, -0.32f, 0.08f, H("#cfd8dc"));
+        for (float x = -0.42f; x < 0.42f; x += 0.12f) p.R(x, 0.36f, 0.08f, 0.06f, 0.02f, H("#7fb3d5"), 0, false);
     }
 
     // ---------------------------------------------------------------- shared facilities

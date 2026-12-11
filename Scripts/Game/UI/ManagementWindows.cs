@@ -239,10 +239,34 @@ public partial class DepartmentsWindow : GameWindow
             }
             sb.Append("[/table]\n");
         }
+        if (dept.Id == "inpatient" && report.Unlocked)
+        {
+            sb.Append("\n[b]Beds[/b]\n");
+            foreach (var line in _sim.Inpatient.Summary()) sb.Append(line + "\n");
+            var beds = _sim.Inpatient.Beds();
+            if (beds.Count > 0)
+            {
+                sb.Append("\n[table=4][cell][b]Bed[/b]   [/cell][cell][b]Patient[/b]   [/cell][cell][b]Diagnosis[/b]   [/cell][cell][b]Recovery[/b][/cell]");
+                int n = 0;
+                foreach (var b in beds.OrderBy(b => b.Room.Id).ThenBy(b => b.Bed.Id))
+                {
+                    n++;
+                    string where = $"{_sim.Db.Rooms[b.Room.DefId].Name} {n}";
+                    if (b.Patient == null) { sb.Append($"[cell]{where}   [/cell][cell][color={Ui.Hex(Ui.Good)}]free[/color][/cell][cell][/cell][cell][/cell]"); continue; }
+                    var pt = b.Patient;
+                    string dx = _sim.Db.Illnesses.TryGetValue(pt.DiagnosisIllnessId, out var ill) ? ill.Name : "";
+                    string rec = b.Reserved ? "on the way up" : $"{Ui.Bar(pt.RecoveryProgress / 100.0, Ui.Good, 10)} {pt.RecoveryProgress:0}%";
+                    sb.Append($"[cell]{where}   [/cell][cell]{pt.Name}   [/cell][cell]{dx}   [/cell][cell]{rec}[/cell]");
+                }
+                sb.Append("[/table]\n");
+            }
+        }
         if (dept.Id == "ae")
         {
             var st = _sim.State.Stats;
             sb.Append($"\n[b]Today[/b]: {st.ArrivalsToday} arrivals, {st.TreatedToday} completed care. Demand ×{_sim.Arrivals.DemandMultiplier:0.00} from reputation.\n");
+            int waitingBed = _sim.Inpatient.WaitingForBed.Count();
+            if (waitingBed > 0) sb.Append($"[color={Ui.Hex(Ui.Warn)}]{waitingBed} admitted patient{(waitingBed == 1 ? " is" : "s are")} waiting on A&E beds for a ward bed.[/color]\n");
         }
         string text = sb.ToString();
         if (_text.Text != text) _text.Text = text;

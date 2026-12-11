@@ -27,6 +27,7 @@ public sealed class GameDatabase
     public StaffingSettings Staffing { get; private set; } = new();
     public SharedFacilitySettings SharedFacilities { get; private set; } = new();
     public PharmacySettings Pharmacy { get; private set; } = new();
+    public InpatientSettings Inpatient { get; private set; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
     public List<QualityLevelDefinition> QualityOrdered { get; } = new();
     public Dictionary<string, FurnitureDefinition> Furniture { get; } = new();
@@ -56,6 +57,7 @@ public sealed class GameDatabase
         db.Names = LoadSingle<NameLists>(source, "Settings", "names.json", problems) ?? new NameLists();
         db.Staffing = LoadSingle<StaffingSettings>(source, "Settings", "staffing.json", problems) ?? new StaffingSettings();
         db.Pharmacy = LoadSingle<PharmacySettings>(source, "Settings", "pharmacy.json", problems) ?? new PharmacySettings();
+        db.Inpatient = LoadSingle<InpatientSettings>(source, "Settings", "inpatient.json", problems) ?? new InpatientSettings();
         db.SharedFacilities = LoadSingle<SharedFacilitySettings>(source, "Settings", "shared_facilities.json", problems) ?? new SharedFacilitySettings();
         foreach (var q in LoadSingle<List<QualityLevelDefinition>>(source, "Settings", "quality_levels.json", problems) ?? new())
         {
@@ -263,6 +265,8 @@ public sealed class GameDatabase
             if (!Departments.ContainsKey(i.Unlock)) problems.Add($"{where}: unknown unlock department '{i.Unlock}'");
             foreach (var m in i.TakeHome)
                 if (!Medicines.ContainsKey(m)) problems.Add($"{where}: unknown take-home medicine '{m}'");
+            foreach (var m in i.Ward?.Medicines ?? new List<string>())
+                if (!Medicines.ContainsKey(m)) problems.Add($"{where}: unknown ward medicine '{m}'");
         }
     }
 

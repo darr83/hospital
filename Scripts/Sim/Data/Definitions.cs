@@ -348,6 +348,17 @@ public sealed class IllnessDefinition
     public List<string> TakeHome { get; set; } = new();
     public List<IllnessComplication> Complications { get; set; } = new();
     public string Unlock { get; set; } = "";
+    /// <summary>How an admitted patient is cared for on the ward. Null: one day, on the illness's own medicines.</summary>
+    public WardStay? Ward { get; set; }
+}
+
+/// <summary>An illness's inpatient stay: typical length, the medicines given on the ward, and isolation.</summary>
+public sealed class WardStay
+{
+    public double Days { get; set; } = 1;
+    public List<string> Medicines { get; set; } = new();
+    /// <summary>Infectious: goes in a side room when one is free.</summary>
+    public bool Isolation { get; set; }
 }
 
 public sealed class DepartmentDefinition
@@ -434,6 +445,33 @@ public sealed class MedicineDefinition
     public double UnitCost { get; set; }
     /// <summary>Share of the usual stock levels kept (expensive, rarely used medicines keep fewer).</summary>
     public double StockFactor { get; set; } = 1;
+}
+
+/// <summary>Ward care and inpatient money (Settings/inpatient.json).</summary>
+public sealed class InpatientSettings
+{
+    public double ObsEveryHours { get; set; } = 4;
+    public int ObsMinutes { get; set; } = 6;
+    public double DoseEveryHours { get; set; } = 6;
+    public int DoseMinutes { get; set; } = 4;
+    public int WardRoundStartHour { get; set; } = 9;
+    public int WardRoundEndHour { get; set; } = 13;
+    public int WardRoundMinutes { get; set; } = 8;
+    public int ReviewMinutes { get; set; } = 15;
+    /// <summary>Below this condition the nurse calls a doctor to review the patient.</summary>
+    public double EscalateBelowCondition { get; set; } = 35;
+    public Dictionary<string, double> SeverityDays { get; set; } = new() { ["mild"] = 0.7, ["moderate"] = 1, ["severe"] = 1.4 };
+    public double AdmissionTariff { get; set; } = 900;
+    public double BedDayTariff { get; set; } = 420;
+    public double BedWaitAlertHours { get; set; } = 4;
+    public double BedWaitTransferHours { get; set; } = 12;
+    public double BathroomEveryHoursMin { get; set; } = 4;
+    public double BathroomEveryHoursMax { get; set; } = 8;
+    public int ToiletMinutes { get; set; } = 6;
+    public int ShowerMinutes { get; set; } = 14;
+    public double NoBathroomSatisfactionPenalty { get; set; } = 2;
+    /// <summary>Cost multiplier for a ward dose taken from the emergency cupboard before the Pharmacy opens.</summary>
+    public double CupboardMarkup { get; set; } = 3;
 }
 
 /// <summary>Pharmacy stock and dispensing tuning (Settings/pharmacy.json).</summary>

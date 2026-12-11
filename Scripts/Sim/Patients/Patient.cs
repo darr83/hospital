@@ -18,7 +18,11 @@ public enum PatientState
     AwaitingDecision, Stabilising,
     ToBloodRoom, BloodDraw, ToImaging, Imaging, ReturningToBed, BedsideTest, AwaitingResults,
     AwaitingDiagnosis, AwaitingTreatment, BeingTreated, Observation,
+    /// <summary>Admitted, still on the A&amp;E bed until a ward bed is free.</summary>
+    AwaitingBed,
     // ---- ... to here
+    // ---- on the ward (InpatientSystem)
+    ToWard, OnWard, WardTrip, ReturningToWardBed,
     Leaving, Deceased, BeingRemoved
 }
 
@@ -135,6 +139,28 @@ public sealed class Patient : Agent
     public int PrescriptionStage { get; set; }
     public long PrescriptionSince { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public bool OnErrand => Errand != "";
+
+    // ---- inpatient stay (InpatientSystem)
+    /// <summary>True once the A&amp;E attendance has been paid for (at admission), so discharge does not pay it again.</summary>
+    public bool AttendanceCharged { get; set; }
+    /// <summary>Ward bed reserved while the patient waits in A&amp;E or is on the way up.</summary>
+    public int WardBedId { get; set; }
+    public long BedRequestedAt { get; set; }
+    public bool BedWaitAlerted { get; set; }
+    public long AdmittedAt { get; set; }
+    /// <summary>0 to 100: ready for discharge at 100, confirmed on the next ward round.</summary>
+    public double RecoveryProgress { get; set; }
+    public double WardDaysNeeded { get; set; }
+    public long LastObsAt { get; set; }
+    public long LastDoseAt { get; set; }
+    public int LastWardRoundDay { get; set; } = -1;
+    public long LastWardRoundAt { get; set; }
+    public int DosesGiven { get; set; }
+    public int DosesMissed { get; set; }
+    public bool NeedsReview { get; set; }
+    public long NextBathroomAt { get; set; }
+    public int WardTripFurnitureId { get; set; }
+    public long WardTripUntil { get; set; }
     public PatientOutcome Outcome { get; set; }
     public List<HistoryEntry> History { get; set; } = new();
 }

@@ -282,6 +282,7 @@ public sealed class ConditionSystem
         foreach (var p in _sim.State.Patients.ToList())
         {
             if (p.State >= PatientState.Leaving) continue;
+            if (Inpatient.InpatientSystem.IsWardState(p.State)) continue; // the ward looks after its own patients
             if (p.Responding)
             {
                 p.Condition = Math.Min(95, p.Condition + 0.15);

@@ -36,7 +36,8 @@ with the same commands the player uses and saves a picture of each stage.
 | 4 | Staff: day and night shifts (12 hours, `Data/Settings/staffing.json`), cover per shift for every post, fatigue and breaks in the staff rooms, morale with reasons, pay-rise requests, sickness, resignations; shift cover screen | Done |
 | 5 | Department system: unlock milestones and dependencies from data, Departments screen with progress, Shared Facilities (staff room, toilets, café, waiting area, vending machines, cleanliness and cleaners), HR office, Finance office with department profit and loss, breakdowns, forecast and advice | Done |
 | 6 | Diagnostics: Radiology (X-ray, CT, MRI, ultrasound, radiologist reporting room), imaging tests in the differential, 5 new illnesses (fractured ankle and wrist, pneumonia, stroke, kidney stone), Pharmacy (wholesale stock, A&E ward stock topped up by porter deliveries, take-home prescriptions at the outpatient counter) | Done |
-| 7 to 13 | Later departments and systems from the brief | Not started |
+| 7 | Inpatient care: General Ward, Side Room, Ward Toilet and Shower; bed allocation (A&E holds admitted patients until a bed is free, 4-hour alert, 12-hour transfer), porters wheel patients up, nurse observations and drug rounds from ward stock, daily doctor ward rounds (which can correct a wrong diagnosis), urgent reviews, recovery and length of stay, discharge with take-home medicines, inpatient funding | Done |
+| 8 to 13 | Later departments and systems from the brief | Not started |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -59,7 +60,7 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 26 automated tests, including radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
+`Tests/` holds 31 automated tests, including wards becoming operational, admission through to discharge over five days, full wards backing up into A&E, ward patients only leaving once discharged, saving and loading ward patients, radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
 cleaning and café income, HR effects, department accounts that add up, day-only offices needing no night cover, day/night handover (the night nurse takes over the triage desk),
 fatigue slowing work and breaks restoring it, pay-rise requests and resignations, migrating v2 saves to shifts, foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
@@ -69,6 +70,22 @@ newer or broken saves, and a three-day run of a complete staffed A&E.
 Latest three-day run (day team of 12, night team of 10, now with a cleaner on each): 255 arrivals,
 237 completed care, 6 left without being seen, 17 transferred out, 1 death, 241 of 246 diagnoses
 correct, average wait 78 minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+
+## Inpatient wards (phase 7)
+
+- Rooms in `Data/Rooms/inpatient.json`, furniture in `Data/Furniture/inpatient.json`, tuning in
+  `Data/Settings/inpatient.json`. Each illness may have a `ward` block: typical stay in days (scaled by
+  severity), the medicines given on drug rounds, and whether it needs isolation (side room first).
+- `Scripts/Sim/Inpatient/InpatientSystem.cs`: A&E calls `RequestBed` for patients whose diagnosis says
+  admit, or whose condition is below 50. The patient stays on their A&E bed (state AwaitingBed) until a
+  ward bed is free, so a full hospital blocks A&E. A porter wheels them up (CollectForWard, WheelToWard).
+- On the ward: nurse observations every 4 hours (hourly when unwell), drug rounds every 6 hours from the
+  ward's pharmacy stock, a doctor's ward round each morning (09:00 to 13:00) plus a discharge check later in
+  the day, and an urgent doctor review when observations are worrying. Recovery runs at 100% over the
+  expected stay, slowed by missed doses, missed checks and a dirty ward; side rooms are 10% faster. A wrong
+  diagnosis means no recovery and a slow decline until a ward round spots it.
+- Discharge pays an admission tariff plus a bed-day rate to the Inpatient department, then the patient
+  collects take-home medicines from the outpatient pharmacy.
 
 ## Diagnostics (phase 6)
 

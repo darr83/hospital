@@ -2,19 +2,21 @@
 
 ## Incomplete by design (later phases of the brief)
 
-- A&E, Shared Facilities, Radiology and Pharmacy exist. All other departments, wards, theatres and
-  outpatient clinics are later phases: the Departments screen shows their unlock milestones, but they
+- A&E, Shared Facilities, Radiology, Pharmacy and Inpatient Wards exist. All other departments, theatres,
+  ICU and outpatient clinics are later phases: the Departments screen shows their unlock milestones, but they
   stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
 - Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
   Staff Room but not the toilets or café.
 - Comfort (seat quality) is not yet part of satisfaction.
 - No Mortuary room yet: the porter wheels a covered stretcher to the site exit and the farewell effect
   plays there. It will go to the Mortuary once that room exists.
-- No wards: patients who would be admitted are transferred out (income lost) or discharged.
+- Until the Inpatient Wards are open, patients who would be admitted are transferred out. Patients who
+  need surgery (appendicitis) are still transferred out until theatres exist (phase 8).
+- Ward patients have no visitors yet, and the visitor chairs are decoration.
+- One general ward nurse team covers every ward and side room; nurses are not tied to a particular bay.
 - Until Radiology is built, imaging is missing, so the missing-test rule applies: the doctor treats on
   lower certainty or transfers the patient out, depending on policy.
 - Until the Pharmacy dispensary runs, treatments draw from the A&E drug cupboard at full cost.
-- Pneumonia and stroke need admission, so they are still transferred out until wards exist.
 - Very sick patients walk to the scanners themselves; they are not yet wheeled on a trolley.
 - MRI, ultrasound, reporting and the Pharmacy work days only. At night, scans are read by the A&E
   doctor (more misreads) and patients go home without their take-home medicines.

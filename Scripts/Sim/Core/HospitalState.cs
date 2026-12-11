@@ -63,6 +63,17 @@ public sealed class HospitalStats
     public int ScansUnreported { get; set; }
     public int Prescriptions { get; set; }
     public int MedicineShortages { get; set; }
+    public int Admissions { get; set; }
+    public int InpatientDischarges { get; set; }
+    public double BedDays { get; set; }
+    public int BedWaitBreaches { get; set; }
+    public int TransfersNoBed { get; set; }
+    public double LongestBedWaitMinutes { get; set; }
+    public int DosesGiven { get; set; }
+    public int DosesMissed { get; set; }
+    public int WardRounds { get; set; }
+    public int WardRediagnoses { get; set; }
+    public int WardDeaths { get; set; }
 
     public double AverageWaitMinutes => WaitSamples == 0 ? 0 : (double)TotalWaitMinutes / WaitSamples;
 }
