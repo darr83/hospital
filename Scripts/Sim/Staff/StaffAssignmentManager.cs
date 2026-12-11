@@ -26,7 +26,7 @@ public sealed class StaffAssignmentManager
         foreach (var req in def.StationedStaff)
         {
             if (!StaffMatcher.MatchesAny(_sim.Db, staff, req.AnyOf)) continue;
-            int have = _sim.State.Staff.Count(s => s.Id != staff.Id && s.RoomId == room.Id && s.Shift == shiftId && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf));
+            int have = _sim.State.Staff.Count(s => s.Id != staff.Id && !s.Agency && s.RoomId == room.Id && s.Shift == shiftId && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf));
             if (have < req.Count) return req;
         }
         return null;
@@ -186,7 +186,7 @@ public sealed class StaffAssignmentManager
             var def = _sim.Db.Rooms[room.DefId];
             foreach (var req in def.StationedStaff)
             {
-                var members = _sim.State.Staff.Where(s => s.RoomId == room.Id && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf)).ToList();
+                var members = _sim.State.Staff.Where(s => !s.Agency && s.RoomId == room.Id && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf)).ToList();
                 lines.Add(new CoverLine(def.Name, req.Label, def.DepartmentId, req.Count,
                     shifts.Select(sh => members.Count(m => m.Shift == sh.Id)).ToArray(),
                     shifts.Select(sh => members.Count(m => m.Shift == sh.Id && m.Duty is StaffDuty.Sick)).ToArray(), room.Id)
@@ -200,7 +200,7 @@ public sealed class StaffAssignmentManager
             if (!_sim.State.Rooms.Any(r => _sim.Db.Rooms[r.DefId].DepartmentId == dept.Id)) continue;
             foreach (var req in dept.RequiredStaff)
             {
-                var members = _sim.State.Staff.Where(s => s.DepartmentId == dept.Id && s.RoomId == 0 && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf)).ToList();
+                var members = _sim.State.Staff.Where(s => !s.Agency && s.DepartmentId == dept.Id && s.RoomId == 0 && StaffMatcher.MatchesAny(_sim.Db, s, req.AnyOf)).ToList();
                 lines.Add(new CoverLine($"{dept.Name} floor team", req.Label, dept.Id, req.Count,
                     shifts.Select(sh => members.Count(m => m.Shift == sh.Id)).ToArray(),
                     shifts.Select(sh => members.Count(m => m.Shift == sh.Id && m.Duty is StaffDuty.Sick)).ToArray(), 0));

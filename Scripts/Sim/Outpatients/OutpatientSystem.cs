@@ -120,7 +120,7 @@ public sealed class OutpatientSystem
     private StaffMember? RoomDoctor(Room room)
     {
         string role = ClinicOfRoom(room)?.RoleId ?? "doctor";
-        return _sim.State.Staff.FirstOrDefault(s => s.RoomId == room.Id && s.Shift == "day" && s.RoleId == role && s.EmploymentStatus == "Employed");
+        return _sim.State.Staff.FirstOrDefault(s => s.RoomId == room.Id && s.Shift == "day" && s.RoleId == role && s.Working);
     }
 
     /// <summary>The clinician who runs a clinic room (doctor, or physiotherapist for physio).</summary>

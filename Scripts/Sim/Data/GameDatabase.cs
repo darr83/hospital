@@ -34,6 +34,7 @@ public sealed class GameDatabase
     public MortuarySettings Mortuary { get; private set; } = new();
     public MaternitySettings Maternity { get; private set; } = new();
     public Management.ContractSettings Contract { get; private set; } = new();
+    public Staff.HrSettings Hr { get; private set; } = new();
     public Dictionary<string, ClinicDefinition> Clinics { get; } = new();
     public Dictionary<string, InvestigationDefinition> Investigations { get; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
@@ -70,6 +71,7 @@ public sealed class GameDatabase
         db.Outpatients = LoadSingle<OutpatientSettings>(source, "Settings", "outpatients.json", problems) ?? new OutpatientSettings();
         db.Mortuary = LoadSingle<MortuarySettings>(source, "Settings", "mortuary.json", problems) ?? new MortuarySettings();
         db.Contract = LoadSingle<Management.ContractSettings>(source, "Settings", "contract.json", problems) ?? new Management.ContractSettings();
+        db.Hr = LoadSingle<Staff.HrSettings>(source, "Settings", "hr.json", problems) ?? new Staff.HrSettings();
         db.Maternity = LoadSingle<MaternitySettings>(source, "Settings", "maternity.json", problems) ?? new MaternitySettings();
         db.SharedFacilities = LoadSingle<SharedFacilitySettings>(source, "Settings", "shared_facilities.json", problems) ?? new SharedFacilitySettings();
         foreach (var q in LoadSingle<List<QualityLevelDefinition>>(source, "Settings", "quality_levels.json", problems) ?? new())

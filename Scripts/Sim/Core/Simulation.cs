@@ -69,6 +69,7 @@ public sealed class Simulation
     public ManagementOffices Offices { get; }
     public FinanceAnalyst FinanceAnalysis { get; }
     public NhsContractSystem Contract { get; }
+    public HrSystem Hr { get; }
 
     /// <summary>Index into SpeedMultipliers: 0 paused, 1 normal, 2 fast, 3 faster, 4 fastest.</summary>
     public int SpeedIndex { get; set; } = 1;
@@ -125,6 +126,7 @@ public sealed class Simulation
         Offices = new ManagementOffices(this);
         FinanceAnalysis = new FinanceAnalyst(this);
         Contract = new NhsContractSystem(this);
+        Hr = new HrSystem(this);
 
         RebuildLayout(publish: false);
         Operational.UpdateAll();
@@ -195,13 +197,18 @@ public sealed class Simulation
         Tasks.DispatchMinute();
         StaffBehaviour.UpdateMinute();
         Fatigue.UpdateMinute();
-        if (State.TimeSeconds % 3600 == 0) Contract.UpdateHour();
+        if (State.TimeSeconds % 3600 == 0)
+        {
+            Contract.UpdateHour();
+            Hr.UpdateHour();
+        }
 
         if (Clock.IsDayBoundary)
         {
             int ended = Clock.Day - 1;
             Morale.EndOfDay();
             Amenities.EndOfDay();
+            Hr.EndOfDay();
             Contract.EndOfDay(ended);
             Finance.EndOfDay(ended);
             Contract.AfterDayClosed(ended);

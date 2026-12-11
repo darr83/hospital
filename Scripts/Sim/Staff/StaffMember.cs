@@ -44,6 +44,15 @@ public sealed class StaffMember : Agent
     public int PayRiseBoostUntilDay { get; set; }
     public int PayRiseRefusedUntilDay { get; set; }
 
+    /// <summary>An agency or locum worker booked for one shift; leaves the books when the shift ends.</summary>
+    public bool Agency { get; set; }
+    public int HiredDay { get; set; }
+    public int LastStayInterviewDay { get; set; }
+    public int RetentionBonusUntilDay { get; set; }
+    public bool CounterOfferMade { get; set; }
+    /// <summary>What HR recorded as their main reason when they resigned.</summary>
+    public string LeavingReason { get; set; } = "";
+
     // Rolling figures for the daily morale review.
     public double FatigueSum { get; set; }
     public int FatigueSamples { get; set; }
@@ -53,7 +62,9 @@ public sealed class StaffMember : Agent
 
     [JsonIgnore] public bool OnSite => Duty is StaffDuty.OnDuty or StaffDuty.OnBreak or StaffDuty.GoingHome;
     /// <summary>On site and able to take work right now.</summary>
-    [JsonIgnore] public bool Available => Duty == StaffDuty.OnDuty && EmploymentStatus == "Employed";
+    [JsonIgnore] public bool Available => Duty == StaffDuty.OnDuty && Working;
+    /// <summary>Employed or agency: not working their notice.</summary>
+    [JsonIgnore] public bool Working => EmploymentStatus is "Employed" or "Agency";
 }
 
 public enum StaffDuty { OffDuty, OnDuty, OnBreak, GoingHome, Sick }

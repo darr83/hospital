@@ -313,7 +313,7 @@ public partial class StaffWindow : GameWindow
         int id = staff.Id;
         GameRoot.I.Hud!.Confirm($"Dismiss {staff.Name}?", "They will leave the hospital straight away and their post will be vacant.", "Dismiss", () =>
         {
-            var result = _sim.Assignment.Dismiss(id);
+            var result = _sim.Hr.Dismiss(id);
             GameRoot.I.Hud!.Alert(result.Message, AlertLevel.Info);
         });
     }
@@ -355,7 +355,7 @@ public partial class StaffWindow : GameWindow
         string Duty(StaffMember s) => s.Leaving ? "leaving" : s.PayRiseRequested > 0 ? "wants pay rise" : ShortDuty(s);
         var rows = staff.Select(s => new[]
         {
-            s.Name, StaffMatcher.Title(_sim.Db, s), _sim.Assignment.AssignmentText(s),
+            s.Agency ? s.Name + " (agency)" : s.Name, StaffMatcher.Title(_sim.Db, s), _sim.Assignment.AssignmentText(s),
             $"{_sim.Shifts.ShiftName(s.Shift)}, {Duty(s)}", $"{s.Fatigue:F0}", $"{s.Morale:F0}"
         }).ToList();
         string signature = string.Join("\n", rows.Select(r => string.Join("|", r))) + "#" + _selectedId;

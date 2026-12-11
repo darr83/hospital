@@ -12,6 +12,9 @@ public static class FinanceCategory
     public const string Construction = "Construction";
     public const string Equipment = "Equipment purchases";
     public const string Salaries = "Staff salaries";
+    public const string Agency = "Agency and locum staff";
+    public const string Recruitment = "Recruitment and retention";
+    public const string Wellbeing = "Staff wellbeing programme";
     public const string Maintenance = "Equipment maintenance";
     public const string Utilities = "Utilities";
     public const string Supplies = "Medication and supplies";
@@ -129,7 +132,7 @@ public sealed class FinanceManager
 
     public void EndOfDay(int dayJustEnded)
     {
-        foreach (var s in _sim.State.Staff)
+        foreach (var s in _sim.State.Staff.Where(s => !s.Agency))
         {
             double pay = s.Salary / 365.0;
             Spend(FinanceCategory.Salaries, pay, CostCentre(s));

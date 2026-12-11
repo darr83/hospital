@@ -133,6 +133,7 @@ public partial class Hud
         else
         {
             BarButton("Staff", () => ToggleWindow<StaffWindow>(() => new StaffWindow(_sim)), "Hire and assign staff");
+            BarButton("HR", () => ToggleWindow<HrWindow>(() => new HrWindow(_sim)), "Retention, recruitment campaigns, turnover and agency cover");
             BarButton("Patients", () => ToggleWindow<PatientsWindow>(() => new PatientsWindow(_sim)), "Patients on site, their symptoms, tests and diagnosis");
             BarButton("Departments", () => ToggleWindow<DepartmentsWindow>(() => new DepartmentsWindow(_sim)), "Department checklists and clinical policy");
             BarButton("Finance", () => ToggleWindow<FinanceWindow>(() => new FinanceWindow(_sim)), "Income, costs, the NHS contract, budgets and loans");

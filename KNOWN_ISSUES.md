@@ -69,7 +69,8 @@
 ## Deviations to be aware of
 
 - Contract months are 28 game days, not calendar months, to keep the board reports coming at a playable pace.
-- HR, staff retention, recruitment and agency staff from phase 11 come in part 2.
+- There is no NHS staff bank (own staff picking up extra shifts); gaps are covered by agency staff only.
+- Rotas and days off are still not modelled: everyone works their shift every day.
 
 - The differential also counts symptoms that were asked about and found absent as evidence, which the
   written spec did not spell out. It makes doctors more decisive.

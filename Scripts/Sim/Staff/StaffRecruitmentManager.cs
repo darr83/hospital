@@ -42,7 +42,9 @@ public sealed class StaffRecruitmentManager
         // An HR office widens the search and screens applicants better.
         bool hr = _sim.Offices.HrActive;
         if (hr) reputationBoost += _sim.Db.SharedFacilities.HrCandidateSkillBonus;
-        int count = _sim.Db.Settings.CandidatesPerSearch + (hr ? _sim.Db.SharedFacilities.HrExtraCandidates : 0);
+        // Reputation and recruitment campaigns bring more (and, for a campaign, better) applicants.
+        reputationBoost += _sim.Hr.CandidateSkillBonus(role.Kind);
+        int count = Math.Max(1, _sim.Db.Settings.CandidatesPerSearch + (hr ? _sim.Db.SharedFacilities.HrExtraCandidates : 0) + _sim.Hr.ExtraCandidates(role.Kind));
         for (int i = 0; i < count; i++)
         {
             double quality = _sim.Rng.NextDouble();
@@ -91,7 +93,8 @@ public sealed class StaffRecruitmentManager
             Shift = _sim.Shifts.BalancedShift(c.RoleId),
             // They arrive for their first shift; the shift manager brings them on site when it starts.
             Duty = StaffDuty.OffDuty,
-            LastPayDecisionDay = _sim.Clock.Day
+            LastPayDecisionDay = _sim.Clock.Day,
+            HiredDay = _sim.Clock.Day
         };
         var entrance = _sim.SiteEntrance;
         _sim.Movement.Place(staff, entrance);

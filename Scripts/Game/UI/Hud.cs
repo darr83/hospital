@@ -294,6 +294,14 @@ public partial class Hud : CanvasLayer
         w.ShowTab(tab);
     }
 
+    public HrWindow ShowHr(string tab = "workforce")
+    {
+        var w = new HrWindow(_sim);
+        OpenWindow(w);
+        w.ShowTab(tab);
+        return w;
+    }
+
     public PerformanceWindow ShowPerformance(string tab = "month")
     {
         var w = new PerformanceWindow(_sim);

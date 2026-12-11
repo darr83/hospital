@@ -85,7 +85,7 @@ public sealed class StaffShiftManager
 
     private void ComeOnDuty(StaffMember s)
     {
-        if (CallsInSick(s)) return;
+        if (!s.Agency && CallsInSick(s)) return;
         var entrance = _sim.SiteEntrance;
         _sim.Movement.Place(s, new TilePos(entrance.X + _sim.Rng.Range(-3, 4), entrance.Y));
         s.Duty = StaffDuty.OnDuty;
@@ -142,8 +142,13 @@ public sealed class StaffShiftManager
     {
         _sim.Movement.Stop(s);
         s.Duty = StaffDuty.OffDuty;
-        if (s.Leaving)
+        if (s.Agency)
         {
+            _sim.Hr.AgencyShiftEnded(s);
+        }
+        else if (s.Leaving)
+        {
+            _sim.Hr.RecordLeaver(s, s.LeavingReason == "" ? "Resigned" : s.LeavingReason);
             string post = _sim.Assignment.AssignmentText(s);
             _sim.Assignment.Dismiss(s.Id);
             _sim.Events.Publish(new AlertEvent($"{s.Name} has worked their notice and left. Their post ({post}) is now vacant.", AlertLevel.Warning));

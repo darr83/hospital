@@ -57,6 +57,7 @@ public sealed class StaffMoraleSystem
 
         if (s.PayRiseBoostUntilDay >= today) list.Add(new MoraleFactor("Recent pay rise", 10));
         if (s.PayRiseRefusedUntilDay >= today) list.Add(new MoraleFactor("Pay rise refused", -6));
+        list.AddRange(_sim.Hr.MoraleFactors(s));
         return list;
     }
 
@@ -65,7 +66,7 @@ public sealed class StaffMoraleSystem
     public void EndOfDay()
     {
         int today = _sim.Clock.Day;
-        foreach (var s in _sim.State.Staff.ToList())
+        foreach (var s in _sim.State.Staff.Where(x => !x.Agency).ToList())
         {
             s.AverageFatigueYesterday = s.FatigueSamples > 0 ? s.FatigueSum / s.FatigueSamples : s.Fatigue;
             s.FatigueSum = 0;
@@ -94,9 +95,10 @@ public sealed class StaffMoraleSystem
             {
                 s.Leaving = true;
                 s.EmploymentStatus = "Working notice";
+                s.LeavingReason = _sim.Hr.MainComplaint(s);
                 s.PayRiseRequested = 0;
                 _sim.Events.Publish(new AlertEvent(
-                    $"{s.Name} ({StaffMatcher.Title(_sim.Db, s)}) has resigned and will leave after their next shift.", AlertLevel.Problem));
+                    $"{s.Name} ({StaffMatcher.Title(_sim.Db, s)}) has resigned ({s.LeavingReason.ToLowerInvariant()}) and will leave after their next shift. HR can make a counter-offer.", AlertLevel.Problem));
             }
         }
         // HR keeps an eye on retention: a warning for anyone heading towards resigning.
@@ -111,7 +113,7 @@ public sealed class StaffMoraleSystem
         // A contented workforce shows: staff morale nudges the hospital's reputation.
         if (_sim.State.Staff.Count > 0)
         {
-            double avg = _sim.State.Staff.Average(x => x.Morale);
+            double avg = _sim.State.Staff.Where(x => !x.Agency).DefaultIfEmpty().Average(x => x?.Morale ?? 60);
             _sim.State.Reputation = Math.Clamp(_sim.State.Reputation + (avg - 60) * 0.01, 0, 100);
         }
         _sim.Events.Publish(new StaffChangedEvent());
@@ -119,7 +121,7 @@ public sealed class StaffMoraleSystem
 
     /// <summary>Staff whose morale is low enough that they may resign.</summary>
     public List<StaffMember> AtRisk() => _sim.State.Staff
-        .Where(x => !x.Leaving && x.Morale < _sim.Db.SharedFacilities.HrAtRiskMorale).OrderBy(x => x.Morale).ToList();
+        .Where(x => !x.Agency && !x.Leaving && x.Morale < _sim.Db.SharedFacilities.HrAtRiskMorale).OrderBy(x => x.Morale).ToList();
 
     public (bool Ok, string Message) AcceptPayRise(int staffId)
     {

@@ -920,6 +920,46 @@ public partial class ScreenshotHarness : Node
         await Frames(10);
         await Shot("phase11_bottom_bar");
 
+        // ---- Phase 11 part 2: HR, retention, recruitment and agency cover.
+        {
+            var nurses = sim.State.Staff.Where(x => x.RoleId == "nurse" && !x.Agency && !x.Leaving).Take(6).ToList();
+            // Two nurses hand in their notice (one is offered more to stay), and one has already left.
+            foreach (var (n, why) in nurses.Take(3).Zip(new[] { "Workload and tiredness", "Pay for their grade", "Missed breaks (3)" }))
+            {
+                n.Leaving = true;
+                n.EmploymentStatus = "Working notice";
+                n.LeavingReason = why;
+            }
+            sim.Db.Hr.CounterOfferChanceWithHr = 0;
+            sim.Hr.CounterOffer(nurses[1].Id);
+            sim.Hr.RecordLeaver(nurses[2], nurses[2].LeavingReason);
+            sim.Assignment.Dismiss(nurses[2].Id);
+            foreach (var n in nurses.Skip(2)) n.Morale = 28;
+            sim.Hr.SetWellbeing(true);
+            sim.Hr.StartCampaign("nurse");
+            sim.Hr.SetPolicy("clinical");
+            foreach (var x in sim.State.Staff.Where(x => !x.Agency && x.Shift == sim.Shifts.CurrentShift.Id && sim.Hr.Kind(x.RoleId) != "other" && x.RoomId != 0).Take(3).ToList())
+            {
+                if (x.OnSite) sim.Shifts.SendHome(x);
+                x.Duty = BlueprintHospital.Sim.Staff.StaffDuty.Sick;
+                x.SickUntil = sim.State.TimeSeconds + 3L * 86400;
+            }
+            sim.RunMinutes(70);
+            GD.Print("phase11b: agency on shift ", sim.Hr.AgencyOnShift().Count, ", leaving ", sim.State.Staff.Count(x => x.Leaving), ", at risk ", sim.Morale.AtRisk().Count);
+        }
+        await Click("HR");
+        await Frames(20);
+        await Shot("phase11b_hr_workforce");
+        foreach (var tab in new[] { "retention", "recruitment", "agency" })
+        {
+            hud.ShowHr(tab);
+            await Frames(30);
+            await Shot("phase11b_hr_" + tab);
+        }
+        hud.CloseWindow();
+        await Frames(10);
+        await Shot("phase11b_bottom_bar");
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

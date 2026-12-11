@@ -128,6 +128,8 @@ public sealed class MonthReport
     public int LeftWithoutBeingSeen { get; set; }
     public int TransferredOut { get; set; }
     public int Staff { get; set; }
+    public int Leavers { get; set; }
+    public double AgencySpend { get; set; }
     public double AverageMorale { get; set; }
     public double Reputation { get; set; }
     public List<string> Highlights { get; set; } = new();
@@ -289,9 +291,10 @@ public sealed class NhsContractSystem
             M.CleanlinessSum += rooms.Average(r => r.Cleanliness);
             M.CleanlinessSamples++;
         }
-        if (_sim.State.Staff.Count > 0)
+        var team = _sim.State.Staff.Where(s => !s.Agency).ToList();
+        if (team.Count > 0)
         {
-            M.MoraleSum += _sim.State.Staff.Average(s => s.Morale);
+            M.MoraleSum += team.Average(s => s.Morale);
             M.MoraleSamples++;
         }
         M.ShortageSum += _sim.Assignment.Shortages().Count;
@@ -507,7 +510,9 @@ public sealed class NhsContractSystem
             OpeningBalance = St.MonthOpeningBalance ?? _sim.Finance.Balance,
             BlockPaid = m.BlockPaid, Fines = m.FinesSoFar,
             Finished = m.Finished, Deaths = m.Deaths, Complaints = m.Complaints, LeftWithoutBeingSeen = m.LeftWithoutBeingSeen,
-            TransferredOut = m.TransferredOut, Staff = _sim.State.Staff.Count,
+            TransferredOut = m.TransferredOut, Staff = _sim.Hr.PermanentHeadcount,
+            Leavers = _sim.State.Hr.Leavers.Count(l => l.Day >= St.MonthFirstDay && l.Day <= lastDay),
+            AgencySpend = _sim.State.Hr.AgencySpendThisMonth,
             AverageMorale = m.MoraleSamples == 0 ? 0 : m.MoraleSum / m.MoraleSamples,
             Budgets = BudgetLinesFor(days)
         };
@@ -588,7 +593,10 @@ public sealed class NhsContractSystem
         double net = income - costs;
         int overspent = budgets.Count(b => b.Budget > 0 && b.Actual > b.Budget * 1.05);
         double finance = St.SpecialMeasures ? 15 : net >= 0 ? 85 : _sim.Finance.Balance >= 0 ? 60 : 35;
-        double wellLed = (finance + morale) / 2 - overspent * 4;
+        // Turnover over 3% a month and leaning on agency staff both count against leadership.
+        double turnover = _sim.Hr.TurnoverRate * 100;
+        double agencyShare = costs <= 0 ? 0 : 100 * _sim.State.Hr.AgencySpendThisMonth / costs;
+        double wellLed = (finance + morale) / 2 - overspent * 4 - Math.Max(0, turnover - 3) * 2 - Math.Max(0, agencyShare - 5);
         return new Dictionary<string, double>
         {
             ["Safe"] = Math.Clamp(safe, 0, 100), ["Effective"] = Math.Clamp(effective, 0, 100), ["Caring"] = Math.Clamp(caring, 0, 100),
@@ -634,6 +642,7 @@ public sealed class NhsContractSystem
             list.Add($"{t.Name}: {Format(t)} against {FormatTarget(t)} ({(t.Met ? "met" : "missed")}).");
         var over = r.Budgets.Where(b => b.Budget > 0 && b.Actual > b.Budget).ToList();
         if (over.Count > 0) list.Add($"Over budget: {string.Join(", ", over.Select(b => $"{b.Name} by {Money(b.Actual - b.Budget)}"))}.");
+        if (r.Leavers > 0 || r.AgencySpend > 0) list.Add($"Workforce: {r.Staff} staff, {r.Leavers} left this month, {Money(r.AgencySpend)} spent on agency cover.");
         if (r.Fines > 0) list.Add($"Fined {Money(r.Fines)} for 12-hour waits in A&E.");
         if (St.SpecialMeasures) list.Add("The hospital is in financial special measures.");
         return list;
@@ -679,7 +688,8 @@ public sealed class NhsContractSystem
         var rooms = _sim.State.Rooms.Where(r => _sim.Db.Rooms[r.DefId].TracksCleanliness && r.Status == RoomStatus.Operational).ToList();
         Add("cleanliness", "Cleanliness", rooms.Count == 0 ? 75 : rooms.Average(r => r.Cleanliness), rooms.Count == 0 ? "No shared rooms to clean yet" : $"Average over {rooms.Count} rooms");
 
-        Add("morale", "Staff morale", _sim.State.Staff.Count == 0 ? 60 : _sim.State.Staff.Average(s => s.Morale), $"{_sim.State.Staff.Count} staff");
+        var team = _sim.State.Staff.Where(s => !s.Agency).ToList();
+        Add("morale", "Staff morale", team.Count == 0 ? 60 : team.Average(s => s.Morale), $"{team.Count} staff");
 
         int unlocked = _sim.State.UnlockedDepartments.Count, open = _sim.Db.Departments.Keys.Count(_sim.Departments.IsOperational);
         Add("departments", "Departments available", (unlocked == 0 ? 0 : 60.0 * open / unlocked) + Math.Min(40, open * 3),
