@@ -77,6 +77,17 @@ public sealed class RoomFurnishingSystem
     private (int X, int Y, int Rot)? FindSpot(Room room, FurnitureDefinition fdef, string place, List<TilePos> doorTiles)
     {
         var rect = room.Rect;
+        // "beside:tag": next to an item with that tag that has nothing of this kind next to it yet (a cot by each bed).
+        List<FurnitureInstance>? partners = null;
+        if (place.StartsWith("beside:"))
+        {
+            string tag = place[7..];
+            var inRoom = _sim.FurnitureIn(room.Id);
+            var mine = inRoom.Where(f => f.DefId == fdef.Id).ToList();
+            partners = inRoom.Where(f => _sim.Db.Furniture[f.DefId].Tags.Contains(tag)
+                                         && !mine.Any(m => Gap(_sim.Db, f, m) <= 1)).ToList();
+            if (partners.Count == 0) partners = null;
+        }
         var candidates = new List<(double Score, int X, int Y, int Rot)>();
         int rotations = fdef.Width == fdef.Height && fdef.AccessOffsets.Count == 0 ? 1 : 4;
         float cx = rect.X + rect.W / 2f, cy = rect.Y + rect.H / 2f;
@@ -101,6 +112,7 @@ public sealed class RoomFurnishingSystem
                         "door_near" => -doorDist + wallTouch * 0.5,
                         "door_far" => doorDist + wallTouch * 0.5,
                         "center" => -centreDist,
+                        _ when partners != null => -partners.Min(f => Gap(_sim.Db, f, x, y, w, h)) * 20 + wallTouch * 0.5,
                         _ => wallTouch * 10 + doorDist * 0.1
                     };
                     candidates.Add((score, x, y, rot));
@@ -121,5 +133,20 @@ public sealed class RoomFurnishingSystem
             if (_sim.FurniturePlacement.Validate(fdef.Id, c.X, c.Y, c.Rot).Ok)
                 return (c.X, c.Y, c.Rot);
         return null;
+    }
+
+    /// <summary>Tiles of floor between two items (0 when touching).</summary>
+    private static int Gap(GameDatabase db, FurnitureInstance a, FurnitureInstance b)
+    {
+        var (w, h) = FurnitureGeometry.Size(db.Furniture[b.DefId], b.Rotation);
+        return Gap(db, a, b.X, b.Y, w, h);
+    }
+
+    private static int Gap(GameDatabase db, FurnitureInstance a, int x, int y, int w, int h)
+    {
+        var (aw, ah) = FurnitureGeometry.Size(db.Furniture[a.DefId], a.Rotation);
+        int gx = Math.Max(0, Math.Max(a.X - (x + w), x - (a.X + aw)));
+        int gy = Math.Max(0, Math.Max(a.Y - (y + h), y - (a.Y + ah)));
+        return gx + gy;
     }
 }

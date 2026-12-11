@@ -102,11 +102,61 @@ public static class FurnitureArt
                 case "endoscopy_stack": Cart(p, H("#eceff1"), H("#8d6e00"), false); p.L(0.2f, 0.25f, 0.45f, 0.45f, H("#263238"), 0.03f); break;
                 case "chemo_chair": Recliner(p); p.L(0.38f, -0.42f, 0.38f, 0.1f, H("#b0bec5"), 0.03f); p.R(0.3f, -0.48f, 0.16f, 0.12f, 0.03f, H("#d1c4e9")); break;
                 case "infusion_pump": Cart(p, H("#ede7f6"), H("#4527a0"), false); break;
+                case "delivery_bed": Bed(p, w, h, H("#f8bbd0"), H("#8e4a64")); p.R(-0.36f, h / 2 - 0.42f, 0.72f, 0.1f, 0.04f, H("#ad1457"), 0, false); break;
+                case "ctg_monitor": Cart(p, H("#fce4ec"), H("#d81b60"), true); p.L(-0.2f, 0.28f, 0.2f, 0.28f, H("#f5f5f5"), 0.08f); p.L(-0.18f, 0.28f, -0.08f, 0.24f, H("#d81b60"), 0.015f); p.L(-0.08f, 0.24f, 0.04f, 0.31f, H("#d81b60"), 0.015f); p.L(0.04f, 0.31f, 0.18f, 0.27f, H("#d81b60"), 0.015f); break;
+                case "resuscitaire": Resuscitaire(p); break;
+                case "baby_cot": BabyCot(p); break;
+                case "incubator": Incubator(p); break;
+                case "toy_box": ToyBox(p); break;
                 default: Generic(p, def, w, h); break;
             }
             if (f.Quality == "advanced") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#ffd54a"));
             else if (f.Quality == "basic") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#a0622d"));
         });
+    }
+
+    private static void BabyCot(Painter p)
+    {
+        // A clear plastic cot on a trolley stand, with a little mattress and a sheet.
+        p.R(-0.3f, -0.4f, 0.6f, 0.8f, 0.08f, H("#cfd8dc"), 5);
+        p.R(-0.26f, -0.34f, 0.52f, 0.68f, 0.12f, new Color(0.86f, 0.95f, 1f, 0.9f));
+        p.R(-0.21f, -0.28f, 0.42f, 0.56f, 0.1f, Colors.White, 0, false);
+        p.R(-0.21f, 0.02f, 0.42f, 0.26f, 0.08f, H("#f3e5f5"), 0, false);
+    }
+
+    private static void Incubator(Painter p)
+    {
+        // Base unit, then the clear hood with round hand ports either side.
+        p.R(-0.42f, -0.4f, 0.84f, 0.8f, 0.08f, H("#80cbc4"), 6);
+        p.R(-0.36f, -0.32f, 0.72f, 0.62f, 0.16f, new Color(0.85f, 0.97f, 0.97f, 0.85f));
+        p.R(-0.26f, -0.22f, 0.52f, 0.44f, 0.08f, Colors.White, 0, false);
+        foreach (float x in new[] { -0.36f, 0.36f })
+        {
+            p.C(x, -0.1f, 0.07f, H("#4db6ac"));
+            p.C(x, 0.12f, 0.07f, H("#4db6ac"));
+        }
+        p.R(-0.18f, 0.3f, 0.36f, 0.08f, 0.02f, H("#263238"), 0, false);
+        p.C(0.12f, 0.34f, 0.02f, H("#66bb6a"), false, false);
+    }
+
+    private static void Resuscitaire(Painter p)
+    {
+        // An open warming cot with the radiant heater arm above it.
+        p.R(-0.4f, -0.38f, 0.8f, 0.76f, 0.06f, H("#eceff1"), 5);
+        p.R(-0.32f, -0.2f, 0.64f, 0.5f, 0.06f, Colors.White);
+        p.R(-0.4f, -0.4f, 0.8f, 0.16f, 0.04f, H("#ffb74d"));
+        p.R(-0.3f, -0.37f, 0.6f, 0.08f, 0.02f, H("#ff7043"), 0, false);
+        p.C(0.28f, 0.26f, 0.05f, H("#90a4ae"));
+    }
+
+    private static void ToyBox(Painter p)
+    {
+        p.R(-0.4f, -0.3f, 0.8f, 0.6f, 0.06f, H("#ffb300"), 5);
+        p.R(-0.34f, -0.24f, 0.68f, 0.48f, 0.04f, H("#ffe082"), 0, false);
+        p.R(-0.26f, -0.16f, 0.16f, 0.16f, 0.02f, H("#e53935"));
+        p.R(-0.04f, -0.1f, 0.16f, 0.16f, 0.02f, H("#1e88e5"));
+        p.C(0.2f, 0.05f, 0.08f, H("#43a047"));
+        p.R(-0.2f, 0.06f, 0.14f, 0.14f, 0.02f, H("#8e24aa"));
     }
 
     private static void CathTable(Painter p, float h)

@@ -814,6 +814,86 @@ public partial class ScreenshotHarness : Node
         hud.SetMode(false);
         await Mouse(new Vector2(1500, 300));
 
+        // ---- Phase 10 part 3: Maternity (labour, postnatal cots, NICU), the Children's Ward and Mental Health.
+        foreach (string line in DemoHospital.BuildSpecialities3(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffSpecialities3(sim);
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Maternity");
+        root.Camera.CentreOn(62, 92);
+        root.Camera.Zoom = new Vector2(1.4f, 1.4f);
+        await Frames(10);
+        await Shot("phase10c_build_bar_maternity");
+        await Click("Play");
+        hud.SetMode(false);
+        await Mouse(new Vector2(1500, 300));
+        sim.RunMinutes(150);
+        double unwell = sim.Db.Maternity.UnwellBabyChance;
+        sim.Db.Maternity.UnwellBabyChance = 0.5; // make sure the NICU gets a baby for the pictures
+        for (int i = 0; i < 4; i++) { sim.Maternity.SpawnLabour(); sim.RunMinutes(8); }
+        sim.Arrivals.SpawnWalkIn("febrile_convulsion");
+        sim.Arrivals.SpawnWalkIn("bronchiolitis", "moderate");
+        sim.Arrivals.SpawnWalkIn("acute_psychosis", "moderate");
+        Patient? Labouring() => sim.State.Patients.FirstOrDefault(p => p.State == PatientState.InLabour && p.LastLabourCheckAt != 0);
+        for (int i = 0; i < 600 && Labouring() == null; i++) sim.RunMinutes(1);
+        root.Camera.CentreOn(66, 93.5f);
+        root.Camera.Zoom = new Vector2(1.3f, 1.3f);
+        await Frames(30);
+        await Shot("phase10c_overview");
+        var labouring = Labouring();
+        if (labouring != null)
+        {
+            for (int i = 0; i < 90 && !sim.State.Staff.Any(s => s.TaskId != 0 && sim.Tasks.ById(s.TaskId)?.PatientId == labouring.Id && !s.HasTarget); i++) sim.RunMinutes(1);
+            root.Camera.CentreOn(47, 92.5f);
+            root.Camera.Zoom = new Vector2(3.4f, 3.4f);
+            await Frames(30);
+            await Shot("phase10c_delivery_rooms");
+        }
+        Patient? InCot() => sim.State.Patients.FirstOrDefault(p => p.State == PatientState.BabyWithMum && p.TreatmentFurnitureId != 0);
+        for (int i = 0; i < 30 * 60 && InCot() == null; i++) sim.RunMinutes(1);
+        sim.RunMinutes(20);
+        GD.Print("phase10c: births ", sim.State.Stats.Births, ", caesareans ", sim.State.Stats.Caesareans, ", NICU ", sim.State.Stats.NicuAdmissions, ", children ", sim.State.Stats.ChildAttendances);
+        root.Camera.CentreOn(58, 94);
+        root.Camera.Zoom = new Vector2(3.4f, 3.4f);
+        await Frames(30);
+        await Shot("phase10c_postnatal_ward_cots");
+        Patient? InNicu() => sim.State.Patients.FirstOrDefault(p => p.State == PatientState.BabyInNicu);
+        for (int i = 0; i < 12 * 60 && InNicu() == null; i++) sim.RunMinutes(1);
+        root.Camera.CentreOn(65.5f, 92.5f);
+        root.Camera.Zoom = new Vector2(4f, 4f);
+        await Frames(30);
+        await Shot("phase10c_nicu_incubators");
+        sim.Db.Maternity.UnwellBabyChance = unwell;
+        root.Camera.Zoom = Vector2.One;
+        var baby = InCot() ?? InNicu();
+        if (baby != null)
+        {
+            hud.ShowPatient(baby.Id);
+            await Frames(30);
+            await Shot("phase10c_patient_baby");
+            if (sim.PatientById(baby.MotherId) is { } mum)
+            {
+                hud.ShowPatient(mum.Id);
+                await Frames(30);
+                await Shot("phase10c_patient_mum");
+            }
+            hud.CloseWindow();
+        }
+        // Children's ward and the mental health ward, mid-morning.
+        for (int i = 0; i < 1440 && !(sim.Clock.Hour == 11 && sim.Clock.Minute == 0); i++) sim.RunMinutes(1);
+        root.Camera.CentreOn(81, 93);
+        root.Camera.Zoom = new Vector2(2.6f, 2.6f);
+        await Frames(30);
+        await Shot("phase10c_childrens_and_mental_health_wards");
+        root.Camera.Zoom = Vector2.One;
+        foreach (var d in new[] { "maternity", "paediatrics", "mental_health" })
+        {
+            hud.ShowDepartment(d);
+            await Frames(30);
+            await Shot("phase10c_departments_" + d);
+        }
+        hud.CloseWindow();
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

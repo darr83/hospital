@@ -38,6 +38,15 @@ public sealed class Painter
         finally { _m = _stack.Pop(); }
     }
 
+    /// <summary>As At, but drawn smaller or larger (children are drawn at about three quarters size).</summary>
+    public void At(float x, float y, float deg, float scale, Action draw)
+    {
+        _stack.Push(_m);
+        _m *= new Transform2D(Mathf.DegToRad(deg), new Vector2(scale, scale), 0, new Vector2(x * M, y * M));
+        try { draw(); }
+        finally { _m = _stack.Pop(); }
+    }
+
     private void Apply() => _ci.DrawSetTransformMatrix(_m);
 
     private StyleBoxFlat Box(Color c, float radius, float blur, bool stroke)

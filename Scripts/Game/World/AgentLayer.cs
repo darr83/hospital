@@ -102,6 +102,11 @@ public partial class AgentLayer : Node2D
         var (deg, walk) = Facing(p);
         var skin = PersonArt.SkinFor(p.Id);
         var hair = PersonArt.HairFor(p.Id);
+        if (p.IsBaby)
+        {
+            DrawBaby(p, skin);
+            return;
+        }
         if (p.CarriedById != 0 && p.State is PatientState.ToWard or PatientState.ToAnaesthetic or PatientState.ToTheatre or PatientState.ToRecovery)
         {
             // Wheeled on a bed or theatre trolley, just ahead of whoever is pushing.
@@ -134,7 +139,8 @@ public partial class AgentLayer : Node2D
             if (sitting) deg = 90 * (furniture!.Rotation & 3);
             // The triage colour shows as a ring on the floor around them.
             if (p.TriageCategory > 0) DrawArc(pos, 10.5f, 0, Mathf.Tau, 24, new Color(color, 0.9f), 2.5f);
-            PersonArt.Draw(_p, p.X, p.Y, deg, PersonArt.Civilian(p.Id), skin, hair, sitting, gown: p.TreatmentFurnitureId != 0, walk: sitting ? 0 : walk);
+            PersonArt.Draw(_p, p.X, p.Y, deg, PersonArt.Civilian(p.Id), skin, hair, sitting, gown: p.TreatmentFurnitureId != 0, walk: sitting ? 0 : walk,
+                scale: PersonArt.ScaleForAge(p.Age));
             _p.Reset();
         }
         // A thin condition bar appears once a patient is poorly.
@@ -145,6 +151,36 @@ public partial class AgentLayer : Node2D
             var fill = p.Condition < 30 ? new Color("#e53935") : new Color("#fb8c00");
             DrawRect(new Rect2(bar.Position, new Vector2(20 * (float)Math.Clamp(p.Condition / 100.0, 0, 1), 4)), fill);
         }
+    }
+
+    /// <summary>A newborn: in a cot or incubator, in a nurse's arms, or with mum (in her arms or on her bed).</summary>
+    private void DrawBaby(Patient p, Color skin)
+    {
+        bool girl = p.Gender == "Female";
+        var cot = p.CarriedById == 0 ? _sim.FurnitureById(p.TreatmentFurnitureId) : null;
+        if (cot != null)
+        {
+            var (fw, fh) = FurnitureGeometry.Size(_sim.Db.Furniture[cot.DefId], cot.Rotation);
+            PersonArt.Baby(_p, cot.X + fw / 2f, cot.Y + fh / 2f + 0.02f, skin, girl);
+        }
+        else
+        {
+            var holder = p.CarriedById != 0 ? (Agent?)_sim.StaffById(p.CarriedById) : _sim.PatientById(p.MotherId);
+            float x = p.X, y = p.Y;
+            if (holder != null && holder is Patient mum && !mum.HasTarget && mum.TreatmentFurnitureId != 0)
+                y += 0.28f; // on mum's bed, on her tummy
+            else if (holder != null)
+            {
+                // In someone's arms, just in front of them.
+                var (deg, _) = Facing(holder);
+                float a = Mathf.DegToRad(deg);
+                x = holder.X - Mathf.Sin(a) * 0.16f;
+                y = holder.Y + Mathf.Cos(a) * 0.16f;
+            }
+            PersonArt.Baby(_p, x, y, skin, girl);
+        }
+        _p.Reset();
+        if (p.Id == SelectedPatientId) DrawArc(Pos(p), 9, 0, Mathf.Tau, 20, Colors.White, 2);
     }
 
     private void DrawStretcher(Patient p)

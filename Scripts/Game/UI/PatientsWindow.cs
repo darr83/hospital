@@ -165,9 +165,11 @@ public partial class PatientsWindow : GameWindow
         }
 
         var sb = new System.Text.StringBuilder();
-        sb.Append($"[font_size=18][b]{p.Name}[/b][/font_size]   {p.Age}, {p.Gender}{(p.IsBounceBack ? $"   [color={Ui.Hex(Ui.Warn)}]RETURN VISIT[/color]" : "")}\n");
+        sb.Append($"[font_size=18][b]{p.Name}[/b][/font_size]   {(p.IsBaby ? "newborn" : p.Age.ToString())}, {p.Gender}{(p.IsBounceBack ? $"   [color={Ui.Hex(Ui.Warn)}]RETURN VISIT[/color]" : "")}\n");
         if (p.AppointmentId != 0)
             sb.Append($"Outpatient appointment, arrived {Wait(now - p.ArrivedAt)} ago.\n");
+        else if (p.IsBaby)
+            sb.Append($"Born here {Wait(now - p.BornAt)} ago.\n");
         else if (p.Elective)
             sb.Append($"Planned admission from the waiting list (GP referral), arrived {Wait(now - p.ArrivedAt)} ago.\n");
         else
@@ -190,6 +192,13 @@ public partial class PatientsWindow : GameWindow
         {
             sb.Append("[b]Operation[/b]\n");
             foreach (var line in op) sb.Append(line + "\n");
+            sb.Append("\n");
+        }
+        var mat = _sim.Maternity.PatientLines(p);
+        if (mat.Count > 0)
+        {
+            sb.Append(p.IsBaby ? "[b]Newborn[/b]\n" : "[b]Maternity[/b]\n");
+            foreach (var line in mat) sb.Append(line + "\n");
             sb.Append("\n");
         }
         var stay = _sim.Inpatient.PatientLines(p);

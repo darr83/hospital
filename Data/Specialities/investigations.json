@@ -118,5 +118,15 @@
       "chemotherapy_regimen",
       "ondansetron"
     ]
+  },
+  {
+    "id": "pregnancy_scan",
+    "name": "Pregnancy scan",
+    "roomId": "mat_scan",
+    "minutes": 20,
+    "tariff": 120,
+    "followUp": true,
+    "resultText": "Baby scanned: growing well",
+    "patientTag": "ultrasound_machine"
   }
 ]

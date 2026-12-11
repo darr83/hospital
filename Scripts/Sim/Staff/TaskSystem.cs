@@ -16,7 +16,8 @@ public enum TaskType
     CollectForTheatre, WheelToAnaesthetic, Anaesthetise, WheelToTheatre, Operate, WheelToRecovery, RecoveryObs,
     PreOpCheck, MinorProcedure, WheelToCathLab,
     BookFollowUp, OpCheckIn, OpConsult,
-    OpTest, SleepStudySetup, Physiotherapy, MortuaryPaperwork, MortuaryRelease
+    OpTest, SleepStudySetup, Physiotherapy, MortuaryPaperwork, MortuaryRelease,
+    MaternityAssess, LabourCheck, Delivery, CollectBaby, CarryBaby, NicuObs, NicuReview
 }
 
 public enum TaskState { Pending, StaffTravelling, InProgress }
@@ -111,6 +112,11 @@ public sealed class TaskSystem
         {
             // Somebody else finishes the move: the patient is never left on a trolley in a corridor.
             _sim.Surgery.FinishMoveNow(task);
+            return;
+        }
+        if (task.Type == TaskType.CarryBaby)
+        {
+            _sim.Maternity.FinishCarryNow(task);
             return;
         }
         if (task.Type == TaskType.TransportDeceased)
@@ -247,7 +253,7 @@ public sealed class TaskSystem
                 if (InpatientSystem.IsWardTask(task.Type)) _sim.Inpatient.OnTaskStarted(task, staff);
                 else if (Surgery.SurgerySystem.IsSurgeryTask(task.Type)) _sim.Surgery.OnTaskStarted(task, staff);
                 else if (Outpatients.OutpatientSystem.IsOutpatientTask(task.Type)) _sim.Outpatients.OnTaskStarted(task, staff);
-                else if (Mortuary.MortuarySystem.IsMortuaryTask(task.Type)) { }
+                else if (Mortuary.MortuarySystem.IsMortuaryTask(task.Type) || Maternity.MaternitySystem.IsMaternityTask(task.Type)) { }
                 else if (task.Type is not (TaskType.Clean or TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription))
                     _sim.AEFlow.OnTaskStarted(task, staff);
             }
@@ -265,6 +271,7 @@ public sealed class TaskSystem
                 else if (Surgery.SurgerySystem.IsSurgeryTask(task.Type)) _sim.Surgery.OnTaskCompleted(task, staff);
                 else if (Outpatients.OutpatientSystem.IsOutpatientTask(task.Type)) _sim.Outpatients.OnTaskCompleted(task, staff);
                 else if (Mortuary.MortuarySystem.IsMortuaryTask(task.Type)) _sim.Mortuary.OnTaskCompleted(task, staff);
+                else if (Maternity.MaternitySystem.IsMaternityTask(task.Type)) _sim.Maternity.OnTaskCompleted(task, staff);
                 else if (task.Type is TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription)
                     _sim.Pharmacy.OnTaskCompleted(task, staff);
                 else _sim.AEFlow.OnTaskCompleted(task, staff);

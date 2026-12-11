@@ -103,6 +103,24 @@ public sealed class InpatientSystem
         return dept == Dept ? 1 : 2;
     }
 
+    /// <summary>
+    /// The group of wards a patient must go to: children to the children's ward, mums to the postnatal ward and mental
+    /// health patients to the mental health ward. Empty for adults, who use general and specialist wards.
+    /// </summary>
+    public string PatientGroup(Patient p)
+    {
+        if (p.Age < 18) return "child";
+        string dept = Diagnosed(p)?.Ward?.Department ?? "";
+        return dept is "maternity" or "mental_health" ? dept : "";
+    }
+
+    /// <summary>True when the patient may be given a bed in this room.</summary>
+    public bool GroupFits(Patient p, Room room, string level)
+    {
+        if (level != "ward") return true; // ICU and HDU take anyone
+        return _sim.Db.Rooms[room.DefId].PatientGroup == PatientGroup(p);
+    }
+
     public IEnumerable<Patient> WaitingForBed => _sim.State.Patients.Where(p => p.State == PatientState.AwaitingBed);
 
     /// <summary>The medicines an admitted patient with this illness gets on the ward drug rounds.</summary>
@@ -174,7 +192,7 @@ public sealed class InpatientSystem
         foreach (var p in waiting)
         {
             bool isolate = Diagnosed(p)?.Ward?.Isolation == true;
-            var pick = free.Where(b => b.Level == p.RequestedLevel)
+            var pick = free.Where(b => b.Level == p.RequestedLevel && GroupFits(p, b.Room, b.Level))
                 .OrderBy(b => WardFit(p, b.Room))
                 .ThenBy(b => (_sim.Db.Rooms[b.Room.DefId].Function is "side_room" || _sim.Db.Rooms[b.Room.DefId].Name.Contains("Side")) == isolate ? 0 : 1)
                 .ThenBy(b => b.Bed.Id).FirstOrDefault();
@@ -240,16 +258,21 @@ public sealed class InpatientSystem
         }
     }
 
-    /// <summary>The porter wheeling a patient was called away: the patient waits where they are for another.</summary>
+    /// <summary>
+    /// The porter wheeling a patient was called away (end of shift, a break): the move completes anyway, as somebody
+    /// else takes the bed the rest of the way. Leaving them part way could strand them on a tile nobody can reach.
+    /// </summary>
     public void OnPorterPulledAway(WorkTask task)
     {
+        _sim.State.Tasks.Remove(task);
         var p = _sim.PatientById(task.PatientId);
         if (p == null) return;
+        if (p.TaskId == task.Id) p.TaskId = 0;
         p.CarriedById = 0;
-        task.Type = TaskType.CollectForWard;
-        task.TargetX = p.Tile.X;
-        task.TargetY = p.Tile.Y;
-        task.RemainingSeconds = 60;
+        var bed = _sim.FurnitureById(p.WardBedId);
+        if (bed == null) { ReleaseReservation(p); AE.SetState(p, PatientState.OnWard); return; }
+        _sim.Movement.Place(p, AE.BedsideTile(bed));
+        Settle(p, bed);
     }
 
     private void Settle(Patient p, FurnitureInstance bed)
@@ -333,7 +356,7 @@ public sealed class InpatientSystem
             // Their bed was removed: find them another on the ward.
             _sim.Tasks.CancelForPatient(p.Id);
             p.TaskId = 0;
-            var other = Beds().FirstOrDefault(b => b.Patient == null && b.Bed.OccupantId == 0);
+            var other = Beds().FirstOrDefault(b => b.Patient == null && b.Bed.OccupantId == 0 && GroupFits(p, b.Room, "ward"));
             if (other == null) return;
             other.Bed.OccupantId = p.Id;
             p.WardBedId = other.Bed.Id;
@@ -374,7 +397,7 @@ public sealed class InpatientSystem
             if (meds.Count > 0 && p.LastDoseAt == 0 && Now - p.AdmittedAt > 3 * 3600) factor *= 0.6;
             if (Now - Math.Max(p.LastObsAt, p.AdmittedAt) > (ObsHours(p) + 2) * 3600) factor *= 0.8;
             // Patients who need rehabilitation (a fractured hip) recover slowly without daily physiotherapy.
-            if (Diagnosed(p)?.Ward?.Physio == true && Now - p.AdmittedAt > 1440 * 60 && _sim.Clock.Day - p.LastPhysioDay > 1) factor *= 0.7;
+            if ((Diagnosed(p)?.Ward?.TherapyRole ?? "") != "" && Now - p.AdmittedAt > 1440 * 60 && _sim.Clock.Day - p.LastPhysioDay > 1) factor *= 0.7;
             var room = _sim.RoomById(p.RoomId);
             if (room != null)
             {
@@ -429,19 +452,24 @@ public sealed class InpatientSystem
         return _sim.Tasks.Create(type, p.Id, minutes, priority, tile, departmentId: dept, staffKind: kind);
     }
 
-    /// <summary>Physiotherapists either work the floor or are stationed in a physio area; either can come to the ward.</summary>
+    /// <summary>
+    /// Daily therapy on the ward: physiotherapy after a fractured hip or stroke, talking therapy with a psychologist on
+    /// the mental health ward. Therapists either work the floor or are stationed in a clinic; either can come up.
+    /// </summary>
     private bool PhysioDue(Patient p)
     {
-        if (Diagnosed(p)?.Ward?.Physio != true || p.CareLevel != "ward" || p.LastPhysioDay == _sim.Clock.Day) return false;
+        string role = Diagnosed(p)?.Ward?.TherapyRole ?? "";
+        if (role == "" || p.CareLevel != "ward" || p.LastPhysioDay == _sim.Clock.Day) return false;
         int hour = _sim.Clock.Hour;
         if (hour < 9 || hour >= 17 || Now - p.AdmittedAt < 3 * 3600 || p.Condition < 40) return false;
-        return _sim.State.Staff.Any(s => s.RoleId == "physiotherapist" && s.Available);
+        return _sim.State.Staff.Any(s => s.RoleId == role && s.Available);
     }
 
     private WorkTask NewPhysioTask(Patient p, TilePos tile)
     {
-        var t = _sim.Tasks.Create(TaskType.Physiotherapy, p.Id, Cfg.PhysioMinutes, 4, tile, roleId: "physiotherapist");
-        if (!_sim.State.Staff.Any(s => s.RoleId == "physiotherapist" && s.RoomId == 0))
+        string role = Diagnosed(p)!.Ward!.TherapyRole;
+        var t = _sim.Tasks.Create(TaskType.Physiotherapy, p.Id, Cfg.PhysioMinutes, 4, tile, roleId: role);
+        if (!_sim.State.Staff.Any(s => s.RoleId == role && s.RoomId == 0))
         {
             // Only stationed physios: one of them comes up from the physio area between clinic patients.
             t.StationFunction = "clinic";
@@ -635,10 +663,16 @@ public sealed class InpatientSystem
             case TaskType.Physiotherapy:
                 p.LastPhysioDay = _sim.Clock.Day;
                 p.PhysioSessions++;
-                _sim.State.Stats.PhysioSessions++;
+                if (staff.RoleId == "physiotherapist") _sim.State.Stats.PhysioSessions++;
                 p.RecoveryProgress = Math.Min(100, p.RecoveryProgress + Cfg.PhysioRecoveryBoost);
                 p.SatisfactionAdjust += 0.5;
-                AE.Log(p, $"Physiotherapy with {staff.Name}: up and walking ({p.PhysioSessions} session{(p.PhysioSessions == 1 ? "" : "s")} so far)");
+                if (staff.RoleId == "physiotherapist")
+                    AE.Log(p, $"Physiotherapy with {staff.Name}: up and walking ({p.PhysioSessions} session{(p.PhysioSessions == 1 ? "" : "s")} so far)");
+                else
+                {
+                    _sim.State.Stats.TherapySessions++;
+                    AE.Log(p, $"Therapy session with {staff.Name} ({p.PhysioSessions} so far)");
+                }
                 break;
             case TaskType.WardRound:
                 WardRound(p, staff);
@@ -785,8 +819,8 @@ public sealed class InpatientSystem
         lines.Add($"Recovery: {p.RecoveryProgress:0}%{(p.RecoveryProgress >= 100 ? " (going home after the next ward round)" : "")}");
         lines.Add($"Doses given {p.DosesGiven}, missed {p.DosesMissed}. Last obs {(p.LastObsAt == 0 ? "not yet" : $"{(Now - p.LastObsAt) / 60} min ago")}");
         lines.Add(p.LastWardRoundDay == _sim.Clock.Day ? "Seen on today's ward round" : "Not yet seen on today's ward round");
-        if (Diagnosed(p)?.Ward?.Physio == true)
-            lines.Add($"Physiotherapy: {p.PhysioSessions} session{(p.PhysioSessions == 1 ? "" : "s")}{(p.LastPhysioDay == _sim.Clock.Day ? ", seen today" : ", due today")}");
+        if ((Diagnosed(p)?.Ward?.TherapyRole ?? "") != "")
+            lines.Add($"{(Diagnosed(p)!.Ward!.TherapyRole == "physiotherapist" ? "Physiotherapy" : "Therapy")}: {p.PhysioSessions} session{(p.PhysioSessions == 1 ? "" : "s")}{(p.LastPhysioDay == _sim.Clock.Day ? ", seen today" : ", due today")}");
         if (p.IcuMinutes + p.HduMinutes > 0 || p.CareLevel != "ward")
             lines.Add($"Care level: {LevelName(p.CareLevel)}. Time in ICU {p.IcuMinutes / 60:0} h, HDU {p.HduMinutes / 60:0} h" +
                       (p.RequestedLevel != p.CareLevel && p.RequestedLevel != "" ? $" (moving to {LevelName(p.RequestedLevel)})" : ""));

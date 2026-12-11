@@ -369,5 +369,128 @@
     ],
     "color": "#4527a0",
     "label": "Pump"
+  },
+  {
+    "id": "delivery_bed",
+    "name": "Delivery Bed",
+    "category": "Beds",
+    "width": 1,
+    "height": 2,
+    "cost": 9000,
+    "maintenancePerDay": 3,
+    "tags": [
+      "delivery_bed"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#f8bbd0",
+    "label": "Bed",
+    "comfort": 4
+  },
+  {
+    "id": "ctg_monitor",
+    "name": "CTG Monitor",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 7000,
+    "maintenancePerDay": 2,
+    "tags": [
+      "ctg_monitor"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#d81b60",
+    "label": "CTG"
+  },
+  {
+    "id": "resuscitaire",
+    "name": "Baby Resuscitation Unit",
+    "category": "Equipment",
+    "width": 1,
+    "height": 1,
+    "cost": 12000,
+    "maintenancePerDay": 3,
+    "tags": [
+      "resuscitaire"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#ffcc80",
+    "label": "Resus"
+  },
+  {
+    "id": "baby_cot",
+    "name": "Baby Cot",
+    "category": "Beds",
+    "width": 1,
+    "height": 1,
+    "cost": 600,
+    "maintenancePerDay": 0.2,
+    "tags": [
+      "baby_cot"
+    ],
+    "blocking": true,
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#f8bbd0",
+    "label": "Cot"
+  },
+  {
+    "id": "incubator",
+    "name": "Incubator",
+    "category": "Beds",
+    "width": 1,
+    "height": 1,
+    "cost": 25000,
+    "maintenancePerDay": 6,
+    "tags": [
+      "incubator"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "role": "staff"
+      }
+    ],
+    "color": "#b2dfdb",
+    "label": "Incubator"
+  },
+  {
+    "id": "toy_box",
+    "name": "Toy Box",
+    "category": "Decor",
+    "width": 1,
+    "height": 1,
+    "cost": 150,
+    "maintenancePerDay": 0,
+    "tags": [
+      "toys"
+    ],
+    "accessOffsets": [],
+    "blocking": true,
+    "color": "#ffb300",
+    "label": "Toys"
   }
 ]

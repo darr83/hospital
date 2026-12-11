@@ -15,7 +15,8 @@ public sealed class SpecialistDepartments
     private readonly Simulation _sim;
     public SpecialistDepartments(Simulation sim) => _sim = sim;
 
-    public static readonly string[] Ids = { "cardiology", "neurology", "respiratory", "orthopaedics", "ent", "gynaecology", "gastroenterology", "oncology" };
+    public static readonly string[] Ids = { "cardiology", "neurology", "respiratory", "orthopaedics", "ent", "gynaecology", "gastroenterology", "oncology",
+        "maternity", "paediatrics", "mental_health" };
 
     public bool IsSpecialist(string deptId) => Ids.Contains(deptId);
 
@@ -25,7 +26,10 @@ public sealed class SpecialistDepartments
         var st = _sim.State.Stats;
         // Wards run by the department.
         var beds = _sim.Inpatient.Beds().Where(b => _sim.Db.Rooms[b.Room.DefId].DepartmentId == deptId).ToList();
-        if (beds.Count > 0)
+        bool groupWard = beds.Any(b => _sim.Db.Rooms[b.Room.DefId].PatientGroup != "");
+        if (beds.Count > 0 && groupWard)
+            lines.Add($"Ward beds: {beds.Count(b => b.Patient != null)} of {beds.Count} in use (only for {(deptId == "paediatrics" ? "children" : deptId == "maternity" ? "new mums" : "mental health patients")})");
+        else if (beds.Count > 0)
         {
             int mine = beds.Count(b => b.Patient != null && _sim.Db.Illnesses.TryGetValue(b.Patient.DiagnosisIllnessId, out var i) && i.Ward?.Department == deptId);
             int used = beds.Count(b => b.Patient != null);
@@ -63,6 +67,14 @@ public sealed class SpecialistDepartments
             bool surgeon = _sim.State.Staff.Any(s => s.RoomId == 0 && s.SpecialityId == deptId && _sim.Db.Roles[s.RoleId].Kind == "doctor");
             lines.Add($"Operations: {string.Join(", ", procs)}. {(surgeon ? "Done by this department's own surgeons." : "No surgeon on the floor team: the general surgeons step in.")}");
         }
+        if (deptId == "maternity") lines.AddRange(_sim.Maternity.Summary());
+        if (deptId == "paediatrics")
+        {
+            int kids = _sim.State.Patients.Count(p => p.Age < 18 && p.MotherId == 0 && p.State < PatientState.Leaving);
+            lines.Add($"Children seen in A&E since Paediatrics opened: {st.ChildAttendances}. Children in the hospital now: {kids}");
+        }
+        if (deptId == "mental_health")
+            lines.Add($"Therapy sessions with the psychologists on the ward: {st.TherapySessions}");
         if (deptId == "orthopaedics")
         {
             int hips = _sim.State.Patients.Count(p => p.IllnessId == "fractured_hip" && p.State == PatientState.OnWard);

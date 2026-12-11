@@ -385,5 +385,51 @@
       "tranexamic_acid"
     ],
     "targetCondition": 70
+  },
+  {
+    "id": "croup_steroids",
+    "name": "Steroid medicine for croup",
+    "room": [],
+    "staff": [
+      {
+        "role": "nurse"
+      }
+    ],
+    "minutes": 5,
+    "cost": 4,
+    "medicines": [
+      "dexamethasone"
+    ],
+    "targetCondition": 85
+  },
+  {
+    "id": "mh_assessment",
+    "name": "Mental health assessment and calming medicine",
+    "room": [],
+    "staff": [
+      {
+        "role": "doctor"
+      }
+    ],
+    "minutes": 30,
+    "cost": 30,
+    "medicines": [
+      "lorazepam"
+    ],
+    "targetCondition": 80
+  },
+  {
+    "id": "reassurance",
+    "name": "Reassurance and breathing advice",
+    "room": [],
+    "staff": [
+      {
+        "role": "nurse"
+      }
+    ],
+    "minutes": 15,
+    "cost": 0,
+    "medicines": [],
+    "targetCondition": 90
   }
 ]

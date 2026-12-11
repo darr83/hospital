@@ -106,6 +106,17 @@ public sealed class HospitalStats
     public int EmergencyEndoscopies { get; set; }
     public int EndoscopyMissed { get; set; }
     public int PhysioSessions { get; set; }
+    public int TherapySessions { get; set; }
+    // ---- maternity, NICU and children
+    public int LabourArrivals { get; set; }
+    public int NotInLabour { get; set; }
+    public int Births { get; set; }
+    public int Caesareans { get; set; }
+    public int LabourTransfers { get; set; }
+    public int NicuAdmissions { get; set; }
+    public int NicuDischarges { get; set; }
+    public int NicuTransfers { get; set; }
+    public int ChildAttendances { get; set; }
     public int MortuaryAdmissions { get; set; }
     public int MortuaryReleases { get; set; }
     public int MortuaryFullDiversions { get; set; }

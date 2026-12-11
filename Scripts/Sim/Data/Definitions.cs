@@ -186,6 +186,8 @@ public sealed class RoomDefinition
     public string SignName { get; set; } = "";
     /// <summary>Shared rooms whose cleanliness is tracked and kept up by cleaners.</summary>
     public bool TracksCleanliness { get; set; }
+    /// <summary>Wards only for one group of patients: "child", "maternity" or "mental_health". Empty: adults on general and specialist wards.</summary>
+    public string PatientGroup { get; set; } = "";
     /// <summary>Shift ids that need cover in this room. Empty means every shift (24 hour service).</summary>
     public List<string> Shifts { get; set; } = new();
     public List<TagRequirement> RequiredFurniture { get; set; } = new();
@@ -424,6 +426,9 @@ public sealed class ClinicDefinition
     public string Id { get; set; } = "";
     /// <summary>"Female" or "Male" when only one sex is referred (Gynaecology); empty for anyone.</summary>
     public string Gender { get; set; } = "";
+    /// <summary>Age range of the patients referred (the Children's Clinic sees 1 to 17); 0 for no limit.</summary>
+    public int AgeMin { get; set; }
+    public int AgeMax { get; set; }
     public string Name { get; set; } = "";
     /// <summary>The room type the clinic runs in.</summary>
     public string RoomId { get; set; } = "";
@@ -512,6 +517,10 @@ public sealed class WardStay
     public string Department { get; set; } = "";
     /// <summary>Daily physiotherapy on the ward speeds recovery.</summary>
     public bool Physio { get; set; }
+    /// <summary>Another daily therapist instead of physio (a psychologist on the mental health ward): a role id.</summary>
+    public string Therapy { get; set; } = "";
+    /// <summary>The role that gives the daily therapy, or empty.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string TherapyRole => Therapy != "" ? Therapy : Physio ? "physiotherapist" : "";
 }
 
 public sealed class DepartmentDefinition
@@ -602,6 +611,39 @@ public sealed class MedicineDefinition
 
 /// <summary>Ward care and inpatient money (Settings/inpatient.json).</summary>
 /// <summary>Data/Settings/mortuary.json.</summary>
+/// <summary>Maternity tuning (Settings/maternity.json).</summary>
+public sealed class MaternitySettings
+{
+    /// <summary>Women arriving in labour per day at reputation 50.</summary>
+    public double BirthsPerDay { get; set; } = 4;
+    public int AssessMinutes { get; set; } = 20;
+    /// <summary>Chance the midwife finds labour has not really started yet: sent home to come back later.</summary>
+    public double NotInLabourChance { get; set; } = 0.15;
+    public double LabourHoursMin { get; set; } = 3;
+    public double LabourHoursMax { get; set; } = 8;
+    public int LabourCheckEveryMinutes { get; set; } = 60;
+    public int LabourCheckMinutes { get; set; } = 10;
+    public int DeliveryMinutes { get; set; } = 40;
+    /// <summary>Chance per labour of a problem needing a caesarean (baby distressed, labour not progressing).</summary>
+    public double CaesareanChance { get; set; } = 0.12;
+    /// <summary>Time on the delivery bed after the birth before going up to the postnatal ward.</summary>
+    public int AfterBirthMinutes { get; set; } = 60;
+    /// <summary>Hours a woman can wait for a delivery room before she is transferred to another unit.</summary>
+    public double DeliveryRoomWaitHours { get; set; } = 4;
+    public double UnwellBabyChance { get; set; } = 0.08;
+    public double UnwellBabyChanceCaesarean { get; set; } = 0.2;
+    public double NicuDaysMin { get; set; } = 1;
+    public double NicuDaysMax { get; set; } = 2.5;
+    public double NicuObsEveryHours { get; set; } = 3;
+    public int NicuObsMinutes { get; set; } = 10;
+    public int NicuReviewMinutes { get; set; } = 15;
+    public double BirthTariff { get; set; } = 2600;
+    public double CaesareanBirthTariff { get; set; } = 1200;
+    public double NicuDayTariff { get; set; } = 1800;
+    /// <summary>Share of A&amp;E patients who are children once Paediatrics is open.</summary>
+    public double ChildShare { get; set; } = 0.2;
+}
+
 public sealed class MortuarySettings
 {
     public int PaperworkMinutes { get; set; } = 25;

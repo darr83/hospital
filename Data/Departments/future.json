@@ -332,18 +332,33 @@
   {
     "id": "maternity",
     "name": "Maternity",
-    "description": "Antenatal care, delivery suites and neonatal services.",
+    "description": "Labour and birth: Maternity Assessment Unit, delivery rooms, emergency caesareans, a postnatal ward with a cot beside every mum, a neonatal unit with incubators, and the antenatal clinic.",
     "stage": 8,
     "unlockedAtStart": false,
-    "requiredRooms": [],
-    "optionalRooms": [],
+    "requiredRooms": [
+      [
+        "mat_delivery"
+      ],
+      [
+        "mat_postnatal"
+      ]
+    ],
+    "optionalRooms": [
+      "mat_assessment",
+      "mat_nicu",
+      "mat_antenatal",
+      "mat_scan"
+    ],
     "requiredStaff": [],
     "equipment": [],
     "operatingCostPerDay": 0,
     "patientTypes": [],
-    "illnesses": [],
+    "illnesses": [
+      "labour"
+    ],
     "treatments": [],
     "dependencies": [
+      "inpatient",
       "surgery"
     ],
     "unlockMilestones": [
@@ -367,19 +382,30 @@
   {
     "id": "paediatrics",
     "name": "Paediatrics",
-    "description": "Specialist children's services.",
+    "description": "Children's services: children now come to A&E, and are admitted to the Children's Ward. The Children's Clinic sees GP referrals.",
     "stage": 9,
     "unlockedAtStart": false,
-    "requiredRooms": [],
-    "optionalRooms": [],
+    "requiredRooms": [
+      [
+        "paed_ward"
+      ]
+    ],
+    "optionalRooms": [
+      "paed_clinic"
+    ],
     "requiredStaff": [],
     "equipment": [],
     "operatingCostPerDay": 0,
     "patientTypes": [],
-    "illnesses": [],
+    "illnesses": [
+      "bronchiolitis",
+      "croup",
+      "febrile_convulsion"
+    ],
     "treatments": [],
     "dependencies": [
-      "maternity"
+      "inpatient",
+      "outpatients"
     ],
     "unlockMilestones": [
       {
@@ -578,18 +604,29 @@
   {
     "id": "mental_health",
     "name": "Mental Health",
-    "description": "Mental health assessment and inpatient services.",
+    "description": "Mental health: a calm Mental Health Ward with a psychologist, and a clinic. A&E sees psychosis, depression and panic attacks.",
     "stage": 12,
     "unlockedAtStart": false,
-    "requiredRooms": [],
-    "optionalRooms": [],
+    "requiredRooms": [
+      [
+        "mh_ward"
+      ]
+    ],
+    "optionalRooms": [
+      "mh_clinic"
+    ],
     "requiredStaff": [],
     "equipment": [],
     "operatingCostPerDay": 0,
     "patientTypes": [],
-    "illnesses": [],
+    "illnesses": [
+      "acute_psychosis",
+      "severe_depression",
+      "panic_attack"
+    ],
     "treatments": [],
     "dependencies": [
+      "inpatient",
       "outpatients"
     ],
     "unlockMilestones": [

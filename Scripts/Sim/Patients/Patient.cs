@@ -30,6 +30,9 @@ public enum PatientState
     ElectiveArriving, ElectiveWaiting, ElectiveCheck, ToProcedure, InProcedure, ToDischargeLounge, InDischargeLounge,
     // ---- outpatient appointments (OutpatientSystem)
     OpArriving, OpQueue, OpCheckingIn, OpToWaiting, OpWaiting, OpToClinic, OpConsulting, OpToTest, OpTest, OpToSleepStudy, OpSleepStudy,
+    // ---- maternity (MaternitySystem): a woman in labour, then her baby
+    MatArriving, MatAssessment, MatWaitingRoom, ToDeliveryRoom, InLabour, AfterBirth,
+    BabyWithMum, BabyToNicu, BabyInNicu, BabyToMum,
     Leaving, Deceased, BeingRemoved
 }
 
@@ -188,6 +191,21 @@ public sealed class Patient : Agent
     public int MortuaryFridgeId { get; set; }
     public int PhysioSessions { get; set; }
     public int LastPhysioDay { get; set; }
+
+    // ---- maternity
+    /// <summary>A baby's mother (0 for everyone else).</summary>
+    public int MotherId { get; set; }
+    /// <summary>A mother's baby, once born.</summary>
+    public int BabyId { get; set; }
+    public long LabourEndsAt { get; set; }
+    public long LastLabourCheckAt { get; set; }
+    /// <summary>A problem was found in labour: a caesarean is needed.</summary>
+    public bool NeedsCaesarean { get; set; }
+    public long BornAt { get; set; }
+    public long NicuUntil { get; set; }
+    public long LastNicuObsAt { get; set; }
+    public int LastNicuReviewDay { get; set; } = -1;
+    [System.Text.Json.Serialization.JsonIgnore] public bool IsBaby => MotherId != 0 || (Age == 0 && BornAt != 0);
 
     // ---- surgery (SurgerySystem)
     public string ProcedureId { get; set; } = "";

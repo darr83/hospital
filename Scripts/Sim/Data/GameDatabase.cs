@@ -32,6 +32,7 @@ public sealed class GameDatabase
     public Dictionary<string, ProcedureDefinition> Procedures { get; } = new();
     public OutpatientSettings Outpatients { get; private set; } = new();
     public MortuarySettings Mortuary { get; private set; } = new();
+    public MaternitySettings Maternity { get; private set; } = new();
     public Dictionary<string, ClinicDefinition> Clinics { get; } = new();
     public Dictionary<string, InvestigationDefinition> Investigations { get; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
@@ -67,6 +68,7 @@ public sealed class GameDatabase
         db.Surgery = LoadSingle<SurgerySettings>(source, "Settings", "surgery.json", problems) ?? new SurgerySettings();
         db.Outpatients = LoadSingle<OutpatientSettings>(source, "Settings", "outpatients.json", problems) ?? new OutpatientSettings();
         db.Mortuary = LoadSingle<MortuarySettings>(source, "Settings", "mortuary.json", problems) ?? new MortuarySettings();
+        db.Maternity = LoadSingle<MaternitySettings>(source, "Settings", "maternity.json", problems) ?? new MaternitySettings();
         db.SharedFacilities = LoadSingle<SharedFacilitySettings>(source, "Settings", "shared_facilities.json", problems) ?? new SharedFacilitySettings();
         foreach (var q in LoadSingle<List<QualityLevelDefinition>>(source, "Settings", "quality_levels.json", problems) ?? new())
         {

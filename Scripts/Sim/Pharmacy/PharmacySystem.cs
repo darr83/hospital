@@ -86,6 +86,8 @@ public sealed class PharmacySystem
         if (departmentId is not ("ae" or "inpatient" or "surgery") && _sim.Db.Rooms.Values.Any(r => r.DepartmentId == departmentId && r.Function == "ward"))
             meds.AddRange(allIllnesses.SelectMany(i => _sim.Inpatient.WardMedicines(i)));
         meds.AddRange(_sim.Db.Procedures.Values.Where(pr => pr.SpecialityId == departmentId && pr.IsDirect).SelectMany(pr => pr.Medicines));
+        // The labour ward's gas and air, and the injection given to every mum after the birth.
+        if (departmentId == "maternity") meds.AddRange(new[] { "entonox", "oxytocin" });
         // Clinic treatments given in the department's rooms (chemotherapy).
         meds.AddRange(_sim.Db.Investigations.Values.Where(i => _sim.Db.Rooms.TryGetValue(i.RoomId, out var r) && r.DepartmentId == departmentId).SelectMany(i => i.Medicines));
         return meds.Distinct().OrderBy(m => m);

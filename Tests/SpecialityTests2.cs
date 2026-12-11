@@ -14,7 +14,7 @@ public static class SpecialityTests2
 {
     private static readonly string[] Depts = { "ent", "gynaecology", "gastroenterology", "oncology" };
 
-    private static Simulation Full(ulong seed)
+    internal static Simulation Full(ulong seed)
     {
         var sim = Simulation.NewGame(TestRunner.LoadDb(), seed);
         void Ok(List<string> log) { foreach (var line in log) Check.True(!line.Contains("FAILED"), line); }
@@ -49,7 +49,8 @@ public static class SpecialityTests2
                 string.Join("; ", sim.Operational.Evaluate(room).Items.Where(i => !i.Ok).Select(i => i.Text)));
         foreach (var d in Depts)
             Check.True(sim.Departments.IsOperational(d), d + " open: " + string.Join("; ", sim.Departments.Evaluate(d).Items.Where(i => !i.Ok).Select(i => i.Text)));
-        foreach (var c in sim.Db.Clinics.Values) Check.True(sim.Outpatients.ClinicOpen(c.Id), c.Name + " open");
+        foreach (var c in sim.Db.Clinics.Values.Where(c => sim.State.Rooms.Any(r => r.DefId == c.RoomId)))
+            Check.True(sim.Outpatients.ClinicOpen(c.Id), c.Name + " open");
         Check.True(sim.Assignment.Shortages().Count == 0, "all posts covered: " + string.Join("; ", sim.Assignment.Shortages()));
         Check.True(sim.State.Staff.Any(s => s.SpecialityId == "ent" && s.RoomId == 0 && s.DepartmentId == "ent"), "an ENT surgeon on the ENT floor team");
     }

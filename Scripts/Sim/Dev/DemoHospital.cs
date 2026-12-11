@@ -445,4 +445,77 @@ public static class DemoHospital
             Hire("day", role, grade, spec);
         sim.Assignment.AutoAssignAll();
     }
+
+    /// <summary>
+    /// Phase 10 part 3: Maternity (with its NICU and antenatal clinic), the Children's Ward and Mental Health, along a
+    /// new corridor at y88 reached by extending the specialities link corridor north.
+    /// </summary>
+    public static List<string> BuildSpecialities3(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        foreach (var d in new[] { "maternity", "paediatrics", "mental_health" }) sim.Departments.Unlock(d);
+        if (sim.State.Finance.Balance < 2_000_000) sim.State.Finance.Balance = 2_000_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 38, 90, 2, 20);
+        Room("corridor", 38, 88, 60, 2);
+        // South side: the labour ward, postnatal ward and NICU, then children and mental health.
+        Room("mat_assessment", 40, 90, 5, 5);
+        Room("mat_delivery", 45, 90, 4, 5);
+        Room("mat_delivery", 49, 90, 4, 5);
+        Room("mat_postnatal", 53, 90, 10, 8);
+        Room("mat_nicu", 63, 90, 5, 5);
+        Room("paed_ward", 68, 90, 9, 7);
+        Room("paed_clinic", 77, 90, 5, 5);
+        Room("mh_ward", 82, 90, 9, 7);
+        Room("mh_clinic", 91, 90, 5, 5);
+        // North side: antenatal clinic and the pregnancy scan room.
+        Room("mat_antenatal", 40, 83, 5, 5);
+        Room("mat_scan", 45, 83, 4, 5);
+        return log;
+    }
+
+    public static void StaffSpecialities3(Simulation sim)
+    {
+        void Hire(string shift, string role, string grade, string speciality)
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, speciality);
+            if (s != null) s.Shift = shift;
+        }
+        foreach (var shift in new[] { "day", "night" })
+        {
+            bool day = shift == "day";
+            // Midwives for the assessment unit, labour ward and postnatal ward; obstetricians for the ward and caesareans.
+            Hire(shift, "nurse", "senior_nurse", "maternity_nursing");
+            Hire(shift, "nurse", "registered_nurse", "maternity_nursing");
+            Hire(shift, "nurse", "registered_nurse", "maternity_nursing");
+            Hire(shift, "nurse", "registered_nurse", "maternity_nursing");
+            Hire(shift, "doctor", "consultant", "obstetrics");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "obstetrics");
+            // The NICU: two neonatal nurses and a neonatologist, day and night.
+            Hire(shift, "nurse", "senior_nurse", "neonatal_nursing");
+            Hire(shift, "nurse", "registered_nurse", "neonatal_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "neonatology");
+            // Children's Ward and Mental Health Ward teams.
+            Hire(shift, "nurse", "senior_nurse", "paediatric_nursing");
+            Hire(shift, "nurse", "registered_nurse", "paediatric_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "paediatrics");
+            Hire(shift, "nurse", "senior_nurse", "mental_health_nursing");
+            Hire(shift, "nurse", "registered_nurse", "mental_health_nursing");
+            Hire(shift, "doctor", day ? "consultant" : "doctor", "psychiatry");
+            Hire(shift, "porter", "standard", "");
+        }
+        foreach (var (role, grade, spec) in new[]
+                 {
+                     ("doctor", "consultant", "obstetrics"), ("sonographer", "standard", ""), ("doctor", "consultant", "paediatrics"),
+                     ("doctor", "consultant", "psychiatry"), ("psychologist", "standard", ""), ("psychologist", "standard", "")
+                 })
+            Hire("day", role, grade, spec);
+        sim.Assignment.AutoAssignAll();
+    }
 }

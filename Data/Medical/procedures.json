@@ -169,5 +169,21 @@
     "specialityId": "gastroenterology",
     "wardDaysFactor": 0.7,
     "maxWaitMinutes": 360
+  },
+  {
+    "id": "caesarean_section",
+    "name": "Emergency caesarean section",
+    "room": "theatre",
+    "minutes": 50,
+    "anaesthetic": "general",
+    "tariff": 4800,
+    "complicationRisk": 0.04,
+    "medicines": [
+      "propofol",
+      "morphine",
+      "oxytocin"
+    ],
+    "specialityId": "obstetrics",
+    "wardDaysFactor": 2
   }
 ]

@@ -160,5 +160,35 @@
     "id": "phenoxymethylpenicillin",
     "name": "Penicillin V",
     "unitCost": 0.5
+  },
+  {
+    "id": "oxytocin",
+    "name": "Oxytocin",
+    "unitCost": 1.5
+  },
+  {
+    "id": "entonox",
+    "name": "Gas and air (Entonox)",
+    "unitCost": 2
+  },
+  {
+    "id": "lorazepam",
+    "name": "Lorazepam",
+    "unitCost": 0.5
+  },
+  {
+    "id": "olanzapine",
+    "name": "Olanzapine",
+    "unitCost": 0.8
+  },
+  {
+    "id": "sertraline",
+    "name": "Sertraline",
+    "unitCost": 0.4
+  },
+  {
+    "id": "dexamethasone",
+    "name": "Dexamethasone",
+    "unitCost": 0.9
   }
 ]

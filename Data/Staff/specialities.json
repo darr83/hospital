@@ -102,13 +102,20 @@
     "id": "obstetrics",
     "name": "Obstetrics",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "maternity",
+      "outpatients",
+      "surgery"
+    ]
   },
   {
     "id": "paediatrics",
     "name": "Paediatrics",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "paediatrics",
+      "outpatients"
+    ]
   },
   {
     "id": "gastroenterology",
@@ -132,7 +139,10 @@
     "id": "psychiatry",
     "name": "Psychiatry",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "mental_health",
+      "outpatients"
+    ]
   },
   {
     "id": "radiology",
@@ -152,7 +162,9 @@
     "id": "neonatology",
     "name": "Neonatology",
     "kind": "doctor",
-    "departments": []
+    "departments": [
+      "maternity"
+    ]
   },
   {
     "id": "emergency_nursing",
@@ -246,15 +258,19 @@
   },
   {
     "id": "maternity_nursing",
-    "name": "Maternity Nursing",
+    "name": "Midwifery",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "maternity"
+    ]
   },
   {
     "id": "paediatric_nursing",
     "name": "Paediatric Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "paediatrics"
+    ]
   },
   {
     "id": "oncology_nursing",
@@ -268,7 +284,9 @@
     "id": "mental_health_nursing",
     "name": "Mental Health Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "mental_health"
+    ]
   },
   {
     "id": "recovery_nursing",
@@ -291,7 +309,9 @@
     "id": "neonatal_nursing",
     "name": "Neonatal Nursing",
     "kind": "nurse",
-    "departments": []
+    "departments": [
+      "maternity"
+    ]
   },
   {
     "id": "endoscopy_nursing",

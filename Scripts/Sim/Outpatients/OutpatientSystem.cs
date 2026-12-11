@@ -191,7 +191,7 @@ public sealed class OutpatientSystem
                 var urgency = roll < Cfg.UrgencyMix.GetValueOrDefault("very_urgent", 0.08) ? ReferralUrgency.VeryUrgent
                     : roll < Cfg.UrgencyMix.GetValueOrDefault("very_urgent", 0.08) + Cfg.UrgencyMix.GetValueOrDefault("urgent", 0.22) ? ReferralUrgency.Urgent
                     : ReferralUrgency.Routine;
-                AddReferral($"{_sim.Rng.Pick(first)} {_sim.Rng.Pick(names.LastNames)}", _sim.Rng.Range(18, 90), female ? "Female" : "Male",
+                AddReferral($"{_sim.Rng.Pick(first)} {_sim.Rng.Pick(names.LastNames)}", _sim.Rng.Range(c.AgeMin > 0 ? c.AgeMin : 18, (c.AgeMax > 0 ? c.AgeMax : 89) + 1), female ? "Female" : "Male",
                     c.Id, ReferralSource.GP, urgency, AppointmentType.New, illness.Id, reason);
             }
         }

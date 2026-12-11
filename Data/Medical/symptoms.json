@@ -307,5 +307,52 @@
     "kind": "reported",
     "icon": "sym_weakness",
     "urgency": 4
+  },
+  {
+    "id": "barking_cough",
+    "name": "Barking cough",
+    "kind": "reported",
+    "icon": "sym_cough",
+    "urgency": 3
+  },
+  {
+    "id": "noisy_breathing",
+    "name": "Noisy breathing (stridor)",
+    "kind": "finding",
+    "icon": "sym_wheeze_exam"
+  },
+  {
+    "id": "poor_feeding",
+    "name": "Not feeding well",
+    "kind": "reported",
+    "icon": "sym_dehydration",
+    "urgency": 3
+  },
+  {
+    "id": "hallucinations",
+    "name": "Hearing or seeing things",
+    "kind": "reported",
+    "icon": "sym_neuro",
+    "urgency": 3
+  },
+  {
+    "id": "low_mood",
+    "name": "Very low mood",
+    "kind": "reported",
+    "icon": "sym_headache",
+    "urgency": 3
+  },
+  {
+    "id": "agitation",
+    "name": "Agitation",
+    "kind": "finding",
+    "icon": "sym_dizzy"
+  },
+  {
+    "id": "racing_thoughts",
+    "name": "Racing, frightening thoughts",
+    "kind": "reported",
+    "icon": "sym_dizzy",
+    "urgency": 4
   }
 ]

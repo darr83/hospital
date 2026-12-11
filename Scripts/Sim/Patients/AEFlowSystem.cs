@@ -1044,7 +1044,7 @@ public sealed class AEFlowSystem
     }
 
     /// <summary>Files the patient's record (revealing the true illness) and removes them from the site.</summary>
-    private void Archive(Patient p)
+    internal void Archive(Patient p)
     {
         var illness = _sim.Db.Illnesses[p.IllnessId];
         _sim.State.PatientRecords.Add(new PatientRecord
@@ -1396,6 +1396,16 @@ public sealed class AEFlowSystem
         PatientState.ReturningToWardBed => "Returning to their ward bed",
         PatientState.Deceased => "Died: awaiting a porter",
         PatientState.BeingRemoved => "Being taken away on a covered stretcher",
+        PatientState.MatArriving => "In labour: making her way to Maternity",
+        PatientState.MatAssessment => "Being checked by a midwife",
+        PatientState.MatWaitingRoom => "In labour: waiting for a delivery room",
+        PatientState.ToDeliveryRoom => "Going to a delivery room",
+        PatientState.InLabour => "In labour in the delivery room",
+        PatientState.AfterBirth => "Resting with her new baby",
+        PatientState.BabyWithMum => "Newborn, with mum",
+        PatientState.BabyToNicu => "Newborn: waiting for the neonatal unit",
+        PatientState.BabyInNicu => "In an incubator on the NICU",
+        PatientState.BabyToMum => "Going back to mum",
         PatientState.Leaving => "Leaving",
         _ => s.ToString()
     };

@@ -43,9 +43,9 @@ public static class PersonArt
     };
 
     /// <summary>Draws a person at (x, y) metres, facing rotDeg (0 faces down the screen).</summary>
-    public static void Draw(Painter p, float x, float y, float rotDeg, Outfit o, Color skin, Color hair, bool sitting, bool gown = false, float walk = 0)
+    public static void Draw(Painter p, float x, float y, float rotDeg, Outfit o, Color skin, Color hair, bool sitting, bool gown = false, float walk = 0, float scale = 1)
     {
-        p.At(x, y, rotDeg, () =>
+        p.At(x, y, rotDeg, scale, () =>
         {
             if (sitting)
             {
@@ -87,6 +87,19 @@ public static class PersonArt
             p.C(0, 0.02f, 0.105f, skin);
             p.C(0, -0.025f, 0.09f, hair, false, false);
         });
+    }
+
+    /// <summary>How big to draw a patient of this age: small children at about two thirds of adult size.</summary>
+    public static float ScaleForAge(int age) => age >= 16 ? 1f : age >= 11 ? 0.85f : age >= 5 ? 0.74f : 0.64f;
+
+    /// <summary>A newborn swaddled in a blanket (pink or blue), at local (x, y) metres.</summary>
+    public static void Baby(Painter p, float x, float y, Color skin, bool girl)
+    {
+        var blanket = girl ? new Color("#f8bbd0") : new Color("#bbdefb");
+        p.E(x, y + 0.03f, 0.1f, 0.15f, blanket, shadow: true);
+        p.L(x - 0.08f, y + 0.02f, x + 0.08f, y + 0.08f, blanket.Darkened(0.15f), 0.015f);
+        p.C(x, y - 0.1f, 0.062f, skin);
+        p.C(x, y - 0.13f, 0.045f, new Color(blanket.Lightened(0.35f)), false, false);
     }
 
     /// <summary>A patient lying in bed: gown, head on the pillow and a blanket. Bed-local metres, head towards -y.</summary>

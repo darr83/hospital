@@ -26,6 +26,7 @@ public static class FinanceCategory
     public const string CriticalCare = "Critical care funding";
     public const string OutpatientActivity = "Outpatient activity funding";
     public const string MortuaryFees = "Mortuary and bereavement fees";
+    public const string MaternityActivity = "Maternity and neonatal funding";
 
     /// <summary>One-off spending on buildings and equipment, kept apart from running costs in profitability.</summary>
     public static bool IsCapital(string category) => category is Construction or Equipment or Refunds;

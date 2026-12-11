@@ -373,5 +373,93 @@
       "chemotherapy"
     ],
     "referTo": []
+  },
+  {
+    "id": "antenatal_clinic",
+    "name": "Antenatal Clinic",
+    "roomId": "mat_antenatal",
+    "specialityId": "obstetrics",
+    "gender": "Female",
+    "ageMin": 18,
+    "ageMax": 44,
+    "newMinutes": 30,
+    "followUpMinutes": 15,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "pregnancy"
+    ],
+    "reasons": [
+      "Booking appointment",
+      "High blood pressure in pregnancy",
+      "Diabetes in pregnancy",
+      "Twins"
+    ],
+    "outcomes": {
+      "discharge": 0.15,
+      "followUp": 0.35,
+      "investigate": 0.5
+    },
+    "investigations": [
+      "pregnancy_scan"
+    ],
+    "referTo": []
+  },
+  {
+    "id": "paediatric_clinic",
+    "name": "Children's Clinic",
+    "roomId": "paed_clinic",
+    "specialityId": "paediatrics",
+    "ageMin": 1,
+    "ageMax": 17,
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "asthma_attack",
+      "febrile_convulsion"
+    ],
+    "reasons": [
+      "Wheezy child",
+      "Not growing well",
+      "Bedwetting",
+      "Tummy aches"
+    ],
+    "outcomes": {
+      "discharge": 0.4,
+      "followUp": 0.45,
+      "refer": 0.15
+    },
+    "investigations": [],
+    "referTo": [
+      "ent_clinic"
+    ]
+  },
+  {
+    "id": "mh_clinic",
+    "name": "Mental Health Clinic",
+    "roomId": "mh_clinic",
+    "specialityId": "psychiatry",
+    "newMinutes": 45,
+    "followUpMinutes": 30,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "severe_depression",
+      "panic_attack"
+    ],
+    "reasons": [
+      "Low mood",
+      "Anxiety",
+      "Strange beliefs",
+      "Review after a ward stay"
+    ],
+    "outcomes": {
+      "discharge": 0.3,
+      "followUp": 0.7
+    },
+    "investigations": [],
+    "referTo": []
   }
 ]

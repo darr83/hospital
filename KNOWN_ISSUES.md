@@ -3,9 +3,14 @@
 ## Incomplete by design (later phases of the brief)
 
 - A&E, Shared Facilities, Radiology, Pharmacy, Inpatient Wards, Surgery and Critical Care, Day Surgery,
-  Outpatients, Cardiology, Neurology, Respiratory, Orthopaedics, ENT, Gynaecology, Gastroenterology, Oncology
-  and the Mortuary exist. All other departments and their clinics are later phases: the Departments screen shows their unlock milestones, but they
+  Outpatients, Cardiology, Neurology, Respiratory, Orthopaedics, ENT, Gynaecology, Gastroenterology, Oncology,
+  Maternity (with NICU), Paediatrics, Mental Health and the Mortuary exist. All other departments and their clinics are later phases: the Departments screen shows their unlock milestones, but they
   stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
+- Births are simplified: no induction, epidurals, instrumental deliveries or stillbirths, and mums never die in
+  labour. Pregnancy scans happen through the antenatal clinic only. A baby's NICU stay is 1 to 2.5 days.
+- A mum waiting for a postnatal bed stays on her delivery bed, which blocks that delivery room.
+- A child, mum or mental health patient waits for a bed on their own ward even if other wards have room.
+- Children have no parents drawn with them, and paediatric ICU is the adult ICU.
 - Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
   Staff Room but not the toilets or café.
 - Comfort (seat quality) is not yet part of satisfaction.

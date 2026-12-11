@@ -2263,5 +2263,512 @@
     "followUpClinic": "oncology_clinic",
     "unlock": "oncology",
     "takeHome": []
+  },
+  {
+    "id": "labour",
+    "name": "Labour",
+    "description": "A woman in labour, here to have her baby.",
+    "specialty": "obstetrics",
+    "gender": "Female",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.2,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.8,
+      "moderate": 0.15,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "pelvic_pain": 0.9
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "maternity",
+    "surgery": {
+      "procedure": "caesarean_section",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "paracetamol"
+      ],
+      "department": "maternity"
+    },
+    "takeHome": [
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "newborn",
+    "name": "Healthy newborn",
+    "description": "A new baby, staying beside mum.",
+    "specialty": "neonatology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 1
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "poor_feeding": 0.05
+    },
+    "tests": {},
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "reassurance",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 0,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "maternity",
+    "takeHome": []
+  },
+  {
+    "id": "newborn_unwell",
+    "name": "Premature or poorly newborn",
+    "description": "A baby born early or struggling to breathe or feed, who needs an incubator in the neonatal unit.",
+    "specialty": "neonatology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 1
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "poor_feeding": 0.7,
+      "breathlessness": 0.5
+    },
+    "tests": {},
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "oxygen",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 0,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "maternity",
+    "takeHome": []
+  },
+  {
+    "id": "pregnancy",
+    "name": "Pregnancy check",
+    "description": "A routine antenatal check.",
+    "specialty": "obstetrics",
+    "gender": "Female",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.2,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "nausea": 0.5
+    },
+    "tests": {},
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "reassurance",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 0,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "maternity",
+    "takeHome": []
+  },
+  {
+    "id": "bronchiolitis",
+    "name": "Bronchiolitis",
+    "description": "A chest virus in babies and toddlers: wheezy, breathless and not feeding.",
+    "specialty": "paediatrics",
+    "prevalence": {
+      "walk_in": 0.05,
+      "ambulance": 0.03
+    },
+    "ageWeight": {
+      "0-17": 3.0,
+      "18-39": 0.0,
+      "40-64": 0.0,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "breathlessness": 0.85,
+      "cough": 0.8,
+      "wheeze_on_listening": 0.6,
+      "poor_feeding": 0.7,
+      "low_spo2": 0.35,
+      "fever": 0.4
+    },
+    "tests": {
+      "obs": 0.6
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 1.2,
+      "severe": 3.0
+    },
+    "treatments": [
+      {
+        "id": "oxygen",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 7,
+    "observationMinutes": 120,
+    "disposition": "discharge",
+    "unlock": "paediatrics",
+    "ward": {
+      "days": 1.5,
+      "medicines": [
+        "oxygen"
+      ],
+      "department": "paediatrics"
+    },
+    "takeHome": []
+  },
+  {
+    "id": "croup",
+    "name": "Croup",
+    "description": "A throat virus in young children with a barking cough and noisy breathing.",
+    "specialty": "paediatrics",
+    "prevalence": {
+      "walk_in": 0.04
+    },
+    "ageWeight": {
+      "0-17": 3.0,
+      "18-39": 0.0,
+      "40-64": 0.0,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.7,
+      "moderate": 0.25,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "barking_cough": 0.95,
+      "noisy_breathing": 0.6,
+      "fever": 0.5
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0.1,
+      "moderate": 0.8,
+      "severe": 2.5
+    },
+    "treatments": [
+      {
+        "id": "croup_steroids",
+        "base": 0.92
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 3,
+    "observationMinutes": 60,
+    "disposition": "discharge",
+    "unlock": "paediatrics",
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "dexamethasone"
+      ],
+      "department": "paediatrics"
+    },
+    "takeHome": []
+  },
+  {
+    "id": "febrile_convulsion",
+    "name": "Febrile convulsion",
+    "description": "A fit in a young child caused by a high temperature. Frightening, but usually harmless.",
+    "specialty": "paediatrics",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.04
+    },
+    "ageWeight": {
+      "0-17": 3.0,
+      "18-39": 0.0,
+      "40-64": 0.0,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.6,
+      "moderate": 0.35,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "seizure": 0.95,
+      "fever": 0.95,
+      "confusion": 0.3
+    },
+    "tests": {
+      "urine_dip": 0.4,
+      "fbc_crp": 0.5
+    },
+    "declinePerHour": {
+      "mild": 0.2,
+      "moderate": 0.8,
+      "severe": 2.0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 2,
+    "observationMinutes": 120,
+    "disposition": "admit",
+    "unlock": "paediatrics",
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "paracetamol"
+      ],
+      "department": "paediatrics"
+    },
+    "followUpClinic": "paediatric_clinic",
+    "followUpChance": 0.3,
+    "takeHome": [
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "acute_psychosis",
+    "name": "Acute psychosis",
+    "description": "Losing touch with reality: hearing voices, frightening beliefs and agitation. Needs a stay on a mental health ward.",
+    "specialty": "psychiatry",
+    "prevalence": {
+      "walk_in": 0.012,
+      "ambulance": 0.015
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.8,
+      "65+": 0.3
+    },
+    "severityMix": {
+      "mild": 0.3,
+      "moderate": 0.5,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "hallucinations": 0.9,
+      "agitation": 0.7,
+      "racing_thoughts": 0.6,
+      "confusion": 0.3
+    },
+    "tests": {
+      "fbc_crp": 0.1,
+      "examination": 0.7
+    },
+    "declinePerHour": {
+      "mild": 0.1,
+      "moderate": 0.3,
+      "severe": 0.8
+    },
+    "treatments": [
+      {
+        "id": "mh_assessment",
+        "base": 0.85
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 21,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "mental_health",
+    "ward": {
+      "days": 4,
+      "medicines": [
+        "olanzapine"
+      ],
+      "department": "mental_health",
+      "therapy": "psychologist"
+    },
+    "wardFollowUpClinic": "mh_clinic",
+    "takeHome": [
+      "olanzapine"
+    ]
+  },
+  {
+    "id": "severe_depression",
+    "name": "Severe depression",
+    "description": "Very low mood, not eating or sleeping and struggling to cope. Some need a short stay on the ward.",
+    "specialty": "psychiatry",
+    "prevalence": {
+      "walk_in": 0.015
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.2,
+      "40-64": 1.0,
+      "65+": 0.7
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "low_mood": 0.95,
+      "poor_feeding": 0.2
+    },
+    "tests": {
+      "examination": 0.6
+    },
+    "declinePerHour": {
+      "mild": 0.05,
+      "moderate": 0.2,
+      "severe": 0.5
+    },
+    "treatments": [
+      {
+        "id": "mh_assessment",
+        "base": 0.85
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 28,
+    "observationMinutes": 30,
+    "disposition": "follow_up",
+    "followUpClinic": "mh_clinic",
+    "unlock": "mental_health",
+    "ward": {
+      "days": 3,
+      "medicines": [
+        "sertraline"
+      ],
+      "department": "mental_health",
+      "therapy": "psychologist"
+    },
+    "wardFollowUpClinic": "mh_clinic",
+    "takeHome": [
+      "sertraline"
+    ]
+  },
+  {
+    "id": "panic_attack",
+    "name": "Panic attack",
+    "description": "Sudden overwhelming fear with a racing heart and breathlessness. Frightening but not dangerous.",
+    "specialty": "psychiatry",
+    "prevalence": {
+      "walk_in": 0.03
+    },
+    "ageWeight": {
+      "0-17": 0.3,
+      "18-39": 1.5,
+      "40-64": 0.8,
+      "65+": 0.3
+    },
+    "severityMix": {
+      "mild": 0.9,
+      "moderate": 0.1
+    },
+    "symptoms": {
+      "palpitations": 0.85,
+      "breathlessness": 0.7,
+      "racing_thoughts": 0.8,
+      "chest_pain": 0.35,
+      "dizziness": 0.5,
+      "fast_heart_rate": 0.6
+    },
+    "tests": {
+      "ecg": 0.02,
+      "troponin": 0.01
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0.05,
+      "severe": 0.1
+    },
+    "treatments": [
+      {
+        "id": "reassurance",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 1,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "followUpClinic": "mh_clinic",
+    "followUpChance": 0.3,
+    "unlock": "mental_health",
+    "takeHome": []
   }
 ]

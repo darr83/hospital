@@ -278,7 +278,8 @@
     "category": "Diagnostics",
     "kind": "other",
     "departments": [
-      "radiology"
+      "radiology",
+      "maternity"
     ],
     "color": "#6a5acd",
     "grades": [
@@ -563,7 +564,9 @@
     "name": "Psychologist",
     "category": "Allied Health",
     "kind": "other",
-    "departments": [],
+    "departments": [
+      "mental_health"
+    ],
     "color": "#64748b",
     "grades": [
       {

@@ -608,6 +608,7 @@ public sealed class SurgerySystem
         foreach (var m in proc.Medicines) _sim.Pharmacy.UseWardDose(proc.IsDirect ? dept : "surgery", m);
         if (proc.Room == "cath_lab") _sim.State.Stats.PciProcedures++;
         if (proc.Room == "endoscopy") _sim.State.Stats.EmergencyEndoscopies++;
+        if (proc.Id == Maternity.MaternitySystem.CaesareanId) _sim.Maternity.OnCaesarean(p, surgeon);
         _sim.Finance.Earn(FinanceCategory.SurgicalActivity, proc.Tariff, dept);
 
         double skill = _sim.Clinical.ClinicalSkill(surgeon, p);

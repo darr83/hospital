@@ -25,7 +25,10 @@
       "ward_side_room",
       "card_heart_ward",
       "ortho_ward",
-      "gynae_ward"
+      "gynae_ward",
+      "mat_postnatal",
+      "paed_ward",
+      "mh_ward"
     ]
   },
   {
@@ -83,7 +86,10 @@
       "card_heart_ward",
       "ortho_ward",
       "gynae_ward",
-      "onc_chemo"
+      "onc_chemo",
+      "mat_postnatal",
+      "paed_ward",
+      "mh_ward"
     ]
   },
   {
@@ -103,7 +109,10 @@
       "ward_general",
       "card_heart_ward",
       "ortho_ward",
-      "gynae_ward"
+      "gynae_ward",
+      "mat_postnatal",
+      "paed_ward",
+      "mh_ward"
     ]
   },
   {

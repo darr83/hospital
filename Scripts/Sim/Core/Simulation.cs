@@ -64,6 +64,7 @@ public sealed class Simulation
     public SurgerySystem Surgery { get; }
     public OutpatientSystem Outpatients { get; }
     public Mortuary.MortuarySystem Mortuary { get; }
+    public Maternity.MaternitySystem Maternity { get; }
     public Specialities.SpecialistDepartments Specialist { get; }
     public ManagementOffices Offices { get; }
     public FinanceAnalyst FinanceAnalysis { get; }
@@ -118,6 +119,7 @@ public sealed class Simulation
         Surgery = new SurgerySystem(this);
         Outpatients = new OutpatientSystem(this);
         Mortuary = new Mortuary.MortuarySystem(this);
+        Maternity = new Maternity.MaternitySystem(this);
         Specialist = new Specialities.SpecialistDepartments(this);
         Offices = new ManagementOffices(this);
         FinanceAnalysis = new FinanceAnalyst(this);
@@ -170,6 +172,7 @@ public sealed class Simulation
         Clock.AdvanceStep();
         Movement.Step();
         AEFlow.StepCarried();
+        Maternity.StepBabies();
         Tasks.Step();
 
         if (!Clock.IsMinuteBoundary) return;
@@ -184,6 +187,7 @@ public sealed class Simulation
         Surgery.UpdateMinute();
         Outpatients.UpdateMinute();
         Mortuary.UpdateMinute();
+        Maternity.UpdateMinute();
         Amenities.UpdateMinute();
         Pharmacy.UpdateMinute();
         Tasks.DispatchMinute();

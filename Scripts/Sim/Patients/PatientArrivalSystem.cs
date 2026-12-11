@@ -92,7 +92,7 @@ public sealed class PatientArrivalSystem
         return null;
     }
 
-    private void PlaceAtEntrance(Patient p)
+    internal void PlaceAtEntrance(Patient p)
     {
         var e = _sim.SiteEntrance;
         _sim.Movement.Place(p, new TilePos(e.X + _sim.Rng.Range(-2, 3), e.Y));
@@ -109,7 +109,7 @@ public sealed class PatientArrivalSystem
         p.State = PatientState.AtAmbulanceBay;
     }
 
-    private void Admit(Patient p, string note)
+    internal void Admit(Patient p, string note)
     {
         p.ArrivedAt = _sim.State.TimeSeconds;
         p.StateSince = p.ArrivedAt;
@@ -120,7 +120,7 @@ public sealed class PatientArrivalSystem
         _sim.Events.Publish(new PatientArrivedEvent(p.Id));
     }
 
-    private Patient Generate(ArrivalSource source, string? illnessId, string? severity)
+    internal Patient Generate(ArrivalSource source, string? illnessId, string? severity)
     {
         var rng = _sim.Rng;
         bool female = rng.Chance(0.5);
@@ -131,11 +131,18 @@ public sealed class PatientArrivalSystem
         {
             Id = _sim.State.AllocateId(),
             Name = $"{rng.Pick(firstNames)} {rng.Pick(names.LastNames)}",
-            // Adults only until Paediatrics exists.
             Age = rng.Range(18, 92),
             Gender = female ? "Female" : "Male",
             ArrivalSource = source
         };
+
+        // Once the Children's Ward and Paediatrics are open, some of A&E's patients are children.
+        if (source is ArrivalSource.WalkIn or ArrivalSource.Ambulance && illnessId == null
+            && _sim.Departments.IsOperational("paediatrics") && rng.Chance(_sim.Db.Maternity.ChildShare))
+        {
+            p.Age = rng.Range(1, 18);
+            _sim.State.Stats.ChildAttendances++;
+        }
 
         IllnessDefinition illness;
         if (illnessId != null) illness = _sim.Db.Illnesses[illnessId];
@@ -148,7 +155,7 @@ public sealed class PatientArrivalSystem
         if (illness.AgeWeight.Count > 0 && illness.AgeWeight.GetValueOrDefault(DifferentialEngine.AgeBand(p.Age)) <= 0)
         {
             // An illness chosen for them that their age rules out (an ectopic pregnancy at 85): pick a fitting adult age.
-            var bands = new[] { ("18-39", 18, 39), ("40-64", 40, 64), ("65+", 65, 92) }
+            var bands = new[] { ("0-17", 1, 17), ("18-39", 18, 39), ("40-64", 40, 64), ("65+", 65, 92) }
                 .Where(b => illness.AgeWeight.GetValueOrDefault(b.Item1) > 0).ToList();
             if (bands.Count > 0)
             {
