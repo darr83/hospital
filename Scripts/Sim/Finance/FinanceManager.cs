@@ -16,7 +16,7 @@ public static class FinanceCategory
     public const string Utilities = "Utilities";
     public const string Supplies = "Medication and supplies";
     public const string Refunds = "Refunds";
-    public const string BlockGrant = "NHS funding";
+    public const string BlockGrant = "NHS block contract";
     public const string EmergencyActivity = "Emergency activity funding";
     public const string Retail = "Café and vending sales";
     public const string Medicines = "Medicines (wholesale)";
@@ -26,10 +26,15 @@ public static class FinanceCategory
     public const string CriticalCare = "Critical care funding";
     public const string OutpatientActivity = "Outpatient activity funding";
     public const string MortuaryFees = "Mortuary and bereavement fees";
+    public const string QualityPayment = "NHS quality payments";
+    public const string ContractFines = "NHS contract fines";
+    public const string Interest = "Interest";
+    public const string LoanReceived = "NHS England loans received";
+    public const string LoanRepayment = "Loan repayments";
     public const string MaternityActivity = "Maternity and neonatal funding";
 
     /// <summary>One-off spending on buildings and equipment, kept apart from running costs in profitability.</summary>
-    public static bool IsCapital(string category) => category is Construction or Equipment or Refunds;
+    public static bool IsCapital(string category) => category is Construction or Equipment or Refunds or LoanReceived or LoanRepayment;
 }
 
 public sealed class DayRecord
@@ -134,8 +139,6 @@ public sealed class FinanceManager
             Spend(FinanceCategory.Maintenance, _sim.Db.Furniture[f.DefId].MaintenancePerDay * _sim.Db.QualityOrDefault(f.Quality).MaintenanceMultiplier, RoomDept(f.RoomId));
         foreach (var r in _sim.State.Rooms.Where(r => r.Status != RoomStatus.UnderConstruction))
             Spend(FinanceCategory.Utilities, r.W * r.H * _sim.Db.Settings.UtilityCostPerTilePerDay, _sim.Db.Rooms[r.DefId].DepartmentId);
-        if (_sim.Departments.IsOperational("ae"))
-            Earn(FinanceCategory.BlockGrant, _sim.Db.Settings.DailyBlockGrant, "ae");
 
         State.Today.Day = dayJustEnded;
         State.History.Add(State.Today);
@@ -192,7 +195,7 @@ public sealed class FinanceAnalyst
         var records = LastDays(days);
         if (records.Count > 0) return records.Average(r => r.RunningIncome - r.RunningExpenses);
         double bills = _sim.Finance.DailySalaryBill + _sim.Finance.DailyMaintenanceBill + _sim.Finance.DailyUtilityBill;
-        return F.Today.RunningIncome + (_sim.Departments.IsOperational("ae") ? _sim.Db.Settings.DailyBlockGrant : 0) - bills;
+        return F.Today.RunningIncome + _sim.Contract.DailyBlock - bills;
     }
 
     /// <summary>Projected balance at the end of each of the next N days, at the recent rate.</summary>

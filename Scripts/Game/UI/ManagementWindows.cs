@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BlueprintHospital.Sim.Core;
 using BlueprintHospital.Sim.Finance;
+using BlueprintHospital.Sim.Management;
 using Godot;
 
 namespace BlueprintHospital.Game.UI;
@@ -343,7 +344,10 @@ public partial class FinanceWindow : GameWindow
 
     private static readonly (string Id, string Name, string Tip)[] Tabs =
     {
-        ("accounts", "Accounts", "Balance, today's money and recent days"),
+        ("accounts", "Accounts", "Balance, today's money and recent days and months"),
+        ("contract", "NHS contract", "Block payment, tariffs, quality payments and fines"),
+        ("cashflow", "Cashflow and loans", "Cash in and out this month, overdraft and NHS England loans"),
+        ("budgets", "Budgets", "Monthly running-cost budget for each department"),
         ("departments", "Departments", "Profit and loss by department"),
         ("revenue", "Revenue and costs", "Where the money comes from and goes"),
         ("staff", "Staff costs", "Pay bill by job"),
@@ -365,6 +369,7 @@ public partial class FinanceWindow : GameWindow
         }
         Body.AddChild(bar);
         Body.AddChild(_text);
+        _text.MetaClicked += meta => OnLink(meta.AsString());
         ShowTab("accounts");
     }
 
@@ -381,6 +386,8 @@ public partial class FinanceWindow : GameWindow
     {
         var sb = new System.Text.StringBuilder();
         if (_tab == "accounts") Accounts(sb);
+        else if (_tab == "contract") Contract(sb);
+        else if (_tab == "cashflow") Cashflow(sb);
         else if (!_sim.Offices.FinanceActive)
         {
             sb.Append("[font_size=18][b]Detailed accounts need a Finance Office[/b][/font_size]\n\n");
@@ -395,6 +402,7 @@ public partial class FinanceWindow : GameWindow
             switch (_tab)
             {
                 case "departments": Departments(sb); break;
+                case "budgets": Budgets(sb); break;
                 case "revenue": Revenue(sb); break;
                 case "staff": StaffCosts(sb); break;
                 case "forecast": Forecast(sb); break;
@@ -426,7 +434,15 @@ public partial class FinanceWindow : GameWindow
         sb.Append($"[cell]{FinanceCategory.Salaries}[/cell][cell]   {Ui.Money(_sim.Finance.DailySalaryBill)}[/cell]");
         sb.Append($"[cell]{FinanceCategory.Maintenance}[/cell][cell]   {Ui.Money(_sim.Finance.DailyMaintenanceBill)}[/cell]");
         sb.Append($"[cell]{FinanceCategory.Utilities}[/cell][cell]   {Ui.Money(_sim.Finance.DailyUtilityBill)}[/cell]");
-        sb.Append($"[cell]{FinanceCategory.BlockGrant} (income)[/cell][cell]   {Ui.Money(_sim.Db.Settings.DailyBlockGrant)}[/cell][/table]\n\n");
+        sb.Append($"[cell]{FinanceCategory.BlockGrant} (income)[/cell][cell]   {Ui.Money(_sim.Contract.DailyBlock)}[/cell][/table]\n\n");
+        var reports = _sim.State.Contract.Reports;
+        if (reports.Count > 0)
+        {
+            sb.Append("[b]Previous months[/b]\n[table=5][cell][b]Month[/b][/cell][cell][b]   Income[/b][/cell][cell][b]   Running costs[/b][/cell][cell][b]   Building and equipment[/b][/cell][cell][b]   Running net[/b][/cell]");
+            foreach (var r in Enumerable.Reverse(reports).Take(6))
+                sb.Append($"[cell]{r.Month} (days {r.FirstDay}-{r.LastDay})[/cell][cell]   {Ui.Money(r.Income)}[/cell][cell]   {Ui.Money(r.RunningCosts)}[/cell][cell]   {Ui.Money(r.Capital)}[/cell][cell]   {Signed(r.Income - r.RunningCosts)}[/cell]");
+            sb.Append("[/table]\n\n");
+        }
 
         var month = _sim.FinanceAnalysis.LastDays(30);
         if (month.Count > 0)
@@ -449,6 +465,125 @@ public partial class FinanceWindow : GameWindow
         }
         if (!_sim.Offices.FinanceActive)
             sb.Append($"\n\n[color={Ui.Hex(Ui.Muted)}]A Finance Office unlocks department profit and loss, forecasts and advice.[/color]");
+    }
+
+    private void OnLink(string link)
+    {
+        var parts = link.Split(':');
+        if (parts[0] == "borrow" && double.TryParse(parts[1], out double amount))
+        {
+            var (_, message) = _sim.Contract.Borrow(amount);
+            _note = message;
+        }
+        else if (parts[0] == "budget" && parts.Length == 3)
+        {
+            string dept = parts[1];
+            double current = _sim.State.Contract.Budgets.GetValueOrDefault(dept);
+            double next = parts[2] switch
+            {
+                "up" => current <= 0 ? _sim.Contract.SuggestedBudget(dept) : current * 1.1,
+                "down" => current * 0.9,
+                "suggest" => _sim.Contract.SuggestedBudget(dept),
+                _ => current
+            };
+            _sim.Contract.SetBudget(dept, next);
+        }
+        Refresh();
+    }
+
+    private string _note = "";
+
+    private static string Link(string id, string text) => $"[url={id}][color={Ui.Hex(Ui.Accent)}]{text}[/color][/url]";
+
+    private void Contract(System.Text.StringBuilder sb)
+    {
+        var c = _sim.Contract;
+        var cfg = _sim.Db.Contract;
+        var st = _sim.State.Contract;
+        sb.Append($"[font_size=18][b]NHS contract[/b][/font_size]   month {st.Month}, day {c.DayOfMonth} of {cfg.DaysPerMonth}\n\n");
+        sb.Append("The commissioner pays a [b]block[/b] for each operational department, in daily instalments, plus a [b]tariff[/b] for every patient treated, operated on or seen in clinic. ");
+        sb.Append("At the end of each month a [b]quality payment[/b] is added for every national standard met, worth a share of the month's NHS income.\n\n");
+        sb.Append($"[b]Block payment[/b]: {Ui.Money(c.MonthlyBlock)} a month ({Ui.Money(c.DailyBlock)} a day)\n");
+        sb.Append($"   A&E core contract {Ui.Money(_sim.Departments.IsOperational("ae") ? cfg.BlockBasePerMonth : 0)}");
+        var funded = c.FundedDepartments().ToList();
+        if (funded.Count > 0) sb.Append($", plus {Ui.Money(cfg.BlockPerDepartmentPerMonth)} each for {funded.Count} more departments");
+        sb.Append($"\n   Paid so far this month: {Ui.Money(st.Current.BlockPaid)}\n\n");
+        sb.Append("[b]National standards this month[/b]\n[table=5][cell][b]Standard[/b][/cell][cell][b]   So far[/b][/cell][cell][b]   Target[/b][/cell][cell][b]   Status[/b][/cell][cell][b]   Quality payment[/b][/cell]");
+        foreach (var t in c.CurrentResults())
+        {
+            var def = cfg.Targets.First(x => x.Id == t.Id);
+            string status = !t.Measured ? $"[color={Ui.Hex(Ui.Muted)}]too early to judge[/color]" : t.Met ? $"[color={Ui.Hex(Ui.Good)}]on track[/color]" : $"[color={Ui.Hex(Ui.Bad)}]missing[/color]";
+            sb.Append($"[cell]{t.Name}[/cell][cell]   {(t.Measured ? NhsContractSystem.Format(t) : "-")}[/cell][cell]   {NhsContractSystem.FormatTarget(t)}[/cell][cell]   {status}[/cell][cell]   {Ui.Money(c.ProjectedContractValue * def.QualityPaymentPercent / 100)}[/cell]");
+        }
+        sb.Append("[/table]\n");
+        foreach (var def in cfg.Targets) sb.Append($"[color={Ui.Hex(Ui.Muted)}]{def.Name}: {def.Description}[/color]\n");
+        var m = st.Current;
+        sb.Append($"\nA&E attendances this month: {m.AeAttendances}, of which {m.AeWithin4h} within 4 hours and {m.AeOver12h} over 12 hours.\n");
+        sb.Append($"Fines for 12-hour waits: {Ui.Money(m.FinesSoFar)} ({Ui.Money(cfg.TwelveHourFine)} each).\n\n");
+        sb.Append("[b]Activity tariffs[/b]\n");
+        var tariffs = _sim.Db.Settings.TariffByCategory;
+        sb.Append($"A&E attendance by priority: {string.Join(", ", tariffs.Select((v, i) => $"P{i + 1} {Ui.Money(v)}"))}. Wards are paid per admission and bed day, theatres per procedure, clinics per appointment, Maternity per birth.\n");
+    }
+
+    private void Cashflow(System.Text.StringBuilder sb)
+    {
+        var c = _sim.Contract;
+        var cfg = _sim.Db.Contract;
+        var st = _sim.State.Contract;
+        var f = _sim.State.Finance;
+        var days = f.History.Where(d => d.Day >= st.MonthFirstDay).Append(f.Today).ToList();
+        double opening = st.MonthOpeningBalance ?? f.Balance;
+        sb.Append($"[font_size=18][b]Cashflow this month[/b][/font_size]   month {st.Month}, day {c.DayOfMonth} of {cfg.DaysPerMonth}\n\n");
+        sb.Append("[table=2]");
+        sb.Append($"[cell]Opening balance[/cell][cell]   {Ui.Money(opening)}[/cell]");
+        foreach (var g in days.SelectMany(d => d.Income).GroupBy(kv => kv.Key).OrderByDescending(g => g.Sum(x => x.Value)))
+            sb.Append($"[cell]   {g.Key}[/cell][cell]   [color={Ui.Hex(Ui.Good)}]+{Ui.Money(g.Sum(x => x.Value))}[/color][/cell]");
+        foreach (var g in days.SelectMany(d => d.Expenses).GroupBy(kv => kv.Key).OrderByDescending(g => g.Sum(x => x.Value)))
+            sb.Append($"[cell]   {g.Key}[/cell][cell]   [color={Ui.Hex(Ui.Bad)}]-{Ui.Money(g.Sum(x => x.Value))}[/color][/cell]");
+        sb.Append($"[cell][b]Balance now[/b][/cell][cell]   [b]{Ui.Money(f.Balance)}[/b][/cell][/table]\n\n");
+
+        double rate = _sim.FinanceAnalysis.AverageDailyNet();
+        int left = cfg.DaysPerMonth - c.DayOfMonth + 1;
+        double endOfMonth = f.Balance + rate * left - c.NextRepayment;
+        sb.Append($"Expected at month end: about {Ui.Money(endOfMonth)} (running net {Signed(rate)} a day, loan repayments {Ui.Money(c.NextRepayment)}, before any quality payment).\n\n");
+
+        if (f.Balance < 0)
+            sb.Append($"[color={Ui.Hex(Ui.Bad)}]Overdrawn for {st.DaysOverdrawn} days: interest at {cfg.OverdraftRateAnnual:P0} a year is charged daily. After {cfg.SpecialMeasuresDays} days NHS England puts the hospital into financial special measures.[/color]\n\n");
+        if (st.SpecialMeasures)
+            sb.Append($"[color={Ui.Hex(Ui.Bad)}][b]Financial special measures[/b]: reputation has suffered, the board is rated inadequate for leadership, and loans cost 2% more. Stay in credit for {cfg.SpecialMeasuresExitDays} days to leave.[/color]\n\n");
+
+        sb.Append("[b]NHS England revenue support loans[/b]\n");
+        sb.Append($"Repaid in {cfg.LoanMonths} monthly instalments at {cfg.LoanRateAnnual + (st.SpecialMeasures ? 0.02 : 0):P1} a year. Owed now: {Ui.Money(c.LoansOutstanding)} of a {Ui.Money(cfg.MaxLoansOutstanding)} limit.\n");
+        foreach (var l in st.Loans)
+            sb.Append($"   {Ui.Money(l.Principal)} borrowed on day {l.TakenOnDay}: {Ui.Money(l.Remaining)} left, {l.MonthsLeft} months to go\n");
+        sb.Append("Borrow: ");
+        sb.Append(string.Join("    ", cfg.LoanOptions.Where(c.CanBorrow).Select(a => Link($"borrow:{a}", Ui.Money(a)))));
+        if (!cfg.LoanOptions.Any(c.CanBorrow)) sb.Append($"[color={Ui.Hex(Ui.Muted)}]at the limit[/color]");
+        sb.Append("\n");
+        if (_note != "") sb.Append($"\n{_note}\n");
+    }
+
+    private void Budgets(System.Text.StringBuilder sb)
+    {
+        var c = _sim.Contract;
+        var cfg = _sim.Db.Contract;
+        sb.Append($"[font_size=18][b]Department budgets[/b][/font_size]   month {_sim.State.Contract.Month}, day {c.DayOfMonth} of {cfg.DaysPerMonth}\n\n");
+        sb.Append($"[color={Ui.Hex(Ui.Muted)}]Each department's running costs (salaries, upkeep, utilities, medicines) against a monthly budget. Departments with no budget are given one at the end of the month, based on what they spent. Overspending counts against the hospital's leadership rating.[/color]\n\n");
+        var lines = c.BudgetLines();
+        if (lines.Count == 0) { sb.Append("No costs recorded yet this month."); return; }
+        sb.Append("[table=6][cell][b]Department[/b][/cell][cell][b]   Budget[/b][/cell][cell][b]   Spent so far[/b][/cell][cell][b]   Projected[/b][/cell][cell][b]   Used[/b][/cell][cell][b]   Change[/b][/cell]");
+        foreach (var b in lines)
+        {
+            double proj = c.Projected(b);
+            string used = b.Budget <= 0 ? $"[color={Ui.Hex(Ui.Muted)}]no budget[/color]"
+                : $"{Ui.Bar(Math.Min(1, b.Actual / b.Budget), b.Actual > b.Budget ? Ui.Bad : proj > b.Budget ? Ui.Warn : Ui.Good, 10)} {b.Actual / b.Budget:P0}";
+            string projText = b.Budget > 0 && proj > b.Budget ? $"[color={Ui.Hex(Ui.Bad)}]{Ui.Money(proj)}[/color]" : Ui.Money(proj);
+            string id = b.DepartmentId == "" ? "hospital" : b.DepartmentId;
+            sb.Append($"[cell]{b.Name}[/cell][cell]   {(b.Budget > 0 ? Ui.Money(b.Budget) : "-")}[/cell][cell]   {Ui.Money(b.Actual)}[/cell][cell]   {projText}[/cell][cell]   {used}[/cell]");
+            sb.Append($"[cell]   {Link($"budget:{b.DepartmentId}:down", "-10%")}  {Link($"budget:{b.DepartmentId}:up", "+10%")}  {Link($"budget:{b.DepartmentId}:suggest", "suggested")}[/cell]");
+        }
+        sb.Append("[/table]\n\n");
+        sb.Append($"Total budget {Ui.Money(lines.Sum(b => b.Budget))}, spent so far {Ui.Money(lines.Sum(b => b.Actual))}.\n");
     }
 
     private void NoHistory(System.Text.StringBuilder sb) =>

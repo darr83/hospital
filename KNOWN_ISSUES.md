@@ -68,6 +68,9 @@
 
 ## Deviations to be aware of
 
+- Contract months are 28 game days, not calendar months, to keep the board reports coming at a playable pace.
+- HR, staff retention, recruitment and agency staff from phase 11 come in part 2.
+
 - The differential also counts symptoms that were asked about and found absent as evidence, which the
   written spec did not spell out. It makes doctors more decisive.
 - A treatment's `room` field in `treatments.json` is informational; treatment happens at the patient's
@@ -79,5 +82,4 @@
   slow with a very large hospital.
 - When exporting the game, add `Data/*` to the export preset's non-resource include filter so the JSON
   files ship with it.
-- Patients are adults only until Paediatrics exists.
 - Ambulances are not drawn as vehicles; ambulance patients appear in the Ambulance Bays.

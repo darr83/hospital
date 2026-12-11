@@ -39,6 +39,7 @@ public sealed class HospitalState
     public BlueprintHospital.Sim.Outpatients.OutpatientState Outpatients { get; set; } = new();
     public BlueprintHospital.Sim.Mortuary.MortuaryState Mortuary { get; set; } = new();
     public double Reputation { get; set; } = 50;
+    public BlueprintHospital.Sim.Management.ContractState Contract { get; set; } = new();
     public HospitalStats Stats { get; set; } = new();
 
     public int AllocateId() => NextId++;

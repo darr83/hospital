@@ -627,7 +627,12 @@ public sealed class OutpatientSystem
         a.DoctorId = doctor.Id;
         var st = _sim.State.Stats;
         st.OpAttended++;
-        if (a.Type == AppointmentType.New) st.OpNewSeen++; else st.OpFollowUpsSeen++;
+        if (a.Type == AppointmentType.New)
+        {
+            st.OpNewSeen++;
+            _sim.Contract.OnRttClockStop((Now - a.ReferredAt) / (double)SimulationClock.SecondsPerDay, TargetDays(a.Urgency));
+        }
+        else st.OpFollowUpsSeen++;
         if (a.Type == AppointmentType.New)
         {
             st.OpReferralWaitDays += (a.StartsAt - a.ReferredAt) / (double)SimulationClock.SecondsPerDay;

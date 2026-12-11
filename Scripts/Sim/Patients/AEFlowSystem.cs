@@ -38,6 +38,7 @@ public sealed class AEFlowSystem
     internal void SetState(Patient p, PatientState state)
     {
         if (p.State == state) return;
+        _sim.Contract.OnStateChange(p, p.State, state);
         p.State = state;
         p.StateSince = Now;
     }
@@ -1090,6 +1091,7 @@ public sealed class AEFlowSystem
         _sim.State.LabOrders.RemoveAll(o => o.PatientId == p.Id);
         p.DiedAt = Now;
         p.Outcome = PatientOutcome.Died;
+        _sim.Contract.OnPatientDied(p);
         p.NeedsRestream = false;
         SetState(p, PatientState.Deceased);
         Log(p, "Died");

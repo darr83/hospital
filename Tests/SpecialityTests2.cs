@@ -89,7 +89,17 @@ public static class SpecialityTests2
     public static void Clinics2_ScopesChemoAndElectives()
     {
         var sim = Full(74);
-        sim.RunMinutes(6 * 1440);
+        // Theatre lists take the longest waiters first and general surgery fills them, so one ENT patient has waited a month.
+        sim.Surgery.AddToWaitingList("Long Waiter", 30, "Female", "recurrent_tonsillitis", sim.State.TimeSeconds - 30L * 86400);
+        // Only the last 150 patient records are kept, so note planned ENT and gynae operations as they happen.
+        var electives = new HashSet<string>();
+        for (int h = 0; h < 6 * 24; h++)
+        {
+            sim.RunMinutes(60);
+            foreach (var hist in Histories(sim))
+                foreach (var e in hist.Where(e => e.Text.Contains("Tonsillectomy") || e.Text.Contains("Hysterectomy") || e.Text.Contains("listed for tonsillectomy") || e.Text.Contains("listed for hysterectomy")))
+                    electives.Add(e.Text);
+        }
         Print(sim);
         var tests = sim.State.Outpatients.TestCounts;
         Console.WriteLine("        tests: " + string.Join(", ", tests.Select(kv => $"{kv.Key} {kv.Value}")));
@@ -98,8 +108,8 @@ public static class SpecialityTests2
         Check.True(tests.GetValueOrDefault("gastroscopy") + tests.GetValueOrDefault("colonoscopy") >= 1, "a scope done");
         var gynaeRefs = sim.State.Outpatients.Appointments.Where(a => a.ClinicId == "gynae_clinic").ToList();
         Check.True(gynaeRefs.Count > 0 && gynaeRefs.All(a => a.Gender == "Female"), "gynaecology patients are women");
-        var all = Histories(sim);
-        Check.True(all.Any(h => h.Any(e => e.Text.Contains("Tonsillectomy") || e.Text.Contains("Hysterectomy"))), "ENT or gynae elective operation done");
+        Check.True(electives.Any(t => t.Contains("listed for")), "ENT or gynae clinic lists a patient for surgery");
+        Check.True(electives.Any(t => t.Contains("Tonsillectomy") || t.Contains("Hysterectomy")), "ENT or gynae elective operation done");
         foreach (var p in sim.State.Patients.Where(p => p.State is >= PatientState.OpArriving and <= PatientState.OpSleepStudy))
             Check.True(sim.State.TimeSeconds - p.StateSince < 12 * 3600, $"{p.Name} stuck in {p.State}");
     }

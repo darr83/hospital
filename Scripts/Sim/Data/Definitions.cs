@@ -30,7 +30,6 @@ public sealed class GameSettings
     public List<double> TariffByCategory { get; set; } = new();
     /// <summary>Target minutes from arrival to treatment for triage categories 1 to 5.</summary>
     public List<int> WaitTargetMinutes { get; set; } = new();
-    public double DailyBlockGrant { get; set; } = 6000;
     public double UtilityCostPerTilePerDay { get; set; } = 1.2;
     public int LeaveWithoutBeingSeenMinutes { get; set; } = 300;
     public int CandidatesPerSearch { get; set; } = 5;

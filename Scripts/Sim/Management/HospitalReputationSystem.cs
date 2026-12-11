@@ -5,17 +5,18 @@ using BlueprintHospital.Sim.Patients;
 namespace BlueprintHospital.Sim.Management;
 
 /// <summary>
-/// Reputation, 0 to 100. For now it is driven by each departing patient's satisfaction (which already folds in
-/// waiting time and outcome). Cleanliness, staff morale and waiting-list factors join in later phases.
+/// Reputation, 0 to 100. It drifts hourly towards the weighted score of the brief's factors (satisfaction, waits,
+/// outcomes, cleanliness, morale, departments, finances, capacity and outpatient waiting lists), worked out by
+/// NhsContractSystem; deaths, complaints and transfers still knock it down at once.
 /// </summary>
 public sealed class HospitalReputationSystem
 {
     private readonly Simulation _sim;
     public HospitalReputationSystem(Simulation sim) => _sim = sim;
 
+    /// <summary>The patient's satisfaction and outcome feed the reputation factors (NhsContractSystem.ReputationFactors).</summary>
     public void OnPatientFinished(Patient p)
     {
-        double delta = (p.Satisfaction - 50) * 0.01;
-        _sim.State.Reputation = Math.Clamp(_sim.State.Reputation + delta, 0, 100);
+        if (p.Outcome != PatientOutcome.Died) _sim.Contract.OnPatientFinished(p);
     }
 }

@@ -894,6 +894,32 @@ public partial class ScreenshotHarness : Node
         }
         hud.CloseWindow();
 
+        // ---- Phase 11 part 1: NHS contract, budgets, cashflow and loans, board reports and reputation.
+        GD.Print("phase11: day ", sim.Clock.Day, ", month ", sim.State.Contract.Month, ", reports ", sim.State.Contract.Reports.Count, ", balance ", sim.Finance.Balance, ", reputation ", sim.State.Reputation);
+        if (sim.State.Contract.Reports.Count == 0)
+            for (int i = 0; i < 40 * 1440 && sim.State.Contract.Reports.Count == 0; i += 60) sim.RunMinutes(60);
+        sim.Contract.Borrow(500000);
+        // A week into month 2, so this month's figures are worth reading.
+        sim.RunMinutes(7 * 1440 + 600);
+        await Click("Performance");
+        await Frames(20);
+        await Shot("phase11_performance_this_month");
+        hud.ShowPerformance("reputation");
+        await Frames(30);
+        await Shot("phase11_reputation");
+        hud.ShowPerformance().ShowReport(sim.State.Contract.Reports.Count - 1);
+        await Frames(30);
+        await Shot("phase11_board_report");
+        foreach (var tab in new[] { "accounts", "contract", "cashflow", "budgets" })
+        {
+            hud.ShowFinance(tab);
+            await Frames(30);
+            await Shot("phase11_finance_" + tab);
+        }
+        hud.CloseWindow();
+        await Frames(10);
+        await Shot("phase11_bottom_bar");
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

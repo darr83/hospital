@@ -603,7 +603,12 @@ public sealed class SurgerySystem
         var proc = Procedure(p)!;
         p.Operated = true;
         _sim.State.Stats.Operations++;
-        if (p.Elective) _sim.State.Stats.ElectiveOperations++; else _sim.State.Stats.EmergencyOperations++;
+        if (p.Elective)
+        {
+            _sim.State.Stats.ElectiveOperations++;
+            _sim.Contract.OnRttClockStop((Now - p.TheatreRequestedAt) / 86400.0, _sim.Outpatients.TargetDays(BlueprintHospital.Sim.Outpatients.ReferralUrgency.Routine));
+        }
+        else _sim.State.Stats.EmergencyOperations++;
         string dept = ProcedureDept(proc);
         foreach (var m in proc.Medicines) _sim.Pharmacy.UseWardDose(proc.IsDirect ? dept : "surgery", m);
         if (proc.Room == "cath_lab") _sim.State.Stats.PciProcedures++;

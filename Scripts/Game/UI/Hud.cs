@@ -287,6 +287,21 @@ public partial class Hud : CanvasLayer
         w.ShowTab(tab);
     }
 
+    public void ShowFinance(string tab = "accounts")
+    {
+        var w = new FinanceWindow(_sim);
+        OpenWindow(w);
+        w.ShowTab(tab);
+    }
+
+    public PerformanceWindow ShowPerformance(string tab = "month")
+    {
+        var w = new PerformanceWindow(_sim);
+        OpenWindow(w);
+        w.ShowTab(tab);
+        return w;
+    }
+
     // ---------------------------------------------------------------- dialogs
 
     /// <summary>A small modal question. The world tools ignore clicks while it is open.</summary>

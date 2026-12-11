@@ -130,6 +130,8 @@ public sealed class Patient : Agent
     public long TriagedAt { get; set; }
     public long TreatmentStartedAt { get; set; }
     public long DiedAt { get; set; }
+    /// <summary>When the patient left A&amp;E (the 4-hour clock stops); 0 while still there or never in A&amp;E.</summary>
+    public long AeLeftAt { get; set; }
     public bool IsBounceBack { get; set; }
     public double Satisfaction { get; set; } = 75;
     /// <summary>Running adjustment to satisfaction from the visit itself: toilets, café, cleanliness, tired staff.</summary>

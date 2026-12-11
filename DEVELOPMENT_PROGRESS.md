@@ -42,7 +42,9 @@ with the same commands the player uses and saves a picture of each stage.
 | 10 part 1 | Cardiology (ECG Room, Catheter Lab for emergency stents day and night, Heart Ward), Neurology (clinic, EEG, nerve conduction), Respiratory (clinic, lung function lab, overnight sleep study, nebuliser room), Orthopaedics (Orthopaedic Ward, Plaster Room, Physiotherapy area, hip operations by orthopaedic surgeons, daily ward physiotherapy), Mortuary (storage units, technician paperwork, funeral director collection, full-mortuary diversions); clinics order tests in specialist rooms; specialist wards take their own patients first; 4 new illnesses (seizure, atrial fibrillation, COPD flare-up, hip fracture) | Done |
 | 10 part 2 | ENT (clinic, audiology booth, tonsillectomy, nosebleeds and tonsillitis), Gynaecology (clinic, colposcopy, Gynaecology Ward, hysterectomy, emergency surgery for ectopic pregnancy), Gastroenterology (clinic, Endoscopy Room for clinic scopes and day-and-night emergency endoscopy for bleeding ulcers), Oncology (clinic, Chemotherapy Day Unit with repeat cycles, neutropenic sepsis); illnesses and clinics can be for one sex only; a pregnancy test | Done |
 | 10 part 3 | Maternity (Maternity Assessment Unit, delivery rooms, midwife checks in labour, births, emergency caesareans in theatre, Postnatal Ward with a cot beside every mum's bed, NICU incubators for unwell babies carried there by neonatal nurses, antenatal clinic with pregnancy scans), Paediatrics (Children's Ward, Children's Clinic, children at A&E drawn smaller, croup, bronchiolitis, febrile convulsion), Mental Health (Mental Health Ward with daily psychologist therapy, clinic, psychosis, depression, panic attacks); wards for one patient group only; clinics for an age range | Done |
-| 11 to 13 | Later systems from the brief | Not started |
+| 11 part 1 | NHS contract (monthly block payment per operational department paid daily, quality payments for the A&E 4-hour standard, referral to treatment, Friends and Family Test, cleanliness and mortality, fines for 12-hour A&E stays), 28-day contract months, department budgets with warnings and suggestions, cashflow, overdraft interest, NHS England loans repaid monthly, financial special measures, monthly board reports with a CQC-style rating in five domains, reputation driven by nine factors | Done |
+| 11 part 2 | HR, staff retention, recruitment and agency staff | Next |
+| 12 to 13 | Later systems from the brief | Not started |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -65,7 +67,7 @@ attack, angina, appendicitis, gastroenteritis, migraine, asthma attack.
 
 ## Tests
 
-`Tests/` holds 62 automated tests, including births with the baby in a cot beside mum, unwell babies carried to a NICU incubator and back, emergency caesareans in theatre, children admitted only to the Children's Ward, mental health admissions with psychologist therapy, saving and loading part 3, the part 3 rooms opening with staff, the part 2 rooms opening with staff, the part 2 rooms opening with staff, bleeding ulcers getting emergency endoscopy, ectopic pregnancies operated on by gynaecologists and nursed on the Gynaecology Ward, hearing tests, colposcopy, scopes, chemotherapy and ENT or gynaecology planned operations, saving and loading part 2, the specialist rooms opening with staff, heart attacks getting a stent in the cath lab and a Heart Ward bed, hip fractures operated on by orthopaedic surgeons with ward physiotherapy, clinic tests and an overnight sleep study, the Mortuary storing and releasing patients, a full Mortuary diverting when nobody does the paperwork, saving and loading the specialities, clinics opening with staff, GP referrals booked and seen without double-booking, A&E nurses booking the Fracture Clinic, surgical clinics listing patients for surgery, a sick clinic doctor's list being moved, saving and loading the clinic calendar, theatres and critical care opening with their teams, emergency appendicectomies, theatres waiting without a team, HDU admission and step-down, day surgery referrals booked and done the same day, saving and loading mid-operation, wards becoming operational, admission through to discharge over five days, full wards backing up into A&E, ward patients only leaving once discharged, saving and loading ward patients, radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
+`Tests/` holds 69 automated tests, including the NHS block payment and a monthly board report, the 4-hour clock and 12-hour fines, borrowing and monthly repayment, overdraft leading to special measures, budget warnings, reputation drifting towards its factors, saving and loading the contract, births with the baby in a cot beside mum, unwell babies carried to a NICU incubator and back, emergency caesareans in theatre, children admitted only to the Children's Ward, mental health admissions with psychologist therapy, saving and loading part 3, the part 3 rooms opening with staff, the part 2 rooms opening with staff, bleeding ulcers getting emergency endoscopy, ectopic pregnancies operated on by gynaecologists and nursed on the Gynaecology Ward, hearing tests, colposcopy, scopes, chemotherapy and ENT or gynaecology planned operations, saving and loading part 2, the specialist rooms opening with staff, heart attacks getting a stent in the cath lab and a Heart Ward bed, hip fractures operated on by orthopaedic surgeons with ward physiotherapy, clinic tests and an overnight sleep study, the Mortuary storing and releasing patients, a full Mortuary diverting when nobody does the paperwork, saving and loading the specialities, clinics opening with staff, GP referrals booked and seen without double-booking, A&E nurses booking the Fracture Clinic, surgical clinics listing patients for surgery, a sick clinic doctor's list being moved, saving and loading the clinic calendar, theatres and critical care opening with their teams, emergency appendicectomies, theatres waiting without a team, HDU admission and step-down, day surgery referrals booked and done the same day, saving and loading mid-operation, wards becoming operational, admission through to discharge over five days, full wards backing up into A&E, ward patients only leaving once discharged, saving and loading ward patients, radiology unlocking new illnesses, patients going for scans and coming back, the pharmacy stocking A&E and dispensing prescriptions, ward stock being cheaper than the drug cupboard, department unlocks and dependencies, shared facility errands,
 cleaning and café income, HR effects, department accounts that add up, day-only offices needing no night cover, day/night handover (the night nurse takes over the triage desk),
 fatigue slowing work and breaks restoring it, pay-rise requests and resignations, migrating v2 saves to shifts, foundations (charged once, removable only when empty) and migrating old saves, plus: clock steps, data loading and validation, room validation reasons,
 walls/doors/auto-furnish, furniture rules, pathfinding through doors, resize warning, the differential
@@ -75,6 +77,32 @@ newer or broken saves, and a three-day run of a complete staffed A&E.
 Latest three-day run (day team of 12, night team of 10, now with a cleaner on each): 255 arrivals,
 237 completed care, 6 left without being seen, 17 transferred out, 1 death, 241 of 246 diagnoses
 correct, average wait 78 minutes, nobody stuck. Waits build at night when the smaller night team gets busy.
+
+## NHS contract, budgets and reputation (phase 11 part 1)
+
+- `Scripts/Sim/Management/NhsContractSystem.cs`, tuned in `Data/Settings/contract.json`. State is
+  `HospitalState.Contract`.
+- Contract months are 28 game days (`daysPerMonth`). The commissioner pays a monthly block for A&E plus a
+  smaller block for every other operational department, in daily instalments booked to each department.
+  This replaces the old flat daily grant. Activity tariffs are unchanged.
+- Standards (each worth a share of the month's NHS income as a quality payment at month end; judged once 10 or more patients count): A&E 4-hour
+  (82%, the 2026/27 national target), referral to treatment within the target wait (first clinic
+  appointment or planned operation), Friends and Family Test (satisfaction 60+ counts as positive),
+  cleanliness of shared rooms, mortality per 100 patients. The 4-hour clock stops when a patient leaves
+  the A&E states (`Patient.AeLeftAt`); stays over 12 hours are fined.
+- Budgets: a monthly running-cost budget per department, set by the player in Finance or by the finance
+  team from last month's spend. Warnings at 90% and 100%.
+- Cashflow: overdraft interest charged daily; loans of 250k, 500k or 1M from NHS England, repaid over 12
+  months with interest (loans are capital, not income). Overdrawn for 14 days puts the hospital into
+  financial special measures (reputation hit, dearer loans) until it is in credit for 7 days.
+- Board report at the end of each month: income, costs, budgets, standards, quality payment, fines and
+  a rating (Outstanding, Good, Requires improvement, Inadequate) in the five CQC domains.
+- Reputation now drifts each hour towards the weighted average of nine factors (satisfaction, waits,
+  outcomes, cleanliness, morale, departments open, finances, capacity, outpatient waiting lists).
+  Deaths, complaints and transfers still knock it down at once.
+- UI: Finance gains NHS contract, Cashflow and loans, and Budgets tabs (budgets need a Finance Office); a
+  new Performance window on the bottom bar shows this month's standards, the reputation breakdown and
+  past board reports.
 
 ## Maternity, Paediatrics and Mental Health (phase 10 part 3)
 
