@@ -100,6 +100,8 @@ public partial class Hud
             BarButton("Patients", () => ToggleWindow<PatientsWindow>(() => new PatientsWindow(_sim)), "Patients on site, their symptoms, tests and diagnosis");
             BarButton("Departments", () => ToggleWindow<DepartmentsWindow>(() => new DepartmentsWindow(_sim)), "Department checklists and clinical policy");
             BarButton("Finance", () => ToggleWindow<FinanceWindow>(() => new FinanceWindow(_sim)), "Income, costs and daily accounts");
+            if (_sim.Departments.IsUnlocked("outpatients"))
+                BarButton("Outpatients", () => ToggleWindow<OutpatientsWindow>(() => new OutpatientsWindow(_sim)), "Clinic calendars, referrals and waiting lists");
         }
     }
 

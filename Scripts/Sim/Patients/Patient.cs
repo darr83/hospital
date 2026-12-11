@@ -18,6 +18,8 @@ public enum PatientState
     AwaitingDecision, Stabilising,
     ToBloodRoom, BloodDraw, ToImaging, Imaging, ReturningToBed, BedsideTest, AwaitingResults,
     AwaitingDiagnosis, AwaitingTreatment, BeingTreated, Observation,
+    /// <summary>A&amp;E nurse booking an outpatient follow-up before the patient goes home.</summary>
+    BookingFollowUp,
     /// <summary>Admitted, still on the A&amp;E bed until a ward bed is free.</summary>
     AwaitingBed,
     // ---- ... to here
@@ -26,6 +28,8 @@ public enum PatientState
     // ---- surgery (SurgerySystem): emergency patients wait on their A&E bed, planned ones in Day Surgery
     AwaitingTheatre, ToAnaesthetic, Anaesthetic, ToTheatre, InTheatre, ToRecovery, InRecovery,
     ElectiveArriving, ElectiveWaiting, ElectiveCheck, ToProcedure, InProcedure, ToDischargeLounge, InDischargeLounge,
+    // ---- outpatient appointments (OutpatientSystem)
+    OpArriving, OpQueue, OpCheckingIn, OpToWaiting, OpWaiting, OpToClinic, OpConsulting,
     Leaving, Deceased, BeingRemoved
 }
 
@@ -171,6 +175,10 @@ public sealed class Patient : Agent
     public double HduMinutes { get; set; }
     /// <summary>Minutes spent at the current care level (ICU, HDU or ward) since the last move.</summary>
     public double LevelMinutes { get; set; }
+    /// <summary>Outpatient appointment this visit is for (0 for everyone else).</summary>
+    public int AppointmentId { get; set; }
+    /// <summary>Clinic an A&amp;E nurse is booking a follow-up with.</summary>
+    public string BookingClinicId { get; set; } = "";
 
     // ---- surgery (SurgerySystem)
     public string ProcedureId { get; set; } = "";

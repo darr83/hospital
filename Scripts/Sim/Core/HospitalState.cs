@@ -36,6 +36,7 @@ public sealed class HospitalState
     public FinanceState Finance { get; set; } = new();
     public Pharmacy.PharmacyState Pharmacy { get; set; } = new();
     public BlueprintHospital.Sim.Surgery.SurgeryState Surgery { get; set; } = new();
+    public BlueprintHospital.Sim.Outpatients.OutpatientState Outpatients { get; set; } = new();
     public double Reputation { get; set; } = 50;
     public HospitalStats Stats { get; set; } = new();
 
@@ -85,6 +86,23 @@ public sealed class HospitalStats
     public int DayCases { get; set; }
     public int Referrals { get; set; }
     public int Cancellations { get; set; }
+    public int OpReferrals { get; set; }
+    public int OpBooked { get; set; }
+    public int OpAttended { get; set; }
+    public int OpDidNotAttend { get; set; }
+    public int OpNewSeen { get; set; }
+    public int OpFollowUpsSeen { get; set; }
+    public int OpDischarged { get; set; }
+    public int OpFollowUpsBooked { get; set; }
+    public int OpListedForSurgery { get; set; }
+    public int OpOnwardReferrals { get; set; }
+    public int OpCancelledByHospital { get; set; }
+    public int OpAeBookings { get; set; }
+    public int OpWardBookings { get; set; }
+    public long OpClinicWaitMinutes { get; set; }
+    public int OpClinicWaitSamples { get; set; }
+    public double OpReferralWaitDays { get; set; }
+    public int OpReferralWaitSamples { get; set; }
 
     public double AverageWaitMinutes => WaitSamples == 0 ? 0 : (double)TotalWaitMinutes / WaitSamples;
 }

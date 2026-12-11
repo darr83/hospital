@@ -1,0 +1,45 @@
+{
+  "sessions": [
+    [
+      9,
+      0,
+      12,
+      30
+    ],
+    [
+      13,
+      30,
+      17,
+      0
+    ]
+  ],
+  "horizonDays": 21,
+  "arriveEarlyMinutesMin": 10,
+  "arriveEarlyMinutesMax": 30,
+  "didNotAttendChance": 0.06,
+  "lateArrivalChance": 0.1,
+  "checkInMinutes": 2,
+  "newTariff": 160,
+  "followUpTariff": 95,
+  "urgencyMix": {
+    "routine": 0.7,
+    "urgent": 0.22,
+    "very_urgent": 0.08
+  },
+  "targetDays": {
+    "routine": 18,
+    "urgent": 7,
+    "very_urgent": 2
+  },
+  "earliestDays": {
+    "routine": 3,
+    "urgent": 1,
+    "very_urgent": 0
+  },
+  "followUpDischargeChance": 0.7,
+  "clinicCloseHour": 17,
+  "clinicCloseMinute": 45,
+  "longWaitMinutes": 45,
+  "aeBookingMinutes": 4,
+  "wardFollowUpChance": 0.6
+}

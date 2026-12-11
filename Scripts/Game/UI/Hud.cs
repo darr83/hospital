@@ -280,6 +280,13 @@ public partial class Hud : CanvasLayer
 
     public void ShowStaffWindow() => OpenWindow(new StaffWindow(_sim));
 
+    public void ShowOutpatients(string tab = "overview")
+    {
+        var w = new OutpatientsWindow(_sim);
+        OpenWindow(w);
+        w.ShowTab(tab);
+    }
+
     // ---------------------------------------------------------------- dialogs
 
     /// <summary>A small modal question. The world tools ignore clicks while it is open.</summary>

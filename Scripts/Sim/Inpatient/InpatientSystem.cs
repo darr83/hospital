@@ -683,6 +683,7 @@ public sealed class InpatientSystem
         double critical = Crit.IcuBedDayTariff * p.IcuMinutes / 1440.0 + Crit.HduBedDayTariff * p.HduMinutes / 1440.0;
         if (!p.IsBounceBack && critical > 0) _sim.Finance.Earn(FinanceCategory.CriticalCare, critical, "surgery");
         AE.Log(p, $"Discharged home by {doctor.Name} after {days:0.0} days on the ward");
+        _sim.Outpatients.OnWardDischarge(p, Diagnosed(p));
         AE.Finish(p, p.Condition >= 70 ? PatientOutcome.Recovered : PatientOutcome.Improved, paid: true);
     }
 

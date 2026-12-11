@@ -2,8 +2,8 @@
 
 ## Incomplete by design (later phases of the brief)
 
-- A&E, Shared Facilities, Radiology, Pharmacy, Inpatient Wards, Surgery and Critical Care, and Day Surgery
-  exist. All other departments and outpatient clinics are later phases: the Departments screen shows their unlock milestones, but they
+- A&E, Shared Facilities, Radiology, Pharmacy, Inpatient Wards, Surgery and Critical Care, Day Surgery and
+  Outpatients (five clinics) exist. All other departments and their clinics are later phases: the Departments screen shows their unlock milestones, but they
   stay "Coming in a later update". Staff roles for them are in the data but cannot be hired yet.
 - Visitors are not simulated yet, so the café and toilets serve waiting patients only. Staff use the
   Staff Room but not the toilets or café.
@@ -28,7 +28,12 @@
   doctor (more misreads) and patients go home without their take-home medicines.
 - Pharmacy only recharges A&E for the medicines it uses; its own wholesale stock and staff still show
   as a loss on its accounts. Wards will also order from it once they exist.
-- Follow-up clinic requests are recorded but nothing acts on them until outpatient clinics exist.
+- Before Outpatients opens, A&E follow-up requests are only recorded. Once it opens they are booked.
+- Outpatients was moved to unlock after Inpatient Wards (stage 7) instead of last, so it is playable now.
+- A clinic room has one doctor (its stationed day doctor); clinics run days only, Monday to Sunday. Clinic hours
+  are set in data, not per clinic in the game yet.
+- Clinic consultations do not yet order tests, prescribe or admit; "tests" are folded into a follow-up visit.
+- Appointment history older than 14 days is dropped from the calendar to keep saves small.
 - Utilities (electricity, water, gases) are treated as connected to every room; the utility network is
   a later phase. Rooms still list them on the checklist as "site supply".
 - Staff work their shift every day (no days off or rotas yet), so a post needs exactly one day and one

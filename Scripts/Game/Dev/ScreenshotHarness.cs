@@ -609,6 +609,54 @@ public partial class ScreenshotHarness : Node
         await Shot("phase8_departments_day_surgery");
         hud.CloseWindow();
 
+        // ---- Phase 9: outpatients.
+        foreach (string line in DemoHospital.BuildOutpatients(sim).Where(l => l.Contains("FAILED"))) GD.Print("demo: ", line);
+        DemoHospital.StaffOutpatients(sim);
+        hud.SetMode(true);
+        await Frames(4);
+        await Click("Outpatients");
+        GD.Print("input check: bar Outpatients -> tool=", hud.BuildTool);
+        root.Camera.CentreOn(26, 128);
+        root.Camera.Zoom = new Vector2(1.5f, 1.5f);
+        await Frames(10);
+        await Shot("phase9_build_bar_outpatients");
+        await Click("Play");
+        // Into a busy clinic morning (the department plans its lists at 06:00).
+        for (int i = 0; i < 3 * 1440 && !(sim.Clock.Hour == 10 && sim.Clock.Minute == 30 && sim.State.Stats.OpAttended >= 10); i++) sim.RunMinutes(1);
+        GD.Print("phase9: referrals ", sim.State.Stats.OpReferrals, ", booked ", sim.State.Stats.OpBooked, ", seen ", sim.State.Stats.OpAttended,
+                 ", A&E bookings ", sim.State.Stats.OpAeBookings, ", on site ", sim.State.Patients.Count(p => BlueprintHospital.Sim.Outpatients.OutpatientSystem.IsOutpatientState(p.State)));
+        root.Camera.CentreOn(26, 128);
+        root.Camera.Zoom = new Vector2(1.9f, 1.9f);
+        await Frames(30);
+        await Shot("phase9_outpatients_clinics");
+        var consulting = sim.State.Patients.FirstOrDefault(p => p.State == PatientState.OpConsulting);
+        if (consulting != null)
+        {
+            root.Camera.CentreOn(consulting.X, consulting.Y);
+            root.Camera.Zoom = new Vector2(3f, 3f);
+            await Frames(30);
+            await Shot("phase9_consultation");
+            root.Camera.Zoom = Vector2.One;
+            hud.ShowPatient(consulting.Id);
+            await Frames(30);
+            await Shot("phase9_patient_appointment");
+            hud.CloseWindow();
+        }
+        root.Camera.Zoom = Vector2.One;
+        await Click("Outpatients");
+        await Frames(20);
+        await Shot("phase9_outpatients_overview");
+        hud.ShowOutpatients("calendar");
+        await Frames(30);
+        await Shot("phase9_clinic_calendar");
+        hud.ShowOutpatients("referrals");
+        await Frames(30);
+        await Shot("phase9_referrals");
+        hud.ShowOutpatients("performance");
+        await Frames(30);
+        await Shot("phase9_performance");
+        hud.CloseWindow();
+
         // Save and load round trip through the real save files.
         root.Camera.Zoom = Vector2.One;
         root.SaveGame("Screenshot test");

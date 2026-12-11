@@ -281,4 +281,42 @@ public static class DemoHospital
         }
         sim.Assignment.AutoAssignAll();
     }
+    /// <summary>Outpatients west of Shared Facilities: reception and waiting room north of a new corridor, five clinics.</summary>
+    public static List<string> BuildOutpatients(Simulation sim, string quality = "standard")
+    {
+        var log = new List<string>();
+        sim.Departments.Unlock("outpatients");
+        if (sim.State.Finance.Balance < 1_000_000) sim.State.Finance.Balance = 1_000_000;
+        void Room(string def, int x, int y, int w, int h)
+        {
+            var r = sim.Construction.BuildRoom(def, new TileRect(x, y, w, h), quality, autoFurnish: true);
+            log.Add($"{def}: {(r.Ok ? "built" : "FAILED " + r.Message)}");
+            if (r.Room != null)
+                foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
+        }
+        Room("corridor", 14, 128, 25, 2);
+        Room("op_reception", 33, 123, 5, 5);
+        Room("op_waiting", 24, 121, 9, 7);
+        Room("clinic_general_medical", 18, 123, 6, 5);
+        Room("clinic_cardiac", 14, 130, 5, 5);
+        Room("clinic_fracture", 19, 130, 5, 5);
+        Room("clinic_surgical", 24, 130, 5, 5);
+        Room("clinic_ed_followup", 29, 130, 5, 5);
+        return log;
+    }
+
+    public static void StaffOutpatients(Simulation sim)
+    {
+        foreach (var (role, grade, spec) in new[]
+                 {
+                     ("receptionist", "standard", ""), ("doctor", "consultant", "general_medicine"), ("doctor", "consultant", "cardiology"),
+                     ("doctor", "consultant", "orthopaedics"), ("nurse", "registered_nurse", "outpatient_nursing"),
+                     ("doctor", "consultant", "general_surgery"), ("doctor", "doctor", "emergency_medicine")
+                 })
+        {
+            var s = sim.Recruitment.HireFirst(role, grade, spec);
+            if (s != null) s.Shift = "day";
+        }
+        sim.Assignment.AutoAssignAll();
+    }
 }

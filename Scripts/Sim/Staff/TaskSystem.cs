@@ -14,7 +14,8 @@ public enum TaskType
     ImagingScan, Dispense, CollectMedicines, DeliverMedicines, DispensePrescription,
     CollectForWard, WheelToWard, WardObs, WardMedication, WardRound, WardReview,
     CollectForTheatre, WheelToAnaesthetic, Anaesthetise, WheelToTheatre, Operate, WheelToRecovery, RecoveryObs,
-    PreOpCheck, MinorProcedure
+    PreOpCheck, MinorProcedure,
+    BookFollowUp, OpCheckIn, OpConsult
 }
 
 public enum TaskState { Pending, StaffTravelling, InProgress }
@@ -242,6 +243,7 @@ public sealed class TaskSystem
                 task.State = TaskState.InProgress;
                 if (InpatientSystem.IsWardTask(task.Type)) _sim.Inpatient.OnTaskStarted(task, staff);
                 else if (Surgery.SurgerySystem.IsSurgeryTask(task.Type)) _sim.Surgery.OnTaskStarted(task, staff);
+                else if (Outpatients.OutpatientSystem.IsOutpatientTask(task.Type)) _sim.Outpatients.OnTaskStarted(task, staff);
                 else if (task.Type is not (TaskType.Clean or TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription))
                     _sim.AEFlow.OnTaskStarted(task, staff);
             }
@@ -257,6 +259,7 @@ public sealed class TaskSystem
                 if (task.Type == TaskType.Clean) _sim.Amenities.OnCleaned(task);
                 else if (InpatientSystem.IsWardTask(task.Type)) _sim.Inpatient.OnTaskCompleted(task, staff);
                 else if (Surgery.SurgerySystem.IsSurgeryTask(task.Type)) _sim.Surgery.OnTaskCompleted(task, staff);
+                else if (Outpatients.OutpatientSystem.IsOutpatientTask(task.Type)) _sim.Outpatients.OnTaskCompleted(task, staff);
                 else if (task.Type is TaskType.Dispense or TaskType.CollectMedicines or TaskType.DeliverMedicines or TaskType.DispensePrescription)
                     _sim.Pharmacy.OnTaskCompleted(task, staff);
                 else _sim.AEFlow.OnTaskCompleted(task, staff);

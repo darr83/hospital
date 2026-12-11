@@ -287,6 +287,7 @@ public sealed class ConditionSystem
         {
             if (p.State >= PatientState.Leaving) continue;
             if (Inpatient.InpatientSystem.IsWardState(p.State)) continue; // the ward looks after its own patients
+            if (Outpatients.OutpatientSystem.IsOutpatientState(p.State)) continue; // well enough to come to clinic
             if (Surgery.SurgerySystem.HoldsCondition(p.State) || p.State is PatientState.ElectiveArriving or PatientState.ElectiveWaiting or PatientState.ElectiveCheck) continue; // under anaesthetic/theatre care, or a well elective patient
             if (p.Responding)
             {

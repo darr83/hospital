@@ -1,0 +1,141 @@
+[
+  {
+    "id": "general_medical_clinic",
+    "name": "General Medical Clinic",
+    "roomId": "clinic_general_medical",
+    "specialityId": "general_medicine",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 14,
+    "gpReferralsPerDay": 6,
+    "referralIllnesses": [
+      "chest_infection",
+      "migraine",
+      "asthma_attack",
+      "angina"
+    ],
+    "reasons": [
+      "Breathlessness",
+      "Recurring headaches",
+      "Tiredness and weight loss",
+      "Poorly controlled asthma",
+      "Dizzy spells"
+    ],
+    "outcomes": {
+      "discharge": 0.5,
+      "followUp": 0.35,
+      "refer": 0.15
+    },
+    "referTo": [
+      "cardiac_clinic"
+    ]
+  },
+  {
+    "id": "cardiac_clinic",
+    "name": "Cardiac Clinic",
+    "roomId": "clinic_cardiac",
+    "specialityId": "cardiology",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 5,
+    "referralIllnesses": [
+      "angina"
+    ],
+    "reasons": [
+      "Chest pain on exertion",
+      "Palpitations",
+      "Heart murmur",
+      "Ankle swelling and breathlessness"
+    ],
+    "outcomes": {
+      "discharge": 0.4,
+      "followUp": 0.5,
+      "refer": 0.1
+    },
+    "referTo": [
+      "general_medical_clinic"
+    ]
+  },
+  {
+    "id": "fracture_clinic",
+    "name": "Fracture Clinic",
+    "roomId": "clinic_fracture",
+    "specialityId": "orthopaedics",
+    "newMinutes": 20,
+    "followUpMinutes": 15,
+    "followUpDays": 7,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "fractured_wrist",
+      "fractured_ankle",
+      "sprained_ankle"
+    ],
+    "reasons": [
+      "Knee pain",
+      "Hip pain on walking",
+      "Shoulder stiffness",
+      "Painful wrist after a fall"
+    ],
+    "outcomes": {
+      "discharge": 0.45,
+      "followUp": 0.5,
+      "refer": 0.05
+    },
+    "referTo": [
+      "general_medical_clinic"
+    ]
+  },
+  {
+    "id": "surgical_clinic",
+    "name": "General Surgery Clinic",
+    "roomId": "clinic_surgical",
+    "specialityId": "general_surgery",
+    "newMinutes": 20,
+    "followUpMinutes": 15,
+    "followUpDays": 10,
+    "gpReferralsPerDay": 6,
+    "referralIllnesses": [
+      "inguinal_hernia",
+      "gallstones",
+      "skin_lesion",
+      "carpal_tunnel"
+    ],
+    "reasons": [
+      "Lump in the groin",
+      "Pain after fatty food",
+      "Skin lump",
+      "Numb fingers at night"
+    ],
+    "outcomes": {
+      "discharge": 0.25,
+      "followUp": 0.15,
+      "listForSurgery": 0.55,
+      "refer": 0.05
+    },
+    "referTo": [
+      "general_medical_clinic"
+    ]
+  },
+  {
+    "id": "ed_followup_clinic",
+    "name": "Emergency Follow-Up Clinic",
+    "roomId": "clinic_ed_followup",
+    "specialityId": "emergency_medicine",
+    "newMinutes": 15,
+    "followUpMinutes": 10,
+    "followUpDays": 3,
+    "gpReferralsPerDay": 0,
+    "referralIllnesses": [],
+    "reasons": [],
+    "outcomes": {
+      "discharge": 0.85,
+      "followUp": 0.1,
+      "refer": 0.05
+    },
+    "referTo": [
+      "fracture_clinic",
+      "general_medical_clinic"
+    ]
+  }
+]

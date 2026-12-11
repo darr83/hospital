@@ -30,6 +30,8 @@ public sealed class GameDatabase
     public InpatientSettings Inpatient { get; private set; } = new();
     public SurgerySettings Surgery { get; private set; } = new();
     public Dictionary<string, ProcedureDefinition> Procedures { get; } = new();
+    public OutpatientSettings Outpatients { get; private set; } = new();
+    public Dictionary<string, ClinicDefinition> Clinics { get; } = new();
     public Dictionary<string, QualityLevelDefinition> Quality { get; } = new();
     public List<QualityLevelDefinition> QualityOrdered { get; } = new();
     public Dictionary<string, FurnitureDefinition> Furniture { get; } = new();
@@ -61,6 +63,7 @@ public sealed class GameDatabase
         db.Pharmacy = LoadSingle<PharmacySettings>(source, "Settings", "pharmacy.json", problems) ?? new PharmacySettings();
         db.Inpatient = LoadSingle<InpatientSettings>(source, "Settings", "inpatient.json", problems) ?? new InpatientSettings();
         db.Surgery = LoadSingle<SurgerySettings>(source, "Settings", "surgery.json", problems) ?? new SurgerySettings();
+        db.Outpatients = LoadSingle<OutpatientSettings>(source, "Settings", "outpatients.json", problems) ?? new OutpatientSettings();
         db.SharedFacilities = LoadSingle<SharedFacilitySettings>(source, "Settings", "shared_facilities.json", problems) ?? new SharedFacilitySettings();
         foreach (var q in LoadSingle<List<QualityLevelDefinition>>(source, "Settings", "quality_levels.json", problems) ?? new())
         {
@@ -77,6 +80,7 @@ public sealed class GameDatabase
         LoadFile(source, "Medical", "medicines.json", db.Medicines, d => d.Id, problems);
         LoadFile(source, "Medical", "procedures.json", db.Procedures, d => d.Id, problems);
         LoadFolder(source, "Departments", db.Departments, d => d.Id, problems);
+        LoadFolder(source, "Outpatients", db.Clinics, d => d.Id, problems);
 
         foreach (var (name, text) in source.ReadJsonFiles("Staff"))
         {
@@ -242,9 +246,25 @@ public sealed class GameDatabase
                 if (!Medicines.ContainsKey(m)) problems.Add($"{file}procedures.json '{pr.Id}': unknown medicine '{m}'");
         }
 
+        foreach (var c in Clinics.Values)
+        {
+            string where = $"Outpatients/clinics.json '{c.Id}'";
+            if (!Rooms.ContainsKey(c.RoomId)) problems.Add($"{where}: unknown room '{c.RoomId}'");
+            if (!Specialities.ContainsKey(c.SpecialityId)) problems.Add($"{where}: unknown speciality '{c.SpecialityId}'");
+            foreach (var ill in c.ReferralIllnesses)
+                if (!Illnesses.ContainsKey(ill)) problems.Add($"{where}: unknown illness '{ill}'");
+            foreach (var r in c.ReferTo)
+                if (!Clinics.ContainsKey(r)) problems.Add($"{where}: unknown clinic '{r}'");
+            foreach (var o in c.Outcomes.Keys)
+                if (o is not ("discharge" or "followUp" or "listForSurgery" or "refer")) problems.Add($"{where}: unknown outcome '{o}'");
+            if (c.ReferralIllnesses.Count == 0 && c.GpReferralsPerDay > 0) problems.Add($"{where}: GP referrals need referralIllnesses");
+        }
+
         foreach (var i in Illnesses.Values)
         {
             string where = $"{file}illnesses.json '{i.Id}'";
+            if (i.FollowUpClinic != "" && !Clinics.ContainsKey(i.FollowUpClinic)) problems.Add($"{where}: unknown followUpClinic '{i.FollowUpClinic}'");
+            if (i.WardFollowUpClinic != "" && !Clinics.ContainsKey(i.WardFollowUpClinic)) problems.Add($"{where}: unknown wardFollowUpClinic '{i.WardFollowUpClinic}'");
             bool triageVisible = false;
             foreach (var (sym, chance) in i.Symptoms)
             {

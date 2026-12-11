@@ -126,7 +126,8 @@
     "category": "Reception",
     "kind": "other",
     "departments": [
-      "ae"
+      "ae",
+      "outpatients"
     ],
     "color": "#f59e0b",
     "grades": [
@@ -150,7 +151,8 @@
     "category": "Reception",
     "kind": "other",
     "departments": [
-      "ae"
+      "ae",
+      "outpatients"
     ],
     "color": "#d97706",
     "grades": [

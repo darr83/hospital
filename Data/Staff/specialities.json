@@ -1,265 +1,276 @@
 [
- {
-  "id": "emergency_medicine",
-  "name": "Emergency Medicine",
-  "kind": "doctor",
-  "departments": [
-   "ae"
-  ]
- },
- {
-  "id": "general_medicine",
-  "name": "General Medicine",
-  "kind": "doctor",
-  "departments": [
-   "inpatient"
-  ]
- },
- {
-  "id": "general_surgery",
-  "name": "General Surgery",
-  "kind": "doctor",
-  "departments": [
-   "surgery",
-   "day_surgery"
-  ]
- },
- {
-  "id": "anaesthetics",
-  "name": "Anaesthetics",
-  "kind": "doctor",
-  "departments": [
-   "surgery"
-  ]
- },
- {
-  "id": "intensive_care",
-  "name": "Intensive Care",
-  "kind": "doctor",
-  "departments": [
-   "surgery"
-  ]
- },
- {
-  "id": "cardiology",
-  "name": "Cardiology",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "neurology",
-  "name": "Neurology",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "respiratory_medicine",
-  "name": "Respiratory Medicine",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "orthopaedics",
-  "name": "Orthopaedics",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "ent",
-  "name": "ENT",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "gynaecology",
-  "name": "Gynaecology",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "obstetrics",
-  "name": "Obstetrics",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "paediatrics",
-  "name": "Paediatrics",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "gastroenterology",
-  "name": "Gastroenterology",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "oncology",
-  "name": "Oncology",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "psychiatry",
-  "name": "Psychiatry",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "radiology",
-  "name": "Radiology",
-  "kind": "doctor",
-  "departments": [
-   "radiology"
-  ]
- },
- {
-  "id": "pathology",
-  "name": "Pathology",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "neonatology",
-  "name": "Neonatology",
-  "kind": "doctor",
-  "departments": []
- },
- {
-  "id": "emergency_nursing",
-  "name": "Emergency Nursing",
-  "kind": "nurse",
-  "departments": [
-   "ae"
-  ]
- },
- {
-  "id": "general_ward_nursing",
-  "name": "General Ward Nursing",
-  "kind": "nurse",
-  "departments": [
-   "inpatient"
-  ]
- },
- {
-  "id": "surgical_nursing",
-  "name": "Surgical Nursing",
-  "kind": "nurse",
-  "departments": [
-   "inpatient",
-   "day_surgery"
-  ]
- },
- {
-  "id": "intensive_care_nursing",
-  "name": "Intensive Care Nursing",
-  "kind": "nurse",
-  "departments": [
-   "surgery"
-  ]
- },
- {
-  "id": "hdu_nursing",
-  "name": "HDU Nursing",
-  "kind": "nurse",
-  "departments": [
-   "surgery"
-  ]
- },
- {
-  "id": "cardiology_nursing",
-  "name": "Cardiology Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "neurology_nursing",
-  "name": "Neurology Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "respiratory_nursing",
-  "name": "Respiratory Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "orthopaedic_nursing",
-  "name": "Orthopaedic Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "ent_nursing",
-  "name": "ENT Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "gynaecology_nursing",
-  "name": "Gynaecology Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "maternity_nursing",
-  "name": "Maternity Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "paediatric_nursing",
-  "name": "Paediatric Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "oncology_nursing",
-  "name": "Oncology Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "mental_health_nursing",
-  "name": "Mental Health Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "recovery_nursing",
-  "name": "Recovery Nursing",
-  "kind": "nurse",
-  "departments": [
-   "surgery"
-  ]
- },
- {
-  "id": "theatre_nursing",
-  "name": "Theatre Nursing",
-  "kind": "nurse",
-  "departments": [
-   "surgery",
-   "day_surgery"
-  ]
- },
- {
-  "id": "neonatal_nursing",
-  "name": "Neonatal Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "endoscopy_nursing",
-  "name": "Endoscopy Nursing",
-  "kind": "nurse",
-  "departments": []
- },
- {
-  "id": "outpatient_nursing",
-  "name": "Outpatient Nursing",
-  "kind": "nurse",
-  "departments": []
- }
+  {
+    "id": "emergency_medicine",
+    "name": "Emergency Medicine",
+    "kind": "doctor",
+    "departments": [
+      "ae",
+      "outpatients"
+    ]
+  },
+  {
+    "id": "general_medicine",
+    "name": "General Medicine",
+    "kind": "doctor",
+    "departments": [
+      "inpatient",
+      "outpatients"
+    ]
+  },
+  {
+    "id": "general_surgery",
+    "name": "General Surgery",
+    "kind": "doctor",
+    "departments": [
+      "surgery",
+      "day_surgery",
+      "outpatients"
+    ]
+  },
+  {
+    "id": "anaesthetics",
+    "name": "Anaesthetics",
+    "kind": "doctor",
+    "departments": [
+      "surgery"
+    ]
+  },
+  {
+    "id": "intensive_care",
+    "name": "Intensive Care",
+    "kind": "doctor",
+    "departments": [
+      "surgery"
+    ]
+  },
+  {
+    "id": "cardiology",
+    "name": "Cardiology",
+    "kind": "doctor",
+    "departments": [
+      "outpatients"
+    ]
+  },
+  {
+    "id": "neurology",
+    "name": "Neurology",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "respiratory_medicine",
+    "name": "Respiratory Medicine",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "orthopaedics",
+    "name": "Orthopaedics",
+    "kind": "doctor",
+    "departments": [
+      "outpatients"
+    ]
+  },
+  {
+    "id": "ent",
+    "name": "ENT",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "gynaecology",
+    "name": "Gynaecology",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "obstetrics",
+    "name": "Obstetrics",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "paediatrics",
+    "name": "Paediatrics",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "gastroenterology",
+    "name": "Gastroenterology",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "oncology",
+    "name": "Oncology",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "psychiatry",
+    "name": "Psychiatry",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "radiology",
+    "name": "Radiology",
+    "kind": "doctor",
+    "departments": [
+      "radiology"
+    ]
+  },
+  {
+    "id": "pathology",
+    "name": "Pathology",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "neonatology",
+    "name": "Neonatology",
+    "kind": "doctor",
+    "departments": []
+  },
+  {
+    "id": "emergency_nursing",
+    "name": "Emergency Nursing",
+    "kind": "nurse",
+    "departments": [
+      "ae"
+    ]
+  },
+  {
+    "id": "general_ward_nursing",
+    "name": "General Ward Nursing",
+    "kind": "nurse",
+    "departments": [
+      "inpatient"
+    ]
+  },
+  {
+    "id": "surgical_nursing",
+    "name": "Surgical Nursing",
+    "kind": "nurse",
+    "departments": [
+      "inpatient",
+      "day_surgery"
+    ]
+  },
+  {
+    "id": "intensive_care_nursing",
+    "name": "Intensive Care Nursing",
+    "kind": "nurse",
+    "departments": [
+      "surgery"
+    ]
+  },
+  {
+    "id": "hdu_nursing",
+    "name": "HDU Nursing",
+    "kind": "nurse",
+    "departments": [
+      "surgery"
+    ]
+  },
+  {
+    "id": "cardiology_nursing",
+    "name": "Cardiology Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "neurology_nursing",
+    "name": "Neurology Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "respiratory_nursing",
+    "name": "Respiratory Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "orthopaedic_nursing",
+    "name": "Orthopaedic Nursing",
+    "kind": "nurse",
+    "departments": [
+      "outpatients"
+    ]
+  },
+  {
+    "id": "ent_nursing",
+    "name": "ENT Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "gynaecology_nursing",
+    "name": "Gynaecology Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "maternity_nursing",
+    "name": "Maternity Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "paediatric_nursing",
+    "name": "Paediatric Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "oncology_nursing",
+    "name": "Oncology Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "mental_health_nursing",
+    "name": "Mental Health Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "recovery_nursing",
+    "name": "Recovery Nursing",
+    "kind": "nurse",
+    "departments": [
+      "surgery"
+    ]
+  },
+  {
+    "id": "theatre_nursing",
+    "name": "Theatre Nursing",
+    "kind": "nurse",
+    "departments": [
+      "surgery",
+      "day_surgery"
+    ]
+  },
+  {
+    "id": "neonatal_nursing",
+    "name": "Neonatal Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "endoscopy_nursing",
+    "name": "Endoscopy Nursing",
+    "kind": "nurse",
+    "departments": []
+  },
+  {
+    "id": "outpatient_nursing",
+    "name": "Outpatient Nursing",
+    "kind": "nurse",
+    "departments": [
+      "outpatients"
+    ]
+  }
 ]

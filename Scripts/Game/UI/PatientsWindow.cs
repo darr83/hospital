@@ -166,7 +166,9 @@ public partial class PatientsWindow : GameWindow
 
         var sb = new System.Text.StringBuilder();
         sb.Append($"[font_size=18][b]{p.Name}[/b][/font_size]   {p.Age}, {p.Gender}{(p.IsBounceBack ? $"   [color={Ui.Hex(Ui.Warn)}]RETURN VISIT[/color]" : "")}\n");
-        if (p.Elective)
+        if (p.AppointmentId != 0)
+            sb.Append($"Outpatient appointment, arrived {Wait(now - p.ArrivedAt)} ago.\n");
+        else if (p.Elective)
             sb.Append($"Planned admission from the waiting list (GP referral), arrived {Wait(now - p.ArrivedAt)} ago.\n");
         else
         {
@@ -176,6 +178,13 @@ public partial class PatientsWindow : GameWindow
         sb.Append($"Now: [b]{AEFlowSystem.StateText(p.State)}[/b] ({_sim.LocationName(p)})\n");
         var conditionColor = p.Condition < 30 ? Ui.Bad : p.Condition < 60 ? Ui.Warn : Ui.Good;
         sb.Append($"Condition: {Ui.Bar(p.Condition / 100.0, conditionColor)} {p.Condition:F0}/100\n\n");
+        var clinic = _sim.Outpatients.PatientLines(p);
+        if (clinic.Count > 0)
+        {
+            sb.Append("[b]Clinic appointment[/b]\n");
+            foreach (var line in clinic) sb.Append(line + "\n");
+            sb.Append("\n");
+        }
         var op = _sim.Surgery.PatientLines(p);
         if (op.Count > 0)
         {

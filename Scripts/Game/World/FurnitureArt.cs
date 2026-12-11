@@ -82,6 +82,8 @@ public static class FurnitureArt
                 case "ventilator": Ventilator(p); break;
                 case "procedure_couch": Couch(p, h); p.R(-0.45f, 0.1f, 0.12f, 0.5f, 0.03f, H("#b0bec5")); break;
                 case "recliner": Recliner(p); break;
+                case "clinic_desk": Desk(p, w, h, true); Chair(p, 0.5f, h / 2 + 0.3f, 180, H("#2f6db3"), arms: false); break;
+                case "plaster_trolley": Trolley(p, 0.8f, 0.7f, H("#eceff1")); p.R(-0.25f, -0.2f, 0.5f, 0.14f, 0.05f, Colors.White); p.R(-0.25f, 0.0f, 0.5f, 0.14f, 0.05f, H("#bbdefb")); break;
                 default: Generic(p, def, w, h); break;
             }
             if (f.Quality == "advanced") p.C(-w / 2 + 0.12f, -h / 2 + 0.12f, 0.06f, H("#ffd54a"));

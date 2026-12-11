@@ -1,0 +1,49 @@
+[
+  {
+    "id": "clinic_desk",
+    "name": "Consultation Desk",
+    "category": "Desks",
+    "width": 2,
+    "height": 1,
+    "cost": 1100,
+    "maintenancePerDay": 1,
+    "tags": [
+      "clinic_desk"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 0,
+        "dy": -1,
+        "role": "staff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "role": "user"
+      }
+    ],
+    "color": "#8d9fb3",
+    "label": "Desk"
+  },
+  {
+    "id": "plaster_trolley",
+    "name": "Plaster Trolley",
+    "category": "Clinical",
+    "width": 1,
+    "height": 1,
+    "cost": 900,
+    "maintenancePerDay": 0.5,
+    "tags": [
+      "plaster"
+    ],
+    "accessOffsets": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "role": "staff"
+      }
+    ],
+    "color": "#eceff1",
+    "label": "Cast"
+  }
+]

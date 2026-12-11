@@ -357,6 +357,10 @@ public sealed class IllnessDefinition
     public double ReferralsPerDay { get; set; }
     /// <summary>Where an admitted patient goes first: "ward", "hdu" or "icu".</summary>
     public string AdmitLevel { get; set; } = "ward";
+    /// <summary>For illnesses normally sent home from A&amp;E: the chance the doctor still wants a clinic follow-up (FollowUpClinic).</summary>
+    public double FollowUpChance { get; set; }
+    /// <summary>Clinic that sees the patient after a ward stay, if any.</summary>
+    public string WardFollowUpClinic { get; set; } = "";
 }
 
 public sealed class SurgeryPlan
@@ -379,6 +383,50 @@ public sealed class ProcedureDefinition
     public double Tariff { get; set; }
     public double ComplicationRisk { get; set; }
     public List<string> Medicines { get; set; } = new();
+}
+
+/// <summary>A specialist outpatient clinic (Data/Outpatients/clinics.json).</summary>
+public sealed class ClinicDefinition
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>The room type the clinic runs in.</summary>
+    public string RoomId { get; set; } = "";
+    public string SpecialityId { get; set; } = "";
+    public int NewMinutes { get; set; } = 30;
+    public int FollowUpMinutes { get; set; } = 20;
+    /// <summary>Typical gap before a follow-up appointment, in days.</summary>
+    public int FollowUpDays { get; set; } = 14;
+    public double GpReferralsPerDay { get; set; }
+    public List<string> ReferralIllnesses { get; set; } = new();
+    public List<string> Reasons { get; set; } = new();
+    /// <summary>Outcome weights for a new patient: discharge, followUp, listForSurgery, refer.</summary>
+    public Dictionary<string, double> Outcomes { get; set; } = new();
+    public List<string> ReferTo { get; set; } = new();
+}
+
+/// <summary>Outpatient appointment tuning (Settings/outpatients.json).</summary>
+public sealed class OutpatientSettings
+{
+    /// <summary>Clinic sessions as [startHour, startMinute, endHour, endMinute].</summary>
+    public List<List<int>> Sessions { get; set; } = new() { new() { 9, 0, 12, 30 }, new() { 13, 30, 17, 0 } };
+    public int HorizonDays { get; set; } = 21;
+    public int ArriveEarlyMinutesMin { get; set; } = 10;
+    public int ArriveEarlyMinutesMax { get; set; } = 30;
+    public double DidNotAttendChance { get; set; } = 0.06;
+    public double LateArrivalChance { get; set; } = 0.1;
+    public int CheckInMinutes { get; set; } = 2;
+    public double NewTariff { get; set; } = 160;
+    public double FollowUpTariff { get; set; } = 95;
+    public Dictionary<string, double> UrgencyMix { get; set; } = new() { ["routine"] = 0.7, ["urgent"] = 0.22, ["very_urgent"] = 0.08 };
+    public Dictionary<string, double> TargetDays { get; set; } = new() { ["routine"] = 18, ["urgent"] = 7, ["very_urgent"] = 2 };
+    public Dictionary<string, int> EarliestDays { get; set; } = new() { ["routine"] = 3, ["urgent"] = 1, ["very_urgent"] = 0 };
+    public double FollowUpDischargeChance { get; set; } = 0.7;
+    public int ClinicCloseHour { get; set; } = 17;
+    public int ClinicCloseMinute { get; set; } = 45;
+    public int LongWaitMinutes { get; set; } = 45;
+    public int AeBookingMinutes { get; set; } = 4;
+    public double WardFollowUpChance { get; set; } = 0.6;
 }
 
 /// <summary>Theatres, recovery, day surgery and critical care tuning (Settings/surgery.json).</summary>

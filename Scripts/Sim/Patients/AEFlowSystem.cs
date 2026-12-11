@@ -930,6 +930,14 @@ public sealed class AEFlowSystem
             return;
         }
 
+        // A clinic follow-up: an A&E nurse books it in the clinic calendar before the patient goes home.
+        bool wantsClinic = diagnosed.FollowUpClinic != "" &&
+                           (diagnosed.Disposition == "follow_up" || (diagnosed.FollowUpChance > 0 && _sim.Rng.Chance(diagnosed.FollowUpChance)));
+        if (wantsClinic && _sim.Outpatients.StartAEBooking(p, diagnosed.FollowUpClinic))
+        {
+            Log(p, $"Needs a {_sim.Db.Clinics[diagnosed.FollowUpClinic].Name} appointment: a nurse is booking it");
+            return;
+        }
         if (diagnosed.Disposition == "follow_up")
         {
             _sim.State.FollowUps.Add(new FollowUpRequest { PatientName = p.Name, IllnessId = diagnosed.Id, ClinicId = diagnosed.FollowUpClinic, RequestedAt = Now });
@@ -991,6 +999,7 @@ public sealed class AEFlowSystem
         _sim.Inpatient.ReleaseReservation(p);
         _sim.Inpatient.EndBathroomTrip(p);
         _sim.Surgery.Release(p);
+        _sim.Outpatients.Release(p);
         p.TaskId = 0;
         ReleaseSpot(p);
         ReleaseBed(p);
@@ -1349,6 +1358,14 @@ public sealed class AEFlowSystem
         PatientState.ToWard => "Going up to the ward",
         PatientState.OnWard => "On the ward",
         PatientState.AwaitingTheatre => "Waiting for theatre",
+        PatientState.BookingFollowUp => "Follow-up being booked",
+        PatientState.OpArriving => "Arriving for an appointment",
+        PatientState.OpQueue => "Queueing at Outpatients Reception",
+        PatientState.OpCheckingIn => "Checking in",
+        PatientState.OpToWaiting => "Going to the waiting room",
+        PatientState.OpWaiting => "Waiting for their appointment",
+        PatientState.OpToClinic => "Going into clinic",
+        PatientState.OpConsulting => "In consultation",
         PatientState.ToAnaesthetic => "Going to the anaesthetic room",
         PatientState.Anaesthetic => "Being anaesthetised",
         PatientState.ToTheatre => "Going into theatre",

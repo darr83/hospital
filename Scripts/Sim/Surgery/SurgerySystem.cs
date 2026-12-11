@@ -589,8 +589,12 @@ public sealed class SurgerySystem
     private void Referrals()
     {
         var names = _sim.Db.Names;
+        // Once a General Surgery Clinic runs, GPs refer to it and the surgeons list patients from there instead.
+        var viaClinic = _sim.Db.Clinics.Values.Where(c => c.SpecialityId == "general_surgery" && _sim.Outpatients.ClinicOpen(c.Id))
+            .SelectMany(c => c.ReferralIllnesses).ToHashSet();
         foreach (var illness in _sim.Clinical.UnlockedElectives().OrderBy(i => i.Id))
         {
+            if (viaClinic.Contains(illness.Id)) continue;
             double expected = illness.ReferralsPerDay * _sim.Arrivals.DemandMultiplier;
             int n = (int)Math.Floor(expected) + (_sim.Rng.Chance(expected - Math.Floor(expected)) ? 1 : 0);
             for (int i = 0; i < n; i++)
@@ -612,6 +616,13 @@ public sealed class SurgerySystem
             double longest = St.WaitingList.Max(r => (Now - r.ReferredAt) / (double)SimulationClock.SecondsPerDay);
             if (longest > Cfg.WaitingListTargetDays) _sim.State.Reputation = Math.Max(0, _sim.State.Reputation - 0.5);
         }
+    }
+
+    /// <summary>Puts a patient on the planned-operation waiting list (from a surgical clinic).</summary>
+    public void AddToWaitingList(string name, int age, string gender, string illnessId, long referredAt)
+    {
+        St.WaitingList.Add(new ElectiveReferral { Id = _sim.State.AllocateId(), Name = name, Age = age, Gender = gender, IllnessId = illnessId, ReferredAt = referredAt });
+        _sim.State.Stats.Referrals++;
     }
 
     /// <summary>Minutes of planned operating each theatre or procedure room can offer today (its day team must exist).</summary>
