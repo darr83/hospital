@@ -73,9 +73,9 @@ public partial class ScreenshotHarness : Node
     }
 
     /// <summary>Clicks an on-screen button by its label with the real mouse.</summary>
-    private async Task Click(string text)
+    private async Task Click(string text, Node? root = null)
     {
-        var button = FindButton(GameRoot.I.Hud!, text);
+        var button = FindButton(root ?? GameRoot.I.Hud!, text);
         if (button == null) { GD.Print("input check: no button called ", text); return; }
         var centre = button.GetGlobalRect().GetCenter();
         await Mouse(centre, true);
@@ -973,5 +973,22 @@ public partial class ScreenshotHarness : Node
         await Shot("save_then_load");
         root.Menu.ShowPause();
         await Shot("pause_menu");
+
+        // ---- Phase 12: the save and load screens.
+        root.SaveGame("Screenshot test");   // second save of the same name: the first becomes the backup
+        GD.Print("phase12: saves ", string.Join(", ", SaveFiles.List().Select(x => $"{x.Name}{(x.HasBackup ? " (+backup)" : "")}{(x.ThumbPath != "" ? " (thumb)" : "")}")));
+        root.Menu.ShowLoadScreen();
+        await Frames(10);
+        await Shot("phase12_load_menu");
+        root.Sim!.RunMinutes(120);
+        root.Menu.ShowPause();
+        await Frames(6);
+        await Click("Quit to title", root.Menu);
+        await Frames(5);
+        await Shot("phase12_save_before_quitting");
+        await Frames(4);
+        await Click("Quit without saving", root.Menu);
+        await Frames(10);
+        await Shot("phase12_title_continue");
     }
 }

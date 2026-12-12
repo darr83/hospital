@@ -78,19 +78,46 @@ public partial class GameRoot : Node
 
     public (bool Ok, string Message) LoadGame(string path)
     {
-        var (state, message) = SaveFiles.Read(path);
+        var (state, message) = SaveFiles.Read(path, Db);
         if (state == null) return (false, message);
         StartSession(Simulation.FromState(Db, state));
-        Hud!.Alert("Game loaded", AlertLevel.Info);
+        Hud!.Alert($"Loaded {state.HospitalName}, {SimulationClock.FormatTime(state.TimeSeconds)}", AlertLevel.Info);
         return (true, message);
+    }
+
+    /// <summary>Game time of the last save or load, to warn before quitting with unsaved progress.</summary>
+    public long SavedAt { get; private set; }
+    public bool HasUnsavedProgress => Sim != null && Sim.State.TimeSeconds - SavedAt >= 60 * 60;
+
+    /// <summary>The last frame drawn without a menu over it, for save thumbnails.</summary>
+    private Image? _thumbnail;
+
+    /// <summary>Captures the screen as it is now (call before a menu covers it).</summary>
+    public void CaptureThumbnail()
+    {
+        var img = GetViewport().GetTexture().GetImage();
+        if (img == null || img.IsEmpty()) return;
+        img.Resize(352, 198, Image.Interpolation.Bilinear);
+        _thumbnail = img;
     }
 
     public (bool Ok, string Message) SaveGame(string name)
     {
         if (Sim == null) return (false, "No game is running");
-        var result = SaveFiles.Write(name, Sim.State);
+        if (!Menu.BlocksGame) CaptureThumbnail();
+        var result = SaveFiles.Write(name, Sim, _thumbnail);
+        if (result.Ok) SavedAt = Sim.State.TimeSeconds;
         Hud?.Alert(result.Message, result.Ok ? AlertLevel.Info : AlertLevel.Problem);
         return result;
+    }
+
+    private void Autosave(Simulation sim)
+    {
+        if (sim != Sim) return;
+        if (!Menu.BlocksGame) CaptureThumbnail();
+        var result = SaveFiles.Autosave(sim, _thumbnail);
+        if (result.Ok) SavedAt = sim.State.TimeSeconds;
+        else Hud?.Alert("Autosave failed: " + result.Message, AlertLevel.Problem);
     }
 
     public void StartSession(Simulation sim)
@@ -117,7 +144,9 @@ public partial class GameRoot : Node
         Camera.Position = focus * Tile;
         Camera.Zoom = Vector2.One;
 
-        sim.Events.Subscribe<DayRolledEvent>(_ => SaveFiles.Write(SaveFiles.AutosaveName, sim.State));
+        SavedAt = sim.State.TimeSeconds;
+        _thumbnail = null;
+        sim.Events.Subscribe<DayRolledEvent>(_ => Autosave(sim));
         Menu.HideAll();
     }
 

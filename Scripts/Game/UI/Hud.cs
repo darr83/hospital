@@ -441,7 +441,15 @@ public partial class Hud : CanvasLayer
                     map.QueueRedraw();
                 }
                 break;
-            case Key.F5: GameRoot.I.SaveGame("Quicksave"); break;
+            case Key.F5: GameRoot.I.SaveGame(SaveFiles.QuicksaveName); break;
+            case Key.F9:
+                if (SaveFiles.Exists(SaveFiles.QuicksaveName))
+                {
+                    var r = GameRoot.I.LoadGame(SaveFiles.PathFor(SaveFiles.QuicksaveName));
+                    if (!r.Ok) Alert(r.Message, AlertLevel.Problem);
+                }
+                else Alert("No quicksave yet. Press F5 to make one.", AlertLevel.Info);
+                break;
             case Key.Escape:
                 if (DialogOpen) CloseDialog();
                 else if (GameRoot.I.Tools is { Active: true } tools) { tools.Cancel(); CloseLeft(); }

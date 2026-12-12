@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 namespace BlueprintHospital.Game.UI;
@@ -29,11 +30,11 @@ public partial class MainMenu : CanvasLayer
         _root.Visible = false;
     }
 
-    private VBoxContainer Open(string title, string subtitle)
+    private VBoxContainer Open(string title, string subtitle, float width = 460)
     {
         _root.Visible = true;
         _panel?.QueueFree();
-        _panel = new PanelContainer { CustomMinimumSize = new Vector2(460, 0) };
+        _panel = new PanelContainer { CustomMinimumSize = new Vector2(width, 0) };
         _panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center, Control.LayoutPresetMode.Minsize);
         _panel.GrowHorizontal = Control.GrowDirection.Both;
         _panel.GrowVertical = Control.GrowDirection.Both;
@@ -66,7 +67,8 @@ public partial class MainMenu : CanvasLayer
     {
         var box = Open("Blueprint Hospital", "Build and run an NHS-style hospital, starting with A&E.");
         var saves = SaveFiles.List();
-        box.AddChild(Big("Continue", () => Load(saves[0].Path, ShowMain), saves.Count > 0));
+        box.AddChild(Big(saves.Count > 0 && saves[0].Summary is { } last ? $"Continue: {last.HospitalName}, {Sim.Core.SimulationClock.FormatTime(last.TimeSeconds)}" : "Continue",
+            () => Load(saves[0].Path, ShowMain), saves.Count > 0));
         box.AddChild(Big("New hospital", ShowNew));
         box.AddChild(Big("Load game", () => ShowLoad(ShowMain), saves.Count > 0));
         box.AddChild(Big("Quit", () => GetTree().Quit()));
@@ -74,17 +76,25 @@ public partial class MainMenu : CanvasLayer
 
     public void ShowPause()
     {
+        if (!_root.Visible) GameRoot.I.CaptureThumbnail();
         var box = Open("Paused", GameRoot.I.Sim?.State.HospitalName ?? "");
         box.AddChild(Big("Resume", HideAll));
         box.AddChild(Big("Save game", ShowSave));
         box.AddChild(Big("Load game", () => ShowLoad(ShowPause), SaveFiles.List().Count > 0));
         box.AddChild(Big("New hospital", ShowNew));
-        box.AddChild(Big("Quit to title", () =>
-        {
-            GameRoot.I.EndSession();
-            ShowMain();
-        }));
-        box.AddChild(Big("Quit to desktop", () => GetTree().Quit()));
+        box.AddChild(Big("Quit to title", () => ConfirmQuit(() => { GameRoot.I.EndSession(); ShowMain(); })));
+        box.AddChild(Big("Quit to desktop", () => ConfirmQuit(() => GetTree().Quit())));
+    }
+
+    /// <summary>Offers to save first when there is progress since the last save or autosave.</summary>
+    private void ConfirmQuit(Action quit)
+    {
+        if (!GameRoot.I.HasUnsavedProgress) { quit(); return; }
+        var sim = GameRoot.I.Sim!;
+        var box = Open("Save before quitting?", $"Progress since {Sim.Core.SimulationClock.FormatTime(GameRoot.I.SavedAt)} has not been saved.");
+        box.AddChild(Big("Save and quit", () => { if (GameRoot.I.SaveGame(sim.State.HospitalName).Ok) quit(); }));
+        box.AddChild(Big("Quit without saving", quit));
+        box.AddChild(Big("Cancel", ShowPause));
     }
 
     private void ShowNew()
@@ -98,36 +108,68 @@ public partial class MainMenu : CanvasLayer
 
     private void ShowSave()
     {
-        var box = Open("Save game", "Saving with an existing name replaces that save.");
+        var box = Open("Save game", "Saves are compressed and checked before they replace an older one; the previous version is kept as a backup.", 620);
         var name = new LineEdit { Text = GameRoot.I.Sim?.State.HospitalName ?? "Save", MaxLength = 40 };
         box.AddChild(name);
-        box.AddChild(Big("Save", () =>
+        box.AddChild(Big("Save", () => SaveAs(name.Text)));
+        var list = Ui.VBox(6);
+        foreach (var slot in SaveFiles.List().Where(x => !x.IsAutosave && !x.IsQuicksave))
         {
-            if (GameRoot.I.SaveGame(name.Text).Ok) HideAll();
-        }));
-        foreach (var slot in SaveFiles.List())
-        {
-            if (slot.Name == SaveFiles.AutosaveName) continue;
             var existing = slot;
-            box.AddChild(Ui.Button($"Replace \"{slot.Name}\"  ({slot.Summary})", () =>
-            {
-                if (GameRoot.I.SaveGame(existing.Name).Ok) HideAll();
-            }));
+            list.AddChild(Ui.Button($"Replace \"{slot.Name}\"\n{slot.Details}", () => SaveAs(existing.Name)));
         }
+        if (list.GetChildCount() > 0) box.AddChild(Ui.Scroll(list, 300));
         box.AddChild(Big("Back", ShowPause));
+    }
+
+    /// <summary>Saves, asking first when that would replace an existing save.</summary>
+    private void SaveAs(string name)
+    {
+        void Do() { if (GameRoot.I.SaveGame(name).Ok) HideAll(); else ShowSave(); }
+        if (!SaveFiles.Exists(name)) { Do(); return; }
+        var box = Open("Replace this save?", $"\"{SaveFiles.Sanitise(name)}\" already exists. Saving replaces it (the old one is kept as a backup).");
+        box.AddChild(Big("Replace", Do));
+        box.AddChild(Big("Cancel", ShowSave));
     }
 
     private void ShowLoad(Action back)
     {
-        var box = Open("Load game", "");
-        var list = Ui.VBox(6);
-        foreach (var slot in SaveFiles.List())
-        {
-            var s = slot;
-            list.AddChild(Ui.Button($"{slot.Name}\n{slot.Summary}", () => Load(s.Path, () => ShowLoad(back))));
-        }
-        box.AddChild(Ui.Scroll(list, 320));
+        var saves = SaveFiles.List();
+        var box = Open("Load game", saves.Count == 0 ? "No saves yet." : "Autosaves are made at midnight every game day (the last three are kept). F5 quicksaves and F9 quickloads.", 820);
+        var list = Ui.VBox(8);
+        foreach (var slot in saves) list.AddChild(SlotRow(slot, back));
+        box.AddChild(Ui.Scroll(list, 460));
         box.AddChild(Big("Back", back));
+    }
+
+    private Control SlotRow(SaveSlot slot, Action back)
+    {
+        var row = Ui.HBox(10);
+        var thumb = new TextureRect
+        {
+            CustomMinimumSize = new Vector2(176, 99), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered
+        };
+        if (slot.ThumbPath != "" && Image.LoadFromFile(slot.ThumbPath) is { } img && !img.IsEmpty())
+            thumb.Texture = ImageTexture.CreateFromImage(img);
+        row.AddChild(thumb);
+        var text = Ui.VBox(2);
+        text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        text.AddChild(Ui.Label(slot.Name, 17));
+        text.AddChild(Ui.Label(slot.Details, 13, Ui.Muted, wrap: true));
+        row.AddChild(text);
+        var buttons = Ui.VBox(4);
+        buttons.AddChild(Ui.Button("Load", () => Load(slot.Path, () => ShowLoad(back))));
+        if (slot.HasBackup)
+            buttons.AddChild(Ui.Button("Load backup", () => Load(slot.Path + ".bak", () => ShowLoad(back)), "The version saved before this one"));
+        buttons.AddChild(Ui.Button("Delete", () =>
+        {
+            var box = Open("Delete this save?", $"\"{slot.Name}\" and its backup will be deleted. This cannot be undone.");
+            box.AddChild(Big("Delete", () => { SaveFiles.Delete(slot.Name); ShowLoad(back); }));
+            box.AddChild(Big("Cancel", () => ShowLoad(back)));
+        }));
+        row.AddChild(buttons);
+        return row;
     }
 
     private void Load(string path, Action onFail)
@@ -137,4 +179,7 @@ public partial class MainMenu : CanvasLayer
         var box = Open("Could not load", result.Message);
         box.AddChild(Big("Back", onFail));
     }
+
+    /// <summary>The load screen, for the screenshot harness.</summary>
+    public void ShowLoadScreen() => ShowLoad(() => { if (GameRoot.I.Sim == null) ShowMain(); else ShowPause(); });
 }

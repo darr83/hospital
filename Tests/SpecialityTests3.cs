@@ -14,7 +14,7 @@ public static class SpecialityTests3
 {
     private static readonly string[] Depts = { "maternity", "paediatrics", "mental_health" };
 
-    private static Simulation Full(ulong seed)
+    internal static Simulation Full(ulong seed)
     {
         var sim = SpecialityTests2.Full(seed);
         foreach (var line in DemoHospital.BuildSpecialities3(sim)) Check.True(!line.Contains("FAILED"), line);
