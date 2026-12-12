@@ -9,14 +9,19 @@ using Godot;
 namespace BlueprintHospital.Game.World;
 
 /// <summary>
-/// The map is drawn by several nodes so the graphics card only handles what is on screen: one for the ground
-/// and floors, a grid of chunks each for furniture and for walls, and one for the tree canopies above people.
+/// The parts the map is made of. Ground, Grid and Canopy are drawn straight to the screen (they are cheap).
+/// Floor, Furniture and Walls are drawn off screen, one block of the plot at a time, into a picture which is
+/// then shown; TreeSheet paints the handful of tree pictures that every tree on the plot is stamped from.
 /// </summary>
-public enum MapLayer { Root, Ground, Furniture, Walls, Canopy }
+public enum MapLayer { Root, Ground, Grid, Floor, Furniture, Walls, Canopy, Vehicles, TreeSheet }
 
 public partial class MapRenderer
 {
     private const int ChunkTiles = 16;
+    /// <summary>Picture pixels per tile: twice the world's, so the map stays sharp when zoomed in.</summary>
+    private const int BakeDensity = 64;
+    /// <summary>How far beyond its walls a room can show (light), and the most tiles an item and its surroundings cover.</summary>
+    private const int RoomMargin = 3, ItemMargin = 8;
     private const float K = Surfaces.Density / (float)T;
     private const int Around = 40;
     private static readonly Color WallTop = new("#e9ebed");
@@ -26,21 +31,28 @@ public partial class MapRenderer
 
     private readonly MapLayer _layer;
     private readonly Vector2I _chunk;
-    private readonly List<MapRenderer> _parts = new();
     private bool _showGrid = true;
 
-    /// <summary>Whether the faint one-metre grid is drawn over the floors.</summary>
+    // Root only.
+    private readonly Dictionary<Vector2I, ulong> _signatures = new();
+    private readonly Dictionary<Vector2I, BakedChunk> _chunks = new();
+    private Baker _baker = null!;
+    private MapRenderer _grid = null!, _canopy = null!, _vehicles = null!;
+    private bool _stale = true;
+    private bool _far;
+
+    /// <summary>True while parts of the map are still being painted (straight after loading or a big change).</summary>
+    public bool Busy => _stale || _baker.Busy;
+
+    /// <summary>Whether the faint one-metre grid is drawn over the ground and floors.</summary>
     public bool ShowGrid
     {
         get => _showGrid;
         set
         {
             _showGrid = value;
-            foreach (var part in _parts)
-            {
-                part._showGrid = value;
-                if (part._layer == MapLayer.Ground) part.QueueRedraw();
-            }
+            _grid.Visible = value;
+            _stale = true;
         }
     }
 
@@ -48,36 +60,150 @@ public partial class MapRenderer
     {
         _layer = layer;
         _chunk = chunk;
-        ZIndex = layer switch { MapLayer.Ground => 0, MapLayer.Furniture => 1, MapLayer.Walls => 2, _ => 6 };
+        ZIndex = layer is MapLayer.Canopy or MapLayer.Vehicles ? 6 : 0;
+        if (layer == MapLayer.Canopy)
+        {
+            // The tree pictures were painted off screen, so their colours are already multiplied by their transparency.
+            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha };
+        }
     }
 
     private void BuildParts()
     {
-        if (_layer != MapLayer.Root) return;
-        var s = _sim.Db.Settings;
-        void Add(MapLayer layer, int cx, int cy)
-        {
-            var part = new MapRenderer(_sim, layer, new Vector2I(cx, cy)) { Name = $"{layer}_{cx}_{cy}" };
-            _parts.Add(part);
-            AddChild(part);
-        }
-        Add(MapLayer.Ground, 0, 0);
-        for (int cy = 0; cy * ChunkTiles < s.MapHeight; cy++)
-        for (int cx = 0; cx * ChunkTiles < s.MapWidth; cx++)
-        {
-            Add(MapLayer.Furniture, cx, cy);
-            Add(MapLayer.Walls, cx, cy);
-        }
-        Add(MapLayer.Canopy, 0, 0);
+        AddChild(new MapRenderer(_sim, MapLayer.Ground, Vector2I.Zero) { Name = "Ground" });
+        _grid = new MapRenderer(_sim, MapLayer.Grid, Vector2I.Zero) { Name = "Grid" };
+        AddChild(_grid);
+        _canopy = new MapRenderer(_sim, MapLayer.Canopy, Vector2I.Zero) { Name = "Canopy" };
+        AddChild(_canopy);
+        _vehicles = new MapRenderer(_sim, MapLayer.Vehicles, Vector2I.Zero) { Name = "Vehicles" };
+        AddChild(_vehicles);
         AddChild(new DoorLayer(_sim, this));
+        _baker = new Baker { Name = "Baker" };
+        AddChild(_baker);
+        if (_treeAtlas == null)
+            _baker.Request("trees", new Vector2I(TreeCell * 4, TreeCell * 4), new Transform2D(0, Vector2.One * TreeScale, 0, Vector2.Zero),
+                () => new Node2D[] { new MapRenderer(_sim, MapLayer.TreeSheet, Vector2I.Zero) },
+                texture => { _treeAtlas = texture; _canopy.QueueRedraw(); }, () => -1f);
     }
 
-    /// <summary>Whether this chunk draws the thing whose top-left tile is (x, y).</summary>
-    private bool Owns(int x, int y)
+    public override void _Process(double delta)
     {
-        var s = _sim.Db.Settings;
-        return Math.Clamp(x, 0, s.MapWidth - 1) / ChunkTiles == _chunk.X && Math.Clamp(y, 0, s.MapHeight - 1) / ChunkTiles == _chunk.Y;
+        if (_layer != MapLayer.Root) return;
+        bool far = GameRoot.I.Camera.Zoom.X < 0.8f;
+        if (far != _far)
+        {
+            _far = far;
+            foreach (var chunk in _chunks.Values) chunk.Distant(far);
+        }
+        if (!_stale) return;
+        _stale = false;
+        _canopy.QueueRedraw();
+        _vehicles.QueueRedraw();
+        Rescan();
     }
+
+    // ---------------------------------------------------------------- blocks of the map kept as pictures
+
+    private static ulong Mix(ulong h, long v) => (h ^ (ulong)v) * 1099511628211UL;
+
+    /// <summary>
+    /// Works out, for every block of the plot, a fingerprint of everything its picture shows. Blocks whose
+    /// fingerprint has changed are painted again; the rest keep the picture they have.
+    /// </summary>
+    private void Rescan()
+    {
+        var grid = _sim.Grid;
+        var labels = SignLabels();
+        var doors = new Dictionary<int, long>();
+        foreach (var room in _sim.State.Rooms)
+            doors[room.Id] = SignDoor(room) is { } d ? d.Edge.X * 4096L + d.Edge.Y * 2 + (d.Edge.Dir == EdgeDir.Horizontal ? 1 : 0) : -1;
+
+        for (int cy = 0; cy * ChunkTiles < grid.Height; cy++)
+        for (int cx = 0; cx * ChunkTiles < grid.Width; cx++)
+        {
+            var c = new Vector2I(cx, cy);
+            int x0 = cx * ChunkTiles, y0 = cy * ChunkTiles;
+            ulong h = 1469598103934665603UL;
+            bool content = false;
+            for (int y = Math.Max(0, y0 - RoomMargin); y <= Math.Min(grid.Height, y0 + ChunkTiles + RoomMargin); y++)
+            for (int x = Math.Max(0, x0 - RoomMargin); x <= Math.Min(grid.Width, x0 + ChunkTiles + RoomMargin); x++)
+            {
+                int id = grid.RoomIdAt(x, y);
+                bool slab = grid.InBounds(x, y) && grid.FoundationAt[grid.Index(x, y)];
+                var across = new EdgePos(x, y, EdgeDir.Horizontal);
+                var down = new EdgePos(x, y, EdgeDir.Vertical);
+                int bits = (slab ? 1 : 0) | (grid.HasWall(across) ? 2 : 0) | (grid.HasDoor(across) ? 4 : 0) | (grid.HasWall(down) ? 8 : 0) | (grid.HasDoor(down) ? 16 : 0);
+                h = Mix(h, id * 32L + bits);
+                if ((id != 0 || slab) && x >= x0 - 1 && x <= x0 + ChunkTiles && y >= y0 - 1 && y <= y0 + ChunkTiles) content = true;
+            }
+            foreach (var room in _sim.State.Rooms)
+            {
+                if (!Near(c, room.X, room.Y, room.W, room.H, RoomMargin)) continue;
+                h = Mix(h, room.Id);
+                h = Mix(h, room.X * 1000003L + room.Y * 10007L + room.W * 101L + room.H);
+                h = Mix(h, (int)room.Status);
+                h = Mix(h, room.DefId.GetHashCode());
+                h = Mix(h, labels.GetValueOrDefault(room.Id, "").GetHashCode());
+                h = Mix(h, doors.GetValueOrDefault(room.Id, -1));
+            }
+            foreach (var f in _sim.State.Furniture)
+            {
+                if (!Near(c, f.X - 2, f.Y - 2, ItemMargin, ItemMargin, 0)) continue;
+                h = Mix(h, f.Id);
+                h = Mix(h, f.X * 100003L + f.Y * 8L + (f.Rotation & 3));
+                h = Mix(h, f.DefId.GetHashCode());
+            }
+            h = Mix(h, _showGrid ? 1 : 0);
+            if (!content) h = 0;
+            if (_signatures.GetValueOrDefault(c) == h) continue;
+            _signatures[c] = h;
+            if (!content)
+            {
+                _baker.Cancel(c);
+                if (_chunks.Remove(c, out var old)) old.QueueFree();
+                continue;
+            }
+            float scale = BakeDensity / (float)T;
+            var view = new Transform2D(0, Vector2.One * scale, 0, -new Vector2(x0, y0) * T * scale);
+            var centre = new Vector2(x0 + ChunkTiles / 2f, y0 + ChunkTiles / 2f) * T;
+            _baker.Request(c, Vector2I.One * ChunkTiles * BakeDensity, view,
+                () => new Node2D[]
+                {
+                    new MapRenderer(_sim, MapLayer.Floor, c) { _showGrid = _showGrid },
+                    new MapRenderer(_sim, MapLayer.Furniture, c),
+                    new MapRenderer(_sim, MapLayer.Walls, c)
+                },
+                texture => ShowChunk(c, texture),
+                () => centre.DistanceSquaredTo(GameRoot.I.Camera.Position));
+        }
+    }
+
+    private void ShowChunk(Vector2I c, ImageTexture texture)
+    {
+        if (_signatures.GetValueOrDefault(c) == 0) return;
+        if (!_chunks.TryGetValue(c, out var node))
+        {
+            node = new BakedChunk(new Rect2(c.X * ChunkTiles * T, c.Y * ChunkTiles * T, ChunkTiles * T, ChunkTiles * T)) { Name = $"Block_{c.X}_{c.Y}" };
+            _chunks[c] = node;
+            AddChild(node);
+            node.Distant(_far);
+        }
+        node.Show(texture);
+    }
+
+    /// <summary>Whether a rectangle of tiles comes within margin tiles of the given block.</summary>
+    private static bool Near(Vector2I chunk, int x, int y, int w, int h, int margin)
+    {
+        int x0 = chunk.X * ChunkTiles - margin, y0 = chunk.Y * ChunkTiles - margin;
+        int x1 = (chunk.X + 1) * ChunkTiles + margin, y1 = (chunk.Y + 1) * ChunkTiles + margin;
+        return x < x1 && x + w > x0 && y < y1 && y + h > y0;
+    }
+
+    /// <summary>Whether this block's picture includes the item whose top-left tile is (x, y).</summary>
+    private bool Owns(int x, int y) => Near(_chunk, x - 2, y - 2, ItemMargin, ItemMargin, 0);
+
+    /// <summary>Whether this block's picture includes any of the room (or what it casts margin tiles beyond its walls).</summary>
+    private bool OwnsRoom(Room room, int margin) => Near(_chunk, room.X, room.Y, room.W, room.H, margin);
 
     /// <summary>Fills a rectangle with a surface texture, aligned to the world so neighbouring areas join up.</summary>
     private void Tiled(string kind, Color colour, Rect2 rect) =>
@@ -96,20 +222,27 @@ public partial class MapRenderer
         var all = new Rect2(-T * Around, -T * Around, (w + 2 * Around) * T, (h + 2 * Around) * T);
         Tiled("grass", new Color("#7fa463"), all);
         DrawRoad(all, w, h, s.RoadRows);
-        DrawFoundations();
-        foreach (var room in _sim.State.Rooms) DrawFloor(room);
-        foreach (var room in _sim.State.Rooms) DrawLights(room);
-        foreach (var room in _sim.State.Rooms) DrawDaylight(room);
-
-        if (_showGrid)
-        {
-            var line = new Color(0, 0, 0, 0.04f);
-            for (int x = 0; x <= w; x++) DrawLine(new Vector2(x * T, 0), new Vector2(x * T, h * T), line, 1);
-            for (int y = 0; y <= h; y++) DrawLine(new Vector2(0, y * T), new Vector2(w * T, y * T), line, 1);
-        }
         var area = _sim.Validation.BuildableArea;
         DrawRect(new Rect2(area.X * T, area.Y * T, area.W * T, area.H * T), new Color(1, 1, 1, 0.22f), false, 2);
         DrawEntranceSign(h - s.RoadRows);
+    }
+
+    /// <summary>One block's foundations, floors, lighting and daylight, in that order so light falls across every floor.</summary>
+    private void DrawFloors()
+    {
+        DrawFoundations();
+        foreach (var room in _sim.State.Rooms) if (OwnsRoom(room, RoomMargin)) DrawFloor(room);
+        foreach (var room in _sim.State.Rooms) if (OwnsRoom(room, RoomMargin)) DrawLights(room);
+        foreach (var room in _sim.State.Rooms) if (OwnsRoom(room, RoomMargin)) DrawDaylight(room);
+        int x0 = _chunk.X * ChunkTiles, y0 = _chunk.Y * ChunkTiles;
+        if (_showGrid) DrawGridLines(x0, y0, Math.Min(_sim.Grid.Width, x0 + ChunkTiles), Math.Min(_sim.Grid.Height, y0 + ChunkTiles));
+    }
+
+    private void DrawGridLines(int x0, int y0, int x1, int y1)
+    {
+        var line = new Color(0, 0, 0, 0.04f);
+        for (int x = x0; x <= x1; x++) DrawLine(new Vector2(x * T, y0 * T), new Vector2(x * T, y1 * T), line, 1);
+        for (int y = y0; y <= y1; y++) DrawLine(new Vector2(x0 * T, y * T), new Vector2(x1 * T, y * T), line, 1);
     }
 
     /// <summary>The public road along the bottom of the plot, where patients, staff and ambulances arrive.</summary>
@@ -181,12 +314,14 @@ public partial class MapRenderer
     {
         var grid = _sim.Grid;
         var paving = new Color("#cbc6bd");
-        for (int y = 0; y < grid.Height; y++)
+        int fx0 = Math.Max(0, _chunk.X * ChunkTiles - 1), fy0 = Math.Max(0, _chunk.Y * ChunkTiles - 1);
+        int fx1 = Math.Min(grid.Width, (_chunk.X + 1) * ChunkTiles + 1), fy1 = Math.Min(grid.Height, (_chunk.Y + 1) * ChunkTiles + 1);
+        for (int y = fy0; y < fy1; y++)
         {
             int runStart = -1;
-            for (int x = 0; x <= grid.Width; x++)
+            for (int x = fx0; x <= fx1; x++)
             {
-                bool on = x < grid.Width && grid.FoundationAt[grid.Index(x, y)];
+                bool on = x < fx1 && grid.FoundationAt[grid.Index(x, y)];
                 if (on && runStart < 0) runStart = x;
                 if (!on && runStart >= 0)
                 {
@@ -199,8 +334,8 @@ public partial class MapRenderer
         var lip = new Color(1, 1, 1, 0.45f);
         var shade = new Color(0, 0, 0, 0.16f);
         var clear = new Color(0, 0, 0, 0);
-        for (int y = 0; y < grid.Height; y++)
-        for (int x = 0; x < grid.Width; x++)
+        for (int y = fy0; y < fy1; y++)
+        for (int x = fx0; x < fx1; x++)
         {
             if (!grid.FoundationAt[grid.Index(x, y)]) continue;
             bool Bare(int nx, int ny) => !grid.InBounds(nx, ny) || !grid.FoundationAt[grid.Index(nx, ny)];
@@ -350,12 +485,42 @@ public partial class MapRenderer
             if (y + r > roadY - 1.2f && y - r < h + 2.2f) continue;
             if (Math.Abs(x - entrance.X) < 4 + r && y > roadY - 30) continue;
             if (!ClearOfBuildings(grid, x, y, r + (shrub ? 1.5f : 3f))) continue;
-            DrawTree(x, y, r, (int)(Hash(gx, gy, 6) % 10), gx * 31 + gy, shrub);
+            if (_treeAtlas == null) continue;
+            // Every tree is stamped from one of a few painted pictures, sized to suit.
+            int kind = (int)(Hash(gx, gy, 6) % 10);
+            int row = shrub ? 0 : kind == 0 ? 1 : kind < 4 ? 2 : 3, col = (int)(Hash(gx, gy, 15) % 4);
+            DrawTextureRectRegion(_treeAtlas, new Rect2((x - TreeLead * r) * T, (y - TreeLead * r) * T, TreeSpan * r * T, TreeSpan * r * T),
+                new Rect2(col * TreeCell, row * TreeCell, TreeCell, TreeCell));
         }
+    }
+
+    /// <summary>An ambulance stands in each bay, drawn over the people getting in and out of it.</summary>
+    private void DrawVehicles()
+    {
         _p.Reset();
-        // An ambulance stands in each bay, drawn over the people getting in and out of it.
         foreach (var f in _sim.State.Furniture)
             if (f.DefId == "ambulance_parking") FurnitureRenderer.Ambulance(_p, _sim.Db.Furniture[f.DefId], f);
+        _p.Reset();
+    }
+
+    // Tree pictures: four kinds (shrub, copper beech, lime, oak) by four shapes, each painted for a tree of
+    // radius TreeRadius tiles. A picture spans TreeSpan radii, starting TreeLead radii up and left of the trunk,
+    // which leaves room for the shadow that falls down and to the right.
+    private const int TreeCell = 512;
+    private const float TreeRadius = 1.6f, TreeSpan = 3.2f, TreeLead = 1.27f;
+    private const float TreeScale = TreeCell / (TreeSpan * TreeRadius * T);
+    private static ImageTexture? _treeAtlas;
+
+    private void DrawTreeSheet()
+    {
+        _p.Reset();
+        for (int row = 0; row < 4; row++)
+        for (int col = 0; col < 4; col++)
+        {
+            float x = (col * TreeSpan + TreeLead) * TreeRadius, y = (row * TreeSpan + TreeLead) * TreeRadius;
+            int kind = row == 1 ? 0 : row == 2 ? 2 : 6;
+            DrawTree(x, y, TreeRadius, kind, 37 + row * 11 + col * 5, row == 0);
+        }
         _p.Reset();
     }
 
@@ -420,9 +585,10 @@ public partial class MapRenderer
     {
         if (_layer != MapLayer.Walls) return;
         var grid = _sim.Grid;
-        int x0 = _chunk.X * ChunkTiles, y0 = _chunk.Y * ChunkTiles;
-        int x1 = x0 + ChunkTiles >= grid.Width ? grid.Width + 1 : x0 + ChunkTiles;
-        int y1 = y0 + ChunkTiles >= grid.Height ? grid.Height + 1 : y0 + ChunkTiles;
+        // One tile beyond the block each way, so walls, shadows and door frames on its border are whole.
+        int x0 = Math.Max(0, _chunk.X * ChunkTiles - 1), y0 = Math.Max(0, _chunk.Y * ChunkTiles - 1);
+        int x1 = Math.Min(grid.Width + 1, (_chunk.X + 1) * ChunkTiles + 1);
+        int y1 = Math.Min(grid.Height + 1, (_chunk.Y + 1) * ChunkTiles + 1);
         var runs = new List<WallRun>();
         var windows = new List<(EdgePos Edge, int Out)>();
         var doors = new List<EdgePos>();

@@ -23,9 +23,11 @@ public partial class ScreenshotHarness : Node
     private readonly bool _mockup;
 
     private readonly bool _art;
+    private readonly bool _perf;
 
-    public ScreenshotHarness(string folder, bool mockup = false, bool art = false)
+    public ScreenshotHarness(string folder, bool mockup = false, bool art = false, bool perf = false)
     {
+        _perf = perf;
         _folder = folder;
         _mockup = mockup;
         _art = art;
@@ -38,9 +40,17 @@ public partial class ScreenshotHarness : Node
         for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
-    private async Task Shot(string name)
+    /// <summary>Waits until the map has finished painting itself, so a picture never catches it half done.</summary>
+    private async Task Settle()
     {
         await Frames(4);
+        for (int i = 0; i < 600 && GameRoot.I.Map is { Busy: true }; i++) await Frames(1);
+        await Frames(2);
+    }
+
+    private async Task Shot(string name)
+    {
+        await Settle();
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         System.IO.Directory.CreateDirectory(_folder);
         string path = System.IO.Path.Combine(_folder, $"{++_count:00}_{name}.png");
@@ -90,7 +100,8 @@ public partial class ScreenshotHarness : Node
     {
         try
         {
-            if (_art) await ArtTour();
+            if (_perf) await PerfRun();
+            else if (_art) await ArtTour();
             else if (_mockup) await Mockup();
             else await Scenario();
         }
@@ -107,21 +118,8 @@ public partial class ScreenshotHarness : Node
     /// </summary>
     private async Task ArtTour()
     {
+        var sim = await FullDemo();
         var root = GameRoot.I;
-        await Frames();
-        root.StartSession(Simulation.NewGame(root.Db, 2026, "St Blueprint's Hospital"));
-        var sim = root.Sim!;
-        sim.SpeedIndex = 0;
-        DemoHospital.Build(sim); DemoHospital.Staff(sim);
-        DemoHospital.BuildShared(sim); DemoHospital.StaffShared(sim);
-        DemoHospital.BuildDiagnostics(sim); DemoHospital.StaffDiagnostics(sim);
-        DemoHospital.BuildInpatient(sim); DemoHospital.StaffInpatient(sim);
-        DemoHospital.BuildSurgery(sim); DemoHospital.StaffSurgery(sim);
-        DemoHospital.BuildDaySurgery(sim); DemoHospital.StaffDaySurgery(sim);
-        DemoHospital.BuildOutpatients(sim); DemoHospital.StaffOutpatients(sim);
-        DemoHospital.BuildSpecialities(sim); DemoHospital.StaffSpecialities(sim);
-        DemoHospital.BuildSpecialities2(sim); DemoHospital.StaffSpecialities2(sim);
-        DemoHospital.BuildSpecialities3(sim); DemoHospital.StaffSpecialities3(sim);
         sim.RunMinutes(5 * 60);
         root.Hud!.Visible = false;
         await Frames(20);
@@ -165,6 +163,86 @@ public partial class ScreenshotHarness : Node
     }
 
     /// <summary>Two representative screens for comparing interface styles.</summary>
+
+    /// <summary>
+    /// Speed check: builds the whole demo hospital and times scrolling, zooming and layout changes.
+    /// Started with "-- --perf=FOLDER"; the timings are printed to the log.
+    /// </summary>
+    private async Task PerfRun()
+    {
+        var sim = await FullDemo();
+        var root = GameRoot.I;
+        sim.RunMinutes(5 * 60);
+        sim.SpeedIndex = 1;
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        await Settle();
+        GD.Print($"perf: map painted in {started.Elapsed.TotalMilliseconds:0} ms");
+        await Frames(30);
+        GD.Print($"perf: rooms {sim.State.Rooms.Count} furniture {sim.State.Furniture.Count} patients {sim.State.Patients.Count} staff {sim.State.Staff.Count(s => s.OnSite)}");
+
+        async Task<(double Avg, double Max)> Measure(int frames, Action<int> each)
+        {
+            double total = 0, max = 0;
+            for (int i = 0; i < frames; i++)
+            {
+                each(i);
+                ulong t0 = Time.GetTicksUsec();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                double ms = (Time.GetTicksUsec() - t0) / 1000.0;
+                total += ms;
+                max = Math.Max(max, ms);
+            }
+            return (total / frames, max);
+        }
+        void Report(string what, (double Avg, double Max) t) => GD.Print($"perf: {what}: avg {t.Avg:0.0} ms, worst {t.Max:0.0} ms, script {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0.0} ms, draw calls {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)}, primitives {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)}, objects {Performance.GetMonitor(Performance.Monitor.RenderTotalObjectsInFrame)}");
+
+        foreach (float zoom in new[] { 1f, 0.42f })
+        {
+            root.Camera.Zoom = new Vector2(zoom, zoom);
+            root.Camera.CentreOn(60, 110);
+            await Frames(10);
+            Report($"still, zoom {zoom}", await Measure(60, _ => { }));
+            Report($"panning, zoom {zoom}", await Measure(90, i => root.Camera.CentreOn(60 + i * 0.4f, 110 - i * 0.15f)));
+        }
+        root.Camera.Zoom = Vector2.One;
+        root.Camera.CentreOn(78, 110);
+        await Frames(10);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        sim.RebuildLayout();
+        GD.Print($"perf: layout rebuild in the simulation: {watch.Elapsed.TotalMilliseconds:0.0} ms");
+        Report("frames after a layout change", await Measure(4, _ => { }));
+        Report("layout change every frame", await Measure(20, _ => sim.RebuildLayout()));
+        var item = sim.State.Furniture[0];
+        item.Rotation = (item.Rotation + 1) & 3;
+        sim.RebuildLayout();
+        Report("frames after turning one item", await Measure(6, _ => { }));
+        root.Camera.Zoom = new Vector2(0.42f, 0.42f);
+        await Shot("perf_whole");
+        root.Camera.Zoom = new Vector2(3, 3);
+        await Shot("perf_close");
+        await Shot("perf_view");
+    }
+
+    private async Task<Simulation> FullDemo()
+    {
+        var root = GameRoot.I;
+        await Frames();
+        root.StartSession(Simulation.NewGame(root.Db, 2026, "St Blueprint's Hospital"));
+        var sim = root.Sim!;
+        sim.SpeedIndex = 0;
+        DemoHospital.Build(sim); DemoHospital.Staff(sim);
+        DemoHospital.BuildShared(sim); DemoHospital.StaffShared(sim);
+        DemoHospital.BuildDiagnostics(sim); DemoHospital.StaffDiagnostics(sim);
+        DemoHospital.BuildInpatient(sim); DemoHospital.StaffInpatient(sim);
+        DemoHospital.BuildSurgery(sim); DemoHospital.StaffSurgery(sim);
+        DemoHospital.BuildDaySurgery(sim); DemoHospital.StaffDaySurgery(sim);
+        DemoHospital.BuildOutpatients(sim); DemoHospital.StaffOutpatients(sim);
+        DemoHospital.BuildSpecialities(sim); DemoHospital.StaffSpecialities(sim);
+        DemoHospital.BuildSpecialities2(sim); DemoHospital.StaffSpecialities2(sim);
+        DemoHospital.BuildSpecialities3(sim); DemoHospital.StaffSpecialities3(sim);
+        return sim;
+    }
+
     private async Task Mockup()
     {
         var root = GameRoot.I;
