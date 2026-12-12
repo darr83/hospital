@@ -1,0 +1,189 @@
+[
+  {
+    "id": "appendicectomy",
+    "name": "Appendicectomy",
+    "room": "theatre",
+    "minutes": 60,
+    "anaesthetic": "general",
+    "tariff": 3800,
+    "complicationRisk": 0.06,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "general_surgery"
+  },
+  {
+    "id": "laparotomy",
+    "name": "Laparotomy",
+    "room": "theatre",
+    "minutes": 120,
+    "anaesthetic": "general",
+    "tariff": 7500,
+    "complicationRisk": 0.15,
+    "medicines": [
+      "propofol",
+      "morphine",
+      "iv_antibiotic"
+    ],
+    "specialityId": "general_surgery"
+  },
+  {
+    "id": "lap_cholecystectomy",
+    "name": "Laparoscopic cholecystectomy",
+    "room": "theatre",
+    "minutes": 75,
+    "anaesthetic": "general",
+    "tariff": 4200,
+    "complicationRisk": 0.05,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "general_surgery"
+  },
+  {
+    "id": "hernia_repair",
+    "name": "Inguinal hernia repair",
+    "room": "theatre",
+    "minutes": 50,
+    "anaesthetic": "general",
+    "tariff": 2400,
+    "complicationRisk": 0.03,
+    "medicines": [
+      "propofol",
+      "codeine"
+    ],
+    "specialityId": "general_surgery"
+  },
+  {
+    "id": "carpal_tunnel_release",
+    "name": "Carpal tunnel release",
+    "room": "procedure_room",
+    "minutes": 20,
+    "anaesthetic": "local",
+    "tariff": 1100,
+    "complicationRisk": 0.01,
+    "medicines": [
+      "local_anaesthetic"
+    ],
+    "specialityId": "general_surgery"
+  },
+  {
+    "id": "skin_lesion_excision",
+    "name": "Skin lesion excision",
+    "room": "procedure_room",
+    "minutes": 15,
+    "anaesthetic": "local",
+    "tariff": 650,
+    "complicationRisk": 0.01,
+    "medicines": [
+      "local_anaesthetic"
+    ],
+    "specialityId": "general_surgery"
+  },
+  {
+    "id": "primary_pci",
+    "name": "Primary PCI (stent)",
+    "room": "cath_lab",
+    "minutes": 50,
+    "anaesthetic": "local",
+    "tariff": 5200,
+    "complicationRisk": 0.04,
+    "medicines": [
+      "clopidogrel",
+      "enoxaparin",
+      "local_anaesthetic"
+    ],
+    "specialityId": "cardiology",
+    "wardDaysFactor": 0.6
+  },
+  {
+    "id": "hip_hemiarthroplasty",
+    "name": "Hip hemiarthroplasty",
+    "room": "theatre",
+    "minutes": 90,
+    "anaesthetic": "general",
+    "tariff": 6800,
+    "complicationRisk": 0.08,
+    "medicines": [
+      "propofol",
+      "morphine",
+      "enoxaparin"
+    ],
+    "specialityId": "orthopaedics"
+  },
+  {
+    "id": "tonsillectomy",
+    "name": "Tonsillectomy",
+    "room": "theatre",
+    "minutes": 45,
+    "anaesthetic": "general",
+    "tariff": 2100,
+    "complicationRisk": 0.04,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "ent"
+  },
+  {
+    "id": "laparoscopic_salpingectomy",
+    "name": "Laparoscopic salpingectomy",
+    "room": "theatre",
+    "minutes": 60,
+    "anaesthetic": "general",
+    "tariff": 3500,
+    "complicationRisk": 0.05,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "gynaecology"
+  },
+  {
+    "id": "hysterectomy",
+    "name": "Hysterectomy",
+    "room": "theatre",
+    "minutes": 120,
+    "anaesthetic": "general",
+    "tariff": 5200,
+    "complicationRisk": 0.06,
+    "medicines": [
+      "propofol",
+      "morphine"
+    ],
+    "specialityId": "gynaecology"
+  },
+  {
+    "id": "emergency_endoscopy",
+    "name": "Emergency endoscopy",
+    "room": "endoscopy",
+    "minutes": 40,
+    "anaesthetic": "local",
+    "tariff": 1800,
+    "complicationRisk": 0.04,
+    "medicines": [
+      "omeprazole"
+    ],
+    "specialityId": "gastroenterology",
+    "wardDaysFactor": 0.7,
+    "maxWaitMinutes": 360
+  },
+  {
+    "id": "caesarean_section",
+    "name": "Emergency caesarean section",
+    "room": "theatre",
+    "minutes": 50,
+    "anaesthetic": "general",
+    "tariff": 4800,
+    "complicationRisk": 0.04,
+    "medicines": [
+      "propofol",
+      "morphine",
+      "oxytocin"
+    ],
+    "specialityId": "obstetrics",
+    "wardDaysFactor": 2
+  }
+]

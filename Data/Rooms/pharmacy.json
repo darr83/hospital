@@ -1,0 +1,144 @@
+[
+ {
+  "id": "pharm_dispensary",
+  "name": "Pharmacy Dispensary",
+  "description": "Prepares medicine orders for the wards and A&E and keeps the hospital's stock. Porters deliver what it prepares.",
+  "departmentId": "pharmacy",
+  "function": "pharmacy",
+  "minWidth": 4,
+  "minHeight": 4,
+  "baseCost": 8000,
+  "costPerTile": 450,
+  "color": "#c8e6c9",
+  "floor": "vinyl",
+  "floorColor": "#e3efe6",
+  "accent": "#0e8a6b",
+  "signName": "Pharmacy",
+  "requiredFurniture": [
+   {
+    "tag": "dispensing_bench",
+    "count": 1,
+    "label": "Dispensing bench"
+   },
+   {
+    "tag": "medicine_shelves",
+    "count": 2,
+    "label": "Medicine shelving"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "dispensing_bench",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "medicine_shelves",
+    "count": 3,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "sample_fridge",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Pharmacist",
+    "count": 1,
+    "stationTag": "dispensing_bench",
+    "anyOf": [
+     {
+      "roleId": "pharmacist"
+     }
+    ]
+   },
+   {
+    "label": "Pharmacy technician",
+    "count": 1,
+    "stationTag": "dispensing_bench",
+    "anyOf": [
+     {
+      "roleId": "pharmacy_technician"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ },
+ {
+  "id": "pharm_counter",
+  "name": "Outpatient Pharmacy",
+  "description": "Patients going home collect their prescriptions here instead of waiting in A&E for a pack.",
+  "departmentId": "pharmacy",
+  "function": "pharmacy_counter",
+  "minWidth": 4,
+  "minHeight": 4,
+  "baseCost": 5000,
+  "costPerTile": 420,
+  "color": "#dcedc8",
+  "floor": "lobby",
+  "floorColor": "#e4e8e0",
+  "accent": "#0e8a6b",
+  "signName": "Pharmacy Collection",
+  "requiredFurniture": [
+   {
+    "tag": "collection_counter",
+    "count": 1,
+    "label": "Collection counter"
+   },
+   {
+    "tag": "seat",
+    "count": 2,
+    "label": "Seats"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "collection_counter",
+    "count": 1,
+    "place": "door_far"
+   },
+   {
+    "furnitureId": "waiting_chair",
+    "count": 2,
+    "place": "wall",
+    "perTiles": 5,
+    "max": 10
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "tracksCleanliness": true,
+  "stationedStaff": [
+   {
+    "label": "Pharmacy assistant",
+    "count": 1,
+    "stationTag": "collection_counter",
+    "anyOf": [
+     {
+      "roleId": "pharmacy_assistant"
+     },
+     {
+      "roleId": "pharmacy_technician"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ }
+]

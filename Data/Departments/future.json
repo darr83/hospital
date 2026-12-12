@@ -1,0 +1,866 @@
+[
+  {
+    "id": "radiology",
+    "name": "Radiology",
+    "description": "Diagnostic imaging: X-ray, CT, MRI and ultrasound, with radiologists to report the images.",
+    "stage": 3,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "rad_xray"
+      ]
+    ],
+    "optionalRooms": [
+      "rad_ct",
+      "rad_mri",
+      "rad_ultrasound",
+      "rad_reporting"
+    ],
+    "requiredStaff": [],
+    "equipment": [
+      "xray_machine",
+      "ct_scanner",
+      "mri_scanner",
+      "ultrasound_machine"
+    ],
+    "operatingCostPerDay": 0,
+    "patientTypes": [
+      "Referred from A&E"
+    ],
+    "illnesses": [
+      "fractured_ankle",
+      "fractured_wrist",
+      "pneumonia",
+      "stroke",
+      "kidney_stone"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "ae"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "shared",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 150
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 55
+      }
+    ]
+  },
+  {
+    "id": "pharmacy",
+    "name": "Pharmacy",
+    "description": "Prepares medicines for A&E and the wards (porters deliver them) and gives patients their take-home prescriptions. Cheaper than A&E's emergency drug cupboard.",
+    "stage": 3,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "pharm_dispensary"
+      ]
+    ],
+    "optionalRooms": [
+      "pharm_counter"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [],
+    "treatments": [],
+    "dependencies": [
+      "ae"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "shared",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 150
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 400000
+      }
+    ]
+  },
+  {
+    "id": "inpatient",
+    "name": "Inpatient Wards",
+    "description": "General wards and side rooms, so patients can be admitted from A&E, recover over a few days and go home.",
+    "stage": 4,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "ward_general"
+      ]
+    ],
+    "optionalRooms": [
+      "ward_side_room",
+      "ward_bathroom"
+    ],
+    "requiredStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "general_ward_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "general_medicine"
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [
+      "Admitted from A&E"
+    ],
+    "illnesses": [],
+    "treatments": [],
+    "dependencies": [
+      "radiology",
+      "pharmacy"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "radiology",
+        "value": 0
+      },
+      {
+        "type": "departmentOperational",
+        "target": "pharmacy",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 400
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "surgery",
+    "name": "Surgery and Critical Care",
+    "description": "Operating theatres with anaesthetic and recovery rooms for emergency surgery, plus ICU and HDU for the sickest patients.",
+    "stage": 5,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "surg_theatre"
+      ],
+      [
+        "surg_anaesthetic"
+      ],
+      [
+        "surg_recovery"
+      ]
+    ],
+    "optionalRooms": [
+      "icu_bay",
+      "icu_side_room",
+      "hdu_bay",
+      "hdu_side_room"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [
+      "Emergency surgery from A&E",
+      "Critically ill patients"
+    ],
+    "illnesses": [
+      "bowel_obstruction",
+      "cholecystitis",
+      "sepsis"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "inpatient",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 800
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 65
+      }
+    ]
+  },
+  {
+    "id": "day_surgery",
+    "name": "Day Surgery",
+    "description": "Planned operations for patients referred by their GP: a waiting list, a daily theatre list, small procedures under local anaesthetic, and home the same day.",
+    "stage": 6,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "ds_unit"
+      ],
+      [
+        "ds_procedure"
+      ]
+    ],
+    "optionalRooms": [
+      "ds_discharge"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [
+      "Planned operations referred by GPs"
+    ],
+    "illnesses": [
+      "inguinal_hernia",
+      "gallstones",
+      "carpal_tunnel",
+      "skin_lesion"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "surgery"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "surgery",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1000
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "outpatients",
+    "name": "Outpatients",
+    "description": "Outpatients Reception and Waiting Room plus specialist clinics. GP referrals fill the clinic calendars; A&E nurses, wards and surgeons book follow-ups.",
+    "stage": 7,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "op_reception"
+      ],
+      [
+        "op_waiting"
+      ]
+    ],
+    "optionalRooms": [
+      "clinic_general_medical",
+      "clinic_cardiac",
+      "clinic_fracture",
+      "clinic_surgical",
+      "clinic_ed_followup"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [
+      "GP referrals",
+      "A&E follow-ups",
+      "Ward follow-ups",
+      "Specialist referrals"
+    ],
+    "illnesses": [],
+    "treatments": [],
+    "dependencies": [
+      "inpatient"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "inpatient",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 600
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "maternity",
+    "name": "Maternity",
+    "description": "Labour and birth: Maternity Assessment Unit, delivery rooms, emergency caesareans, a postnatal ward with a cot beside every mum, a neonatal unit with incubators, and the antenatal clinic.",
+    "stage": 8,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "mat_delivery"
+      ],
+      [
+        "mat_postnatal"
+      ]
+    ],
+    "optionalRooms": [
+      "mat_assessment",
+      "mat_nicu",
+      "mat_antenatal",
+      "mat_scan"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "labour"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "surgery"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "surgery",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 70
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 80
+      }
+    ]
+  },
+  {
+    "id": "paediatrics",
+    "name": "Paediatrics",
+    "description": "Children's services: children now come to A&E, and are admitted to the Children's Ward. The Children's Clinic sees GP referrals.",
+    "stage": 9,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "paed_ward"
+      ]
+    ],
+    "optionalRooms": [
+      "paed_clinic"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "bronchiolitis",
+      "croup",
+      "febrile_convulsion"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "maternity",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 72
+      }
+    ]
+  },
+  {
+    "id": "cardiology",
+    "name": "Cardiology",
+    "description": "Heart care: ECG room, a catheter lab for heart attacks (primary PCI) and a heart ward. The Cardiac Clinic is in Outpatients.",
+    "stage": 10,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "card_ecg_room"
+      ]
+    ],
+    "optionalRooms": [
+      "card_cath_lab",
+      "card_heart_ward"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "atrial_fibrillation"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1200
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "neurology",
+    "name": "Neurology",
+    "description": "Neurology clinic, EEG and nerve testing for seizures, headaches and nerve problems.",
+    "stage": 10,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "neuro_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "neuro_eeg",
+      "neuro_nerve"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "seizure"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1200
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "respiratory",
+    "name": "Respiratory",
+    "description": "Chest clinic, lung function lab, overnight sleep studies and a nebuliser area.",
+    "stage": 10,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "resp_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "resp_lung_lab",
+      "resp_sleep",
+      "resp_nebuliser"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "copd_exacerbation"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1200
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "orthopaedics",
+    "name": "Orthopaedics",
+    "description": "Hip fracture surgery, an orthopaedic ward, plaster room and physiotherapy. The Fracture Clinic is in Outpatients.",
+    "stage": 10,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "ortho_ward"
+      ]
+    ],
+    "optionalRooms": [
+      "ortho_plaster",
+      "ortho_physio"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "fractured_hip"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "patientsTreated",
+        "target": "",
+        "value": 1200
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 60
+      }
+    ]
+  },
+  {
+    "id": "mental_health",
+    "name": "Mental Health",
+    "description": "Mental health: a calm Mental Health Ward with a psychologist, and a clinic. A&E sees psychosis, depression and panic attacks.",
+    "stage": 12,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "mh_ward"
+      ]
+    ],
+    "optionalRooms": [
+      "mh_clinic"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "acute_psychosis",
+      "severe_depression",
+      "panic_attack"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "outpatients",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      }
+    ]
+  },
+  {
+    "id": "mortuary",
+    "name": "Mortuary",
+    "description": "Respectful storage for patients who have died: refrigerated units, paperwork by a mortuary technician, and collection by the funeral director.",
+    "stage": 13,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "mortuary_storage"
+      ]
+    ],
+    "optionalRooms": [],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [],
+    "treatments": [],
+    "dependencies": [
+      "inpatient"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "inpatient",
+        "value": 0
+      },
+      {
+        "type": "rooms",
+        "target": "",
+        "value": 40
+      },
+      {
+        "type": "staff",
+        "target": "",
+        "value": 80
+      }
+    ]
+  },
+  {
+    "id": "ent",
+    "name": "ENT",
+    "description": "Ear, nose and throat: ENT clinic, audiology booth, tonsillectomies in theatre, nosebleeds and tonsillitis from A&E.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "ent_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "ent_audiology"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "epistaxis",
+      "tonsillitis"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients",
+      "surgery"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
+      }
+    ]
+  },
+  {
+    "id": "gynaecology",
+    "name": "Gynaecology",
+    "description": "Women's health: gynaecology clinic, colposcopy, a gynaecology ward, hysterectomies and emergency surgery for ectopic pregnancy.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "gynae_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "gynae_colposcopy",
+      "gynae_ward"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "ectopic_pregnancy"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients",
+      "surgery"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
+      }
+    ]
+  },
+  {
+    "id": "gastroenterology",
+    "name": "Gastroenterology",
+    "description": "Digestive system: gastro clinic and an endoscopy room for gastroscopies, colonoscopies and emergency endoscopy for bleeding ulcers.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "gastro_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "gastro_endoscopy"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "upper_gi_bleed",
+      "inflammatory_bowel_disease"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
+      }
+    ]
+  },
+  {
+    "id": "oncology",
+    "name": "Oncology",
+    "description": "Cancer care: oncology clinic and a chemotherapy day unit. Patients come back for a cycle every few weeks.",
+    "stage": 11,
+    "unlockedAtStart": false,
+    "requiredRooms": [
+      [
+        "onc_clinic"
+      ]
+    ],
+    "optionalRooms": [
+      "onc_chemo"
+    ],
+    "requiredStaff": [],
+    "equipment": [],
+    "operatingCostPerDay": 0,
+    "patientTypes": [],
+    "illnesses": [
+      "neutropenic_sepsis"
+    ],
+    "treatments": [],
+    "dependencies": [
+      "inpatient",
+      "outpatients",
+      "pharmacy"
+    ],
+    "unlockMilestones": [
+      {
+        "type": "departmentOperational",
+        "target": "cardiology",
+        "value": 0
+      },
+      {
+        "type": "reputation",
+        "target": "",
+        "value": 75
+      },
+      {
+        "type": "balance",
+        "target": "",
+        "value": 1500000
+      }
+    ]
+  }
+]

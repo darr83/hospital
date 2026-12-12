@@ -1,0 +1,26 @@
+{
+  "obsEveryHours": 4,
+  "obsMinutes": 6,
+  "doseEveryHours": 6,
+  "doseMinutes": 4,
+  "wardRoundStartHour": 9,
+  "wardRoundEndHour": 13,
+  "wardRoundMinutes": 8,
+  "reviewMinutes": 15,
+  "escalateBelowCondition": 35,
+  "severityDays": {
+    "mild": 0.7,
+    "moderate": 1.0,
+    "severe": 1.4
+  },
+  "admissionTariff": 900,
+  "bedDayTariff": 420,
+  "bedWaitAlertHours": 4,
+  "bedWaitTransferHours": 12,
+  "bathroomEveryHoursMin": 4,
+  "bathroomEveryHoursMax": 8,
+  "toiletMinutes": 6,
+  "showerMinutes": 14,
+  "noBathroomSatisfactionPenalty": 2,
+  "cupboardMarkup": 3.0
+}

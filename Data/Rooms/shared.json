@@ -1,0 +1,460 @@
+[
+ {
+  "id": "shared_staff_room",
+  "name": "Staff Room",
+  "description": "Where staff from every department take their breaks. Better rest and better morale than a corner of the nurses' room.",
+  "departmentId": "shared",
+  "function": "staff_room",
+  "minWidth": 4,
+  "minHeight": 3,
+  "baseCost": 1500,
+  "costPerTile": 380,
+  "color": "#d7ccc8",
+  "floor": "carpet",
+  "floorColor": "#7d8a9a",
+  "accent": "#5b6b80",
+  "signName": "Staff Room",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "rest_seat",
+    "count": 1,
+    "label": "Sofa"
+   },
+   {
+    "tag": "kitchenette",
+    "count": 1,
+    "label": "Kitchenette"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "kitchenette",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "sofa",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "coffee_table",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "water_cooler",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "lockers",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ },
+ {
+  "id": "shared_toilet_male",
+  "name": "Male Toilet",
+  "description": "Toilets for patients, visitors and staff. They get dirty with use and need cleaners.",
+  "departmentId": "shared",
+  "function": "toilet",
+  "minWidth": 2,
+  "minHeight": 2,
+  "baseCost": 1200,
+  "costPerTile": 450,
+  "color": "#cfd8dc",
+  "floor": "tile",
+  "floorColor": "#dfe6ea",
+  "accent": "#6b7785",
+  "signName": "Men",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "toilet",
+    "count": 1,
+    "label": "Toilet"
+   },
+   {
+    "tag": "handwash",
+    "count": 1,
+    "label": "Hand basin"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "toilet",
+    "count": 1,
+    "place": "wall",
+    "perTiles": 4,
+    "max": 6
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ],
+  "maxArea": 24
+ },
+ {
+  "id": "shared_toilet_female",
+  "name": "Female Toilet",
+  "description": "Toilets for patients, visitors and staff. They get dirty with use and need cleaners.",
+  "departmentId": "shared",
+  "function": "toilet",
+  "minWidth": 2,
+  "minHeight": 2,
+  "baseCost": 1200,
+  "costPerTile": 450,
+  "color": "#cfd8dc",
+  "floor": "tile",
+  "floorColor": "#dfe6ea",
+  "accent": "#6b7785",
+  "signName": "Women",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "toilet",
+    "count": 1,
+    "label": "Toilet"
+   },
+   {
+    "tag": "handwash",
+    "count": 1,
+    "label": "Hand basin"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "toilet",
+    "count": 1,
+    "place": "wall",
+    "perTiles": 4,
+    "max": 6
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ],
+  "maxArea": 24
+ },
+ {
+  "id": "shared_toilet_accessible",
+  "name": "Accessible Toilet",
+  "description": "A single accessible toilet with room to turn a wheelchair.",
+  "departmentId": "shared",
+  "function": "toilet",
+  "minWidth": 2,
+  "minHeight": 3,
+  "baseCost": 1400,
+  "costPerTile": 450,
+  "color": "#cfd8dc",
+  "floor": "tile",
+  "floorColor": "#dfe6ea",
+  "accent": "#6b7785",
+  "signName": "WC",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "toilet",
+    "count": 1,
+    "label": "Toilet"
+   },
+   {
+    "tag": "handwash",
+    "count": 1,
+    "label": "Hand basin"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "toilet",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ],
+  "maxArea": 9
+ },
+ {
+  "id": "shared_cafe",
+  "name": "Café",
+  "description": "Sells drinks and snacks to waiting patients and visitors during the day. Brings in a little income and cheers people up.",
+  "departmentId": "shared",
+  "function": "cafe",
+  "minWidth": 5,
+  "minHeight": 4,
+  "baseCost": 4000,
+  "costPerTile": 420,
+  "color": "#ffe0b2",
+  "floor": "wood",
+  "floorColor": "#c79c6e",
+  "accent": "#c26a1b",
+  "signName": "Café",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "cafe_counter",
+    "count": 1,
+    "label": "Counter"
+   },
+   {
+    "tag": "cafe_seat",
+    "count": 2,
+    "label": "Tables"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "cafe_counter",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "cafe_table",
+    "count": 2,
+    "place": "center",
+    "perTiles": 6,
+    "max": 12
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Catering assistant",
+    "count": 1,
+    "stationTag": "cafe_counter",
+    "anyOf": [
+     {
+      "roleId": "catering_staff"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ },
+ {
+  "id": "shared_waiting_area",
+  "name": "Waiting Area",
+  "description": "Extra seating shared by every department. A&E patients use it when their own waiting room is full.",
+  "departmentId": "shared",
+  "function": "waiting",
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 800,
+  "costPerTile": 360,
+  "color": "#bbdefb",
+  "floor": "wood",
+  "floorColor": "#cdb08a",
+  "accent": "#005eb8",
+  "signName": "Waiting Area",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "seat",
+    "count": 4,
+    "label": "Seats"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "waiting_chair",
+    "count": 2,
+    "place": "wall",
+    "perTiles": 3,
+    "max": 60
+   },
+   {
+    "furnitureId": "vending_machine",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ]
+ },
+ {
+  "id": "shared_hr_office",
+  "name": "HR Office",
+  "description": "Human resources: staff records, recruitment help, wellbeing and pay. Improves morale and fatigue, and handles pay rises better.",
+  "departmentId": "shared",
+  "function": "hr",
+  "minWidth": 4,
+  "minHeight": 3,
+  "baseCost": 3000,
+  "costPerTile": 400,
+  "color": "#e1bee7",
+  "floor": "carpet",
+  "floorColor": "#8b8fa3",
+  "accent": "#7b4fb0",
+  "signName": "HR",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "office_desk",
+    "count": 2,
+    "label": "Desks and computers"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "office_desk",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "filing_cabinet",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "HR manager",
+    "count": 1,
+    "stationTag": "office_desk",
+    "anyOf": [
+     {
+      "roleId": "hr_manager"
+     }
+    ]
+   },
+   {
+    "label": "HR officer",
+    "count": 1,
+    "stationTag": "office_desk",
+    "anyOf": [
+     {
+      "roleId": "hr_officer"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ },
+ {
+  "id": "shared_finance_office",
+  "name": "Finance Office",
+  "description": "Unlocks detailed accounts: department profit and loss, revenue and staff cost breakdowns, a forecast and advice.",
+  "departmentId": "shared",
+  "function": "finance",
+  "minWidth": 4,
+  "minHeight": 3,
+  "baseCost": 3000,
+  "costPerTile": 400,
+  "color": "#c8e6c9",
+  "floor": "carpet",
+  "floorColor": "#8b8fa3",
+  "accent": "#2f7d4f",
+  "signName": "Finance",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "office_desk",
+    "count": 2,
+    "label": "Desks and computers"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "office_desk",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "filing_cabinet",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Finance manager",
+    "count": 1,
+    "stationTag": "office_desk",
+    "anyOf": [
+     {
+      "roleId": "finance_manager"
+     }
+    ]
+   },
+   {
+    "label": "Finance officer",
+    "count": 1,
+    "stationTag": "office_desk",
+    "anyOf": [
+     {
+      "roleId": "finance_officer"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ }
+]

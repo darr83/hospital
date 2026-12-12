@@ -1,0 +1,2471 @@
+[
+  {
+    "id": "card_ecg_room",
+    "name": "ECG Room",
+    "description": "A cardiac physiologist records 12-lead ECGs and heart tracings for clinic patients.",
+    "departmentId": "cardiology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 2500,
+    "costPerTile": 450,
+    "color": "#f6e3e3",
+    "floor": "vinyl",
+    "floorColor": "#f6e3e3",
+    "accent": "#c62828",
+    "signName": "ECG",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ecg_machine",
+        "count": 1,
+        "label": "ECG machine"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "ecg_machine",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Cardiac physiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "cardiac_physiologist"
+          }
+        ],
+        "stationTag": "ecg_machine"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "card_cath_lab",
+    "name": "Catheter Lab",
+    "description": "Heart attack patients have their blocked artery opened (primary PCI) by a cardiologist under X-ray. Runs day and night.",
+    "departmentId": "cardiology",
+    "function": "cath_lab",
+    "minWidth": 5,
+    "minHeight": 5,
+    "baseCost": 40000,
+    "costPerTile": 1100,
+    "color": "#f6e3e3",
+    "floor": "vinyl",
+    "floorColor": "#f6e3e3",
+    "accent": "#c62828",
+    "signName": "Cath Lab",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "cath_table",
+        "count": 1,
+        "label": "Catheter table"
+      },
+      {
+        "tag": "c_arm",
+        "count": 1,
+        "label": "X-ray C-arm"
+      },
+      {
+        "tag": "patient_monitor",
+        "count": 1,
+        "label": "Patient monitor"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "cath_table",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "c_arm",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "patient_monitor",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Interventional cardiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "cardiology"
+          }
+        ],
+        "stationTag": "cath_table"
+      },
+      {
+        "label": "Cardiac physiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "cardiac_physiologist"
+          }
+        ],
+        "stationTag": "patient_monitor"
+      }
+    ]
+  },
+  {
+    "id": "card_heart_ward",
+    "name": "Heart Ward",
+    "description": "Cardiology ward for heart attacks, angina and rhythm problems. Cardiology nurses and a cardiologist look after it.",
+    "departmentId": "cardiology",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#f6e3e3",
+    "floor": "vinyl",
+    "floorColor": "#f6e3e3",
+    "accent": "#c62828",
+    "signName": "Heart Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "cardiology_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "cardiology"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "neuro_clinic",
+    "name": "Neurology Clinic",
+    "description": "A neurologist sees patients with seizures, headaches, numbness and weakness.",
+    "departmentId": "neurology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#ece3f3",
+    "floor": "vinyl",
+    "floorColor": "#ece3f3",
+    "accent": "#6a1b9a",
+    "signName": "Neurology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Neurologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "neurology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "neuro_eeg",
+    "name": "EEG Room",
+    "description": "Brain wave recordings for patients with seizures, done by a neurophysiology technician.",
+    "departmentId": "neurology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 4000,
+    "costPerTile": 520,
+    "color": "#ece3f3",
+    "floor": "vinyl",
+    "floorColor": "#ece3f3",
+    "accent": "#6a1b9a",
+    "signName": "EEG",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "eeg_machine",
+        "count": 1,
+        "label": "EEG machine"
+      },
+      {
+        "tag": "recliner",
+        "count": 1,
+        "label": "Recliner"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "recliner",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "eeg_machine",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Neurophysiology technician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "neurophysiology_technician"
+          }
+        ],
+        "stationTag": "eeg_machine"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "neuro_nerve",
+    "name": "Nerve Testing Room",
+    "description": "Nerve conduction studies for numbness and weakness, such as carpal tunnel.",
+    "departmentId": "neurology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 500,
+    "color": "#ece3f3",
+    "floor": "vinyl",
+    "floorColor": "#ece3f3",
+    "accent": "#6a1b9a",
+    "signName": "Nerve Tests",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "emg_machine",
+        "count": 1,
+        "label": "Nerve conduction machine"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "emg_machine",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Neurophysiology technician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "neurophysiology_technician"
+          }
+        ],
+        "stationTag": "emg_machine"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "resp_clinic",
+    "name": "Respiratory Clinic",
+    "description": "A chest physician sees asthma, COPD and sleep problems.",
+    "departmentId": "respiratory",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#e0f1ee",
+    "floor": "vinyl",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Respiratory",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Chest physician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "respiratory_medicine"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "resp_lung_lab",
+    "name": "Lung Function Lab",
+    "description": "Spirometry and lung volume tests in a sealed body box, run by a respiratory physiologist.",
+    "departmentId": "respiratory",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 4500,
+    "costPerTile": 520,
+    "color": "#e0f1ee",
+    "floor": "vinyl",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Lung Function",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "body_box",
+        "count": 1,
+        "label": "Lung function booth"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "body_box",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Respiratory physiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "respiratory_physiologist"
+          }
+        ],
+        "stationTag": "body_box"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "resp_sleep",
+    "name": "Sleep Study Room",
+    "description": "Patients sleep here overnight wired to monitors to look for sleep apnoea. A night respiratory physiologist sets them up.",
+    "departmentId": "respiratory",
+    "function": "sleep_study",
+    "minWidth": 3,
+    "minHeight": 4,
+    "baseCost": 5000,
+    "costPerTile": 540,
+    "color": "#e0f1ee",
+    "floor": "carpet",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Sleep Study",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "sleep_bed",
+        "count": 1,
+        "label": "Monitored bed"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "sleep_bed",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Respiratory physiologist (nights)",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "respiratory_physiologist"
+          }
+        ],
+        "stationTag": "sleep_bed"
+      }
+    ],
+    "shifts": [
+      "night"
+    ]
+  },
+  {
+    "id": "resp_nebuliser",
+    "name": "Nebuliser Treatment Area",
+    "description": "Reclining chairs where a respiratory nurse gives nebulisers to clinic patients.",
+    "departmentId": "respiratory",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 2500,
+    "costPerTile": 420,
+    "color": "#e0f1ee",
+    "floor": "vinyl",
+    "floorColor": "#e0f1ee",
+    "accent": "#00897b",
+    "signName": "Nebulisers",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "nebuliser_chair",
+        "count": 1,
+        "label": "Nebuliser chairs"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "nebuliser_chair",
+        "count": 2,
+        "perTiles": 4,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "oxygen_supply",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Respiratory nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "respiratory_nursing"
+          }
+        ],
+        "stationTag": "nebuliser_chair"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "ortho_ward",
+    "name": "Orthopaedic Ward",
+    "description": "Ward for hip fractures and other bone operations. Physiotherapists get patients moving again.",
+    "departmentId": "orthopaedics",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#f8ebdc",
+    "floor": "vinyl",
+    "floorColor": "#f8ebdc",
+    "accent": "#ef6c00",
+    "signName": "Ortho Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "orthopaedic_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "orthopaedics"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ortho_plaster",
+    "name": "Plaster Room",
+    "description": "Plaster technicians check and change casts for fracture clinic patients.",
+    "departmentId": "orthopaedics",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 2500,
+    "costPerTile": 420,
+    "color": "#f8ebdc",
+    "floor": "vinyl",
+    "floorColor": "#f8ebdc",
+    "accent": "#ef6c00",
+    "signName": "Plaster Room",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "plaster",
+        "count": 1,
+        "label": "Plaster trolley"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "plaster_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Plaster nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "orthopaedic_nursing"
+          },
+          {
+            "roleId": "nurse",
+            "specialityId": "outpatient_nursing"
+          }
+        ],
+        "stationTag": "plaster"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "ortho_physio",
+    "name": "Physio Area",
+    "description": "Physiotherapists run rehabilitation appointments here and visit the orthopaedic ward.",
+    "departmentId": "orthopaedics",
+    "function": "clinic",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 3000,
+    "costPerTile": 420,
+    "color": "#f8ebdc",
+    "floor": "wood",
+    "floorColor": "#f8ebdc",
+    "accent": "#ef6c00",
+    "signName": "Physio",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Desk"
+      },
+      {
+        "tag": "parallel_bars",
+        "count": 1,
+        "label": "Parallel bars"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "parallel_bars",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "physio_plinth",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Physiotherapist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "physiotherapist"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "mortuary_storage",
+    "name": "Mortuary",
+    "description": "Refrigerated storage for patients who have died, until the funeral director collects them. A mortuary technician completes the paperwork.",
+    "departmentId": "mortuary",
+    "function": "mortuary",
+    "minWidth": 4,
+    "minHeight": 3,
+    "baseCost": 6000,
+    "costPerTile": 500,
+    "color": "#e3e7ea",
+    "floor": "vinyl",
+    "floorColor": "#e3e7ea",
+    "accent": "#546e7a",
+    "signName": "Mortuary",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "body_store",
+        "count": 1,
+        "label": "Body storage unit"
+      },
+      {
+        "tag": "office_desk",
+        "count": 1,
+        "label": "Desk for paperwork"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "body_fridge",
+        "count": 1,
+        "perTiles": 6,
+        "max": 4,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "office_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Mortuary technician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "mortuary_technician"
+          }
+        ],
+        "stationTag": "office_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "ent_clinic",
+    "name": "ENT Clinic",
+    "description": "An ENT surgeon sees patients with ear, nose and throat problems: hearing loss, tonsillitis and nosebleeds.",
+    "departmentId": "ent",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#e3f2fd",
+    "floor": "vinyl",
+    "floorColor": "#e3f2fd",
+    "accent": "#1565c0",
+    "signName": "ENT",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "ENT surgeon",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "ent"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "ent_audiology",
+    "name": "Audiology Booth",
+    "description": "A soundproof booth where an audiologist tests hearing for the ENT clinic.",
+    "departmentId": "ent",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3000,
+    "costPerTile": 460,
+    "color": "#e3f2fd",
+    "floor": "vinyl",
+    "floorColor": "#e3f2fd",
+    "accent": "#1565c0",
+    "signName": "Audiology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "audiometry_booth",
+        "count": 1,
+        "label": "Sound booth"
+      },
+      {
+        "tag": "audiometer",
+        "count": 1,
+        "label": "Audiometer"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "audiometry_booth",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "audiometer",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Audiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "audiologist"
+          }
+        ],
+        "stationTag": "audiometer"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gynae_clinic",
+    "name": "Gynaecology Clinic",
+    "description": "A gynaecologist sees women with heavy periods, pelvic pain and abnormal smear results.",
+    "departmentId": "gynaecology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fce4ec",
+    "floor": "vinyl",
+    "floorColor": "#fce4ec",
+    "accent": "#ad1457",
+    "signName": "Gynaecology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Gynaecologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gynaecology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gynae_colposcopy",
+    "name": "Colposcopy Room",
+    "description": "A specialist nurse examines the cervix closely after an abnormal smear.",
+    "departmentId": "gynaecology",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fce4ec",
+    "floor": "vinyl",
+    "floorColor": "#fce4ec",
+    "accent": "#ad1457",
+    "signName": "Colposcopy",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "colposcopy_chair",
+        "count": 1,
+        "label": "Examination chair"
+      },
+      {
+        "tag": "colposcope",
+        "count": 1,
+        "label": "Colposcope"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "colposcopy_chair",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "colposcope",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Colposcopy nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "gynaecology_nursing"
+          }
+        ],
+        "stationTag": "colposcope"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gynae_ward",
+    "name": "Gynaecology Ward",
+    "description": "Ward for women after gynaecological operations and emergencies such as ectopic pregnancy.",
+    "departmentId": "gynaecology",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#fce4ec",
+    "floor": "vinyl",
+    "floorColor": "#fce4ec",
+    "accent": "#ad1457",
+    "signName": "Gynae Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "gynaecology_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gynaecology"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gastro_clinic",
+    "name": "Gastroenterology Clinic",
+    "description": "A gastroenterologist sees patients with indigestion, bowel problems and liver disease.",
+    "departmentId": "gastroenterology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fff8e1",
+    "floor": "vinyl",
+    "floorColor": "#fff8e1",
+    "accent": "#8d6e00",
+    "signName": "Gastro",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Gastroenterologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gastroenterology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "gastro_endoscopy",
+    "name": "Endoscopy Room",
+    "description": "Camera tests of the gullet, stomach and bowel. Gastroscopies and colonoscopies for clinic patients, and emergency endoscopy day and night for bleeding stomach ulcers.",
+    "departmentId": "gastroenterology",
+    "function": "endoscopy",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 30000,
+    "costPerTile": 900,
+    "color": "#fff8e1",
+    "floor": "vinyl",
+    "floorColor": "#fff8e1",
+    "accent": "#8d6e00",
+    "signName": "Endoscopy",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "endoscopy_trolley",
+        "count": 1,
+        "label": "Endoscopy trolley"
+      },
+      {
+        "tag": "endoscopy_stack",
+        "count": 1,
+        "label": "Endoscopy stack"
+      },
+      {
+        "tag": "patient_monitor",
+        "count": 1,
+        "label": "Patient monitor"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "endoscopy_trolley",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "endoscopy_stack",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "patient_monitor",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Endoscopist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "gastroenterology"
+          }
+        ],
+        "stationTag": "endoscopy_trolley"
+      },
+      {
+        "label": "Endoscopy nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "endoscopy_nursing"
+          }
+        ],
+        "stationTag": "endoscopy_stack"
+      }
+    ]
+  },
+  {
+    "id": "onc_clinic",
+    "name": "Oncology Clinic",
+    "description": "An oncologist sees patients with cancer, plans their treatment and checks how they are doing between chemotherapy cycles.",
+    "departmentId": "oncology",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#ede7f6",
+    "floor": "vinyl",
+    "floorColor": "#ede7f6",
+    "accent": "#4527a0",
+    "signName": "Oncology",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Oncologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "oncology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "onc_chemo",
+    "name": "Chemotherapy Day Unit",
+    "description": "Reclining chairs where chemotherapy nurses give cancer treatment through a drip. Patients come for a cycle every few weeks.",
+    "departmentId": "oncology",
+    "function": "investigation",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 12000,
+    "costPerTile": 620,
+    "color": "#ede7f6",
+    "floor": "vinyl",
+    "floorColor": "#ede7f6",
+    "accent": "#4527a0",
+    "signName": "Chemo Unit",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "chemo_chair",
+        "count": 2,
+        "label": "Treatment chairs"
+      },
+      {
+        "tag": "infusion_pump",
+        "count": 1,
+        "label": "Infusion pumps"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "chemo_chair",
+        "count": 2,
+        "perTiles": 5,
+        "max": 8,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "infusion_pump",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Chemotherapy nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "oncology_nursing"
+          }
+        ],
+        "stationTag": "infusion_pump"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "mat_assessment",
+    "name": "Maternity Assessment Unit",
+    "description": "Women in labour arrive here. A midwife checks how labour is going and sends them to a delivery room when one is free.",
+    "departmentId": "maternity",
+    "function": "maternity_assessment",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 4000,
+    "costPerTile": 420,
+    "color": "#fdeef4",
+    "floor": "vinyl",
+    "floorColor": "#fdeef4",
+    "accent": "#d81b60",
+    "signName": "Maternity",
+    "tracksCleanliness": true,
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "requiredFurniture": [
+      {
+        "tag": "seat",
+        "count": 2,
+        "label": "Seats"
+      },
+      {
+        "tag": "ctg_monitor",
+        "count": 1,
+        "label": "Baby heart monitor (CTG)"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "waiting_chair",
+        "count": 2,
+        "perTiles": 4,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "ctg_monitor",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ]
+  },
+  {
+    "id": "mat_delivery",
+    "name": "Delivery Room",
+    "description": "A private room where a midwife looks after a woman through labour and delivers her baby. A baby resuscitation unit stands ready.",
+    "departmentId": "maternity",
+    "function": "delivery",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 9000,
+    "costPerTile": 600,
+    "color": "#fdeef4",
+    "floor": "vinyl",
+    "floorColor": "#fdeef4",
+    "accent": "#d81b60",
+    "signName": "Delivery",
+    "tracksCleanliness": true,
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "requiredFurniture": [
+      {
+        "tag": "delivery_bed",
+        "count": 1,
+        "label": "Delivery bed"
+      },
+      {
+        "tag": "ctg_monitor",
+        "count": 1,
+        "label": "CTG monitor"
+      },
+      {
+        "tag": "resuscitaire",
+        "count": 1,
+        "label": "Baby resuscitation unit"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "delivery_bed",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "ctg_monitor",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "resuscitaire",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ]
+  },
+  {
+    "id": "mat_postnatal",
+    "name": "Postnatal Ward",
+    "description": "Mums and their new babies after the birth. Every bed has a cot beside it. Midwives and an obstetrician look after them.",
+    "departmentId": "maternity",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#fdeef4",
+    "floor": "vinyl",
+    "floorColor": "#fdeef4",
+    "accent": "#d81b60",
+    "signName": "Postnatal",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Beds for mums"
+      },
+      {
+        "tag": "baby_cot",
+        "count": 2,
+        "label": "Baby cots"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Midwives' station"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 9,
+        "max": 10,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "baby_cot",
+        "count": 4,
+        "perTiles": 9,
+        "max": 10,
+        "place": "beside:ward_bed"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Midwife",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "maternity_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "obstetrics"
+          }
+        ]
+      }
+    ],
+    "patientGroup": "maternity"
+  },
+  {
+    "id": "mat_nicu",
+    "name": "Neonatal Unit (NICU)",
+    "description": "Incubators for premature and poorly newborn babies, looked after by neonatal nurses and a neonatologist around the clock.",
+    "departmentId": "maternity",
+    "function": "nicu",
+    "minWidth": 4,
+    "minHeight": 4,
+    "baseCost": 20000,
+    "costPerTile": 800,
+    "color": "#e8f5e9",
+    "floor": "vinyl",
+    "floorColor": "#e8f5e9",
+    "accent": "#2e7d32",
+    "signName": "NICU",
+    "tracksCleanliness": true,
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "requiredFurniture": [
+      {
+        "tag": "incubator",
+        "count": 2,
+        "label": "Incubators"
+      },
+      {
+        "tag": "resuscitaire",
+        "count": 1,
+        "label": "Baby resuscitation unit"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "incubator",
+        "count": 2,
+        "perTiles": 8,
+        "max": 4,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "resuscitaire",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 8,
+        "max": 4,
+        "place": "door_near"
+      }
+    ],
+    "stationedStaff": [
+      {
+        "label": "Neonatal nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "neonatal_nursing"
+          }
+        ],
+        "stationTag": "incubator"
+      },
+      {
+        "label": "Neonatologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "neonatology"
+          }
+        ],
+        "stationTag": "resuscitaire"
+      }
+    ]
+  },
+  {
+    "id": "mat_antenatal",
+    "name": "Antenatal Clinic",
+    "description": "An obstetrician checks pregnant women during pregnancy and sends them for scans.",
+    "departmentId": "maternity",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fdeef4",
+    "floor": "vinyl",
+    "floorColor": "#fdeef4",
+    "accent": "#d81b60",
+    "signName": "Antenatal",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Obstetrician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "obstetrics"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "mat_scan",
+    "name": "Pregnancy Scan Room",
+    "description": "A sonographer scans the baby during pregnancy: the 12 and 20 week scans and growth scans.",
+    "departmentId": "maternity",
+    "function": "investigation",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 6000,
+    "costPerTile": 480,
+    "color": "#fdeef4",
+    "floor": "vinyl",
+    "floorColor": "#fdeef4",
+    "accent": "#d81b60",
+    "signName": "Scans",
+    "tracksCleanliness": true,
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "requiredFurniture": [
+      {
+        "tag": "ultrasound_machine",
+        "count": 1,
+        "label": "Ultrasound couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ultrasound_couch",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "stationedStaff": [
+      {
+        "label": "Sonographer",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "sonographer"
+          }
+        ],
+        "stationTag": "ultrasound_machine"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "paed_ward",
+    "name": "Children's Ward",
+    "description": "A ward for children, with paediatric nurses, a paediatrician and toys. Children are never put on adult wards when this ward has space.",
+    "departmentId": "paediatrics",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#fff3e0",
+    "floor": "vinyl",
+    "floorColor": "#fff3e0",
+    "accent": "#f9a825",
+    "signName": "Children's Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "toy_box",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "paediatric_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "paediatrics"
+          }
+        ]
+      }
+    ],
+    "patientGroup": "child"
+  },
+  {
+    "id": "paed_clinic",
+    "name": "Children's Clinic",
+    "description": "A paediatrician sees children with asthma, fits and growth problems.",
+    "departmentId": "paediatrics",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#fff3e0",
+    "floor": "vinyl",
+    "floorColor": "#fff3e0",
+    "accent": "#f9a825",
+    "signName": "Children's Clinic",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      },
+      {
+        "furnitureId": "toy_box",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Paediatrician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "paediatrics"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  },
+  {
+    "id": "mh_ward",
+    "name": "Mental Health Ward",
+    "description": "A calm, safe ward for people who are very unwell with their mental health. Mental health nurses, a psychiatrist and a psychologist work here.",
+    "departmentId": "mental_health",
+    "function": "ward",
+    "minWidth": 6,
+    "minHeight": 5,
+    "baseCost": 12000,
+    "costPerTile": 560,
+    "color": "#e0f2f1",
+    "floor": "vinyl",
+    "floorColor": "#e0f2f1",
+    "accent": "#00796b",
+    "signName": "MH Ward",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "ward_bed",
+        "count": 2,
+        "label": "Ward beds"
+      },
+      {
+        "tag": "nurses_station",
+        "count": 1,
+        "label": "Nurses' station"
+      },
+      {
+        "tag": "medicines",
+        "count": 1,
+        "label": "Medicine trolley"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "ward_bed",
+        "count": 4,
+        "perTiles": 8,
+        "max": 12,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "nurses_station",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "medicine_trolley",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "bedside_locker",
+        "count": 2,
+        "perTiles": 16,
+        "max": 6,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "visitor_chair",
+        "count": 1,
+        "perTiles": 20,
+        "max": 4,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water",
+      "Medical gases"
+    ],
+    "poolStaff": [
+      {
+        "label": "Ward nurse",
+        "count": 2,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "mental_health_nursing"
+          }
+        ]
+      },
+      {
+        "label": "Ward doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "psychiatry"
+          }
+        ]
+      }
+    ],
+    "patientGroup": "mental_health"
+  },
+  {
+    "id": "mh_clinic",
+    "name": "Mental Health Clinic",
+    "description": "A psychiatrist sees people with depression, anxiety and psychosis, and follows them up after a stay on the ward.",
+    "departmentId": "mental_health",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#e0f2f1",
+    "floor": "vinyl",
+    "floorColor": "#e0f2f1",
+    "accent": "#00796b",
+    "signName": "MH Clinic",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Psychiatrist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "psychiatry"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ],
+    "shifts": [
+      "day"
+    ]
+  }
+]

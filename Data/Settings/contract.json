@@ -1,0 +1,34 @@
+{
+  "daysPerMonth": 28,
+  "blockBasePerMonth": 56000,
+  "blockPerDepartmentPerMonth": 14000,
+  "targets": [
+    { "id": "ae_4h", "name": "A&E 4-hour standard", "description": "Share of A&E patients admitted, transferred or discharged within 4 hours of arrival.", "target": 0.82, "higherIsBetter": true, "qualityPaymentPercent": 1.0 },
+    { "id": "rtt", "name": "Referral to treatment", "description": "Share of GP referrals seen in clinic (or operated on) within the target wait for their urgency.", "target": 0.7, "higherIsBetter": true, "qualityPaymentPercent": 0.75 },
+    { "id": "fft", "name": "Friends and Family Test", "description": "Share of patients who would recommend the hospital (satisfaction 60 or more).", "target": 0.85, "higherIsBetter": true, "qualityPaymentPercent": 0.5 },
+    { "id": "cleanliness", "name": "Cleanliness standard", "description": "Average cleanliness of shared rooms, wards and toilets, checked daily.", "target": 0.8, "higherIsBetter": true, "qualityPaymentPercent": 0.5 },
+    { "id": "mortality", "name": "Mortality", "description": "Deaths per 100 patients leaving the hospital.", "target": 2.0, "higherIsBetter": false, "qualityPaymentPercent": 0.5 }
+  ],
+  "twelveHourFine": 1000,
+  "overdraftRateAnnual": 0.08,
+  "loanRateAnnual": 0.035,
+  "loanMonths": 12,
+  "loanOptions": [250000, 500000, 1000000],
+  "maxLoansOutstanding": 2000000,
+  "specialMeasuresDays": 14,
+  "specialMeasuresExitDays": 7,
+  "specialMeasuresReputationHit": 10,
+  "budgetWarnAt": 0.9,
+  "reputationWeights": {
+    "satisfaction": 25,
+    "waits": 15,
+    "outcomes": 15,
+    "cleanliness": 8,
+    "morale": 8,
+    "departments": 10,
+    "finance": 7,
+    "capacity": 6,
+    "waiting_lists": 6
+  },
+  "reputationPullPerHour": 0.02
+}

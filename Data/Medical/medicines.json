@@ -1,0 +1,194 @@
+[
+  {
+    "id": "paracetamol",
+    "name": "Paracetamol",
+    "unitCost": 0.4
+  },
+  {
+    "id": "ibuprofen",
+    "name": "Ibuprofen",
+    "unitCost": 0.5
+  },
+  {
+    "id": "oxygen",
+    "name": "Oxygen",
+    "unitCost": 3.0
+  },
+  {
+    "id": "saline",
+    "name": "Saline drip",
+    "unitCost": 3.5
+  },
+  {
+    "id": "local_anaesthetic",
+    "name": "Local anaesthetic",
+    "unitCost": 4.0
+  },
+  {
+    "id": "amoxicillin",
+    "name": "Amoxicillin",
+    "unitCost": 1.5
+  },
+  {
+    "id": "iv_antibiotic",
+    "name": "IV antibiotic",
+    "unitCost": 18.0
+  },
+  {
+    "id": "aspirin",
+    "name": "Aspirin",
+    "unitCost": 0.2
+  },
+  {
+    "id": "thrombolytic",
+    "name": "Thrombolytic",
+    "unitCost": 220.0,
+    "stockFactor": 0.1
+  },
+  {
+    "id": "gtn",
+    "name": "GTN spray",
+    "unitCost": 4.0
+  },
+  {
+    "id": "antiemetic",
+    "name": "Anti-sickness",
+    "unitCost": 1.5
+  },
+  {
+    "id": "salbutamol",
+    "name": "Salbutamol",
+    "unitCost": 3.0
+  },
+  {
+    "id": "prednisolone",
+    "name": "Prednisolone",
+    "unitCost": 1.0
+  },
+  {
+    "id": "morphine",
+    "name": "Morphine",
+    "unitCost": 3.0
+  },
+  {
+    "id": "alteplase",
+    "name": "Alteplase",
+    "unitCost": 300.0,
+    "stockFactor": 0.1
+  },
+  {
+    "id": "codeine",
+    "name": "Co-codamol",
+    "unitCost": 1.2
+  },
+  {
+    "id": "tamsulosin",
+    "name": "Tamsulosin",
+    "unitCost": 2.0
+  },
+  {
+    "id": "clopidogrel",
+    "name": "Clopidogrel",
+    "unitCost": 1.0
+  },
+  {
+    "id": "atorvastatin",
+    "name": "Atorvastatin",
+    "unitCost": 0.5
+  },
+  {
+    "id": "enoxaparin",
+    "name": "Enoxaparin",
+    "unitCost": 4.0
+  },
+  {
+    "id": "propofol",
+    "name": "Propofol",
+    "unitCost": 6.0
+  },
+  {
+    "id": "noradrenaline",
+    "name": "Noradrenaline",
+    "unitCost": 15.0
+  },
+  {
+    "id": "levetiracetam",
+    "name": "Levetiracetam",
+    "unitCost": 1.2
+  },
+  {
+    "id": "bisoprolol",
+    "name": "Bisoprolol",
+    "unitCost": 0.3
+  },
+  {
+    "id": "apixaban",
+    "name": "Apixaban",
+    "unitCost": 1.8
+  },
+  {
+    "id": "tiotropium",
+    "name": "Tiotropium inhaler",
+    "unitCost": 3.0
+  },
+  {
+    "id": "omeprazole",
+    "name": "Omeprazole",
+    "unitCost": 0.6
+  },
+  {
+    "id": "tranexamic_acid",
+    "name": "Tranexamic acid",
+    "unitCost": 3
+  },
+  {
+    "id": "chemotherapy_regimen",
+    "name": "Chemotherapy regimen",
+    "unitCost": 420
+  },
+  {
+    "id": "ondansetron",
+    "name": "Ondansetron",
+    "unitCost": 0.9
+  },
+  {
+    "id": "nasal_pack",
+    "name": "Nasal pack",
+    "unitCost": 8
+  },
+  {
+    "id": "phenoxymethylpenicillin",
+    "name": "Penicillin V",
+    "unitCost": 0.5
+  },
+  {
+    "id": "oxytocin",
+    "name": "Oxytocin",
+    "unitCost": 1.5
+  },
+  {
+    "id": "entonox",
+    "name": "Gas and air (Entonox)",
+    "unitCost": 2
+  },
+  {
+    "id": "lorazepam",
+    "name": "Lorazepam",
+    "unitCost": 0.5
+  },
+  {
+    "id": "olanzapine",
+    "name": "Olanzapine",
+    "unitCost": 0.8
+  },
+  {
+    "id": "sertraline",
+    "name": "Sertraline",
+    "unitCost": 0.4
+  },
+  {
+    "id": "dexamethasone",
+    "name": "Dexamethasone",
+    "unitCost": 0.9
+  }
+]

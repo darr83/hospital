@@ -1,0 +1,193 @@
+[
+ {
+  "id": "ds_unit",
+  "name": "Day Surgery Unit",
+  "description": "Planned patients check in here for their operation, are checked by a nurse and wait to be called.",
+  "departmentId": "day_surgery",
+  "function": "ds_unit",
+  "minWidth": 4,
+  "minHeight": 4,
+  "baseCost": 6000,
+  "costPerTile": 420,
+  "color": "#dcefe3",
+  "floor": "vinyl",
+  "floorColor": "#e3efe6",
+  "accent": "#3f8f5f",
+  "signName": "Day Surgery",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "reception_desk",
+    "count": 1,
+    "label": "Admissions desk"
+   },
+   {
+    "tag": "seat",
+    "count": 2,
+    "label": "Waiting chairs"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "reception_desk",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "waiting_chair",
+    "count": 4,
+    "perTiles": 3,
+    "max": 16,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ],
+  "shifts": [
+   "day"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Day surgery nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "surgical_nursing"
+     },
+     {
+      "roleId": "nurse",
+      "specialityId": "theatre_nursing"
+     }
+    ],
+    "stationTag": "reception_desk"
+   }
+  ]
+ },
+ {
+  "id": "ds_procedure",
+  "name": "Procedure Room",
+  "description": "Small operations under local anaesthetic (carpal tunnel, skin lesions) without needing a theatre.",
+  "departmentId": "day_surgery",
+  "function": "procedure_room",
+  "minWidth": 3,
+  "minHeight": 4,
+  "baseCost": 9000,
+  "costPerTile": 600,
+  "color": "#dcefe3",
+  "floor": "vinyl",
+  "floorColor": "#e0eee4",
+  "accent": "#3f8f5f",
+  "signName": "Procedures",
+  "requiredFurniture": [
+   {
+    "tag": "procedure_couch",
+    "count": 1,
+    "label": "Procedure couch"
+   },
+   {
+    "tag": "instruments",
+    "count": 1,
+    "label": "Instrument trolley"
+   },
+   {
+    "tag": "handwash",
+    "count": 1,
+    "label": "Hand wash sink"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "procedure_couch",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "instrument_trolley",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ],
+  "shifts": [
+   "day"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Surgeon",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "general_surgery"
+     }
+    ],
+    "stationTag": "procedure_couch"
+   }
+  ]
+ },
+ {
+  "id": "ds_discharge",
+  "name": "Discharge Lounge",
+  "description": "Day case patients rest in reclining chairs after their operation until they are fit to go home.",
+  "departmentId": "day_surgery",
+  "function": "ds_discharge",
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 3000,
+  "costPerTile": 380,
+  "color": "#dcefe3",
+  "floor": "carpet",
+  "floorColor": "#9bb5a3",
+  "accent": "#3f8f5f",
+  "signName": "Discharge",
+  "requiredFurniture": [
+   {
+    "tag": "recliner",
+    "count": 2,
+    "label": "Recliners"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "recliner",
+    "count": 2,
+    "perTiles": 4,
+    "max": 10,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "water_cooler",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ],
+  "shifts": [
+   "day"
+  ]
+ }
+]
