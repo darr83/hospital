@@ -79,6 +79,15 @@
 
 ## Technical
 
+- Building is instant (Darren's choice): the construction times in `Data/Settings/game_settings.json`
+  are 0. The under-construction look and countdown still exist and come back if those are raised.
+- Corridors are plain floor (Darren's choice): no walls, windows or doors where a corridor meets the
+  outside (`HospitalGrid.HasWall`), so people can step on and off a corridor anywhere. The wall and
+  door between a corridor and a room belong to the room.
+- Three new wall, window and door looks are in the code for Darren to choose from
+  (`MapRenderer.Walls.cs`, `-- --walls=1|2|3`, close-ups with `-- --wallshots=FOLDER`). The game still
+  uses the original look (0) until he picks.
+
 - The built map is shown from pictures painted off screen, one per 16 x 16 tile block. For a moment
   after loading a game the blocks appear one after another (nearest the camera first), and a change
   shows a frame or two after it is made. The pictures are 64 pixels per tile, so at the closest zoom

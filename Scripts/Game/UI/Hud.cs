@@ -361,7 +361,7 @@ public partial class Hud : CanvasLayer
             if (check.FoundationCost > 0) text += $"Foundation for {(int)(check.FoundationCost / _sim.Db.Settings.FoundationCostPerTile)} m² of bare ground: [b]{Ui.Money(check.FoundationCost)}[/b]\n";
             if (def.FurnishTemplate.Count > 0)
                 text += furnish ? $"Furniture and equipment (estimate): [b]{Ui.Money(furnishCost)}[/b]\n" : "Furniture: you will place it yourself\n";
-            text += $"Total: [b]{Ui.Money(check.Cost + furnishCost)}[/b]   Build time: about {minutes} min\n";
+            text += $"Total: [b]{Ui.Money(check.Cost + furnishCost)}[/b]   " + (minutes > 0 ? $"Build time: about {minutes} min" : "Built straight away") + "\n";
             bool afford = _sim.Finance.CanAfford(check.Cost + furnishCost);
             foreach (string reason in check.Reasons) text += $"[color={Ui.Hex(Ui.Bad)}]{reason}[/color]\n";
             if (check.Ok && !afford) text += $"[color={Ui.Hex(Ui.Bad)}]Not enough money for the furniture as well[/color]\n";

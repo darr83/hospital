@@ -24,9 +24,11 @@ public partial class ScreenshotHarness : Node
 
     private readonly bool _art;
     private readonly bool _perf;
+    private readonly bool _walls;
 
-    public ScreenshotHarness(string folder, bool mockup = false, bool art = false, bool perf = false)
+    public ScreenshotHarness(string folder, bool mockup = false, bool art = false, bool perf = false, bool walls = false)
     {
+        _walls = walls;
         _perf = perf;
         _folder = folder;
         _mockup = mockup;
@@ -100,7 +102,8 @@ public partial class ScreenshotHarness : Node
     {
         try
         {
-            if (_perf) await PerfRun();
+            if (_walls) await WallShots();
+            else if (_perf) await PerfRun();
             else if (_art) await ArtTour();
             else if (_mockup) await Mockup();
             else await Scenario();
@@ -241,6 +244,28 @@ public partial class ScreenshotHarness : Node
         DemoHospital.BuildSpecialities2(sim); DemoHospital.StaffSpecialities2(sim);
         DemoHospital.BuildSpecialities3(sim); DemoHospital.StaffSpecialities3(sim);
         return sim;
+    }
+
+    /// <summary>Close-ups of walls, windows and doors in the wall style chosen with "--walls=N", for comparing styles.</summary>
+    private async Task WallShots()
+    {
+        var root = GameRoot.I;
+        await Frames();
+        root.StartSession(Simulation.NewGame(root.Db, 2026, "St Blueprint's Hospital"));
+        var sim = root.Sim!;
+        sim.SpeedIndex = 0;
+        DemoHospital.Build(sim);
+        DemoHospital.Staff(sim);
+        sim.RunMinutes(6 * 60);
+        root.Hud!.Visible = false;
+        sim.SpeedIndex = 1;
+        foreach (var (name, x, y, zoom) in new[] { ("close", 86f, 126f, 2.4f), ("rooms", 70f, 129f, 1.5f), ("whole", 78f, 129f, 0.9f) })
+        {
+            root.Camera.CentreOn(x, y);
+            root.Camera.Zoom = new Vector2(zoom, zoom);
+            await Frames(50);
+            await Shot($"walls{World.MapRenderer.WallStyle}_{name}");
+        }
     }
 
     private async Task Mockup()

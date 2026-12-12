@@ -47,6 +47,8 @@ public partial class GameRoot : Node
         foreach (string arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--theme=") && int.TryParse(arg["--theme=".Length..], out int theme))
                 Ui.SetPalette(theme - 1);
+            else if (arg.StartsWith("--walls=") && int.TryParse(arg["--walls=".Length..], out int walls))
+                World.MapRenderer.WallStyle = walls;
 
         Camera = new CameraController();
         AddChild(Camera);
@@ -61,6 +63,8 @@ public partial class GameRoot : Node
                 AddChild(new ScreenshotHarness(arg["--mockup=".Length..], mockup: true));
             else if (arg.StartsWith("--art="))
                 AddChild(new ScreenshotHarness(arg["--art=".Length..], art: true));
+            else if (arg.StartsWith("--wallshots="))
+                AddChild(new ScreenshotHarness(arg["--wallshots=".Length..], walls: true));
             else if (arg.StartsWith("--perf="))
                 AddChild(new ScreenshotHarness(arg["--perf=".Length..], perf: true));
     }

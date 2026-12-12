@@ -103,9 +103,13 @@ public static class HrTests
         var sim = AE(203);
         sim.Db.Hr.CounterOfferChance = 1;
         var nurses = sim.State.Staff.Where(s => s.RoleId == "nurse" && s.Shift == "day" && s.RoomId == 0).Take(2).ToList();
+        // Morale is held down for the test: in a working hospital it would otherwise recover within the day.
+        double drift = sim.Db.Staffing.MoraleDailyChange;
+        sim.Db.Staffing.MoraleDailyChange = 0;
         foreach (var n in nurses)
             for (int day = 0; day < 40 && !n.Leaving; day++) { n.Morale = 5; sim.Morale.EndOfDay(); }
-        Check.True(nurses.All(n => n.Leaving && n.LeavingReason != ""), "both resign, with a reason on file");
+        sim.Db.Staffing.MoraleDailyChange = drift;
+        Check.True(nurses.Count == 2 && nurses.All(n => n.Leaving && n.LeavingReason != ""), "both resign, with a reason on file");
 
         var stay = nurses[0];
         double pay = stay.Salary;
