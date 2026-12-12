@@ -12,8 +12,8 @@ namespace BlueprintHospital.Game.World;
 /// </summary>
 public partial class MapRenderer
 {
-    /// <summary>0 original, 1 slate, 2 brick and plaster, 3 light modern.</summary>
-    public static int WallStyle { get; set; }
+    /// <summary>0 original, 1 slate, 2 brick and plaster, 3 light modern (Darren's choice, the default).</summary>
+    public static int WallStyle { get; set; } = 3;
 
     public readonly record struct WallLook(
         float Outer, float Inner, Color Body, Color BodyInner, Color Outline, Color Leaf, Color LeafAlt, float LeafShare,
