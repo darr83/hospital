@@ -513,9 +513,13 @@ public static class FurnitureArt
         bool left = room.Contains(lt.X, lt.Y), right = room.Contains(rt.X, rt.Y);
         var (fw, fh) = FurnitureGeometry.Size(def, f.Rotation);
         float h = def.Height;
+        // How far the room runs from the bed head: the curtains stop short of halfway so the aisle stays open.
+        int depth = 0;
+        while (room.Contains(head.X + fx * depth, head.Y + fy * depth)) depth++;
+        float reach = Math.Max(h + 0.15f, Math.Min(h + 0.4f, depth / 2f - 0.6f));
         p.At(f.X + fw / 2f, f.Y + fh / 2f, 90 * (f.Rotation & 3), () =>
         {
-            float top = -h / 2, front = top + 2.85f;
+            float top = -h / 2, front = top + reach;
             if (bedsInRoom > 1)
             {
                 float x0 = left ? -1.5f : -0.5f, x1 = right ? 1.5f : 0.5f;
