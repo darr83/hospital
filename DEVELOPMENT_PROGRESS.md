@@ -45,7 +45,7 @@ with the same commands the player uses and saves a picture of each stage.
 | 11 part 1 | NHS contract (monthly block payment per operational department paid daily, quality payments for the A&E 4-hour standard, referral to treatment, Friends and Family Test, cleanliness and mortality, fines for 12-hour A&E stays), 28-day contract months, department budgets with warnings and suggestions, cashflow, overdraft interest, NHS England loans repaid monthly, financial special measures, monthly board reports with a CQC-style rating in five domains, reputation driven by nine factors | Done |
 | 11 part 2 | HR window: agency and locum cover booked hourly for empty posts on the current shift (policy, monthly cap, premium pay, slightly less skilled), recruitment campaigns, reputation changes the number of applicants, stay interviews, retention bonuses, counter-offers when someone resigns, a staff wellbeing programme, leavers log with reasons, turnover rate (counts against Well-led) | Done |
 | 12 | Save and load: save format 4 (gzip-compressed JSON), checked before it replaces an older save, previous save kept as a backup, summary and thumbnail beside each save, three rotating daily autosaves, quicksave and quickload (F5, F9), load menu with details, thumbnails, backup and delete, overwrite and save-before-quitting prompts, migration of older saves, clear refusal of damaged, newer or mismatched saves | Done |
-| 13 | Polish | Not started |
+| 13 | Polish | Part 1 done: graphics pass. Animations, sound, movement, performance tuning and balancing still to do |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -316,12 +316,34 @@ See `KNOWN_ISSUES.md` for what is incomplete.
 
 ## Map art
 
-"Realistic Detailed" (Darren's choice B): textured floors generated at start-up (speckled vinyl, wood,
-tiles, carpet, paving, grass, tarmac; `Scripts/Game/World/Art.cs`), lighting pools, shadowed walls
-with windows, department colours on floors, inner wall bands and door frames (`floor`, `floorColor`,
-`accent` and `signName` in the room data), room names painted on the corridor floor outside each door
-with the top of the text towards the room, furniture ported from the mockup code (`FurnitureArt.cs`)
-and top-down people in NHS uniform colours (`PersonArt.cs`).
+"Realistic Detailed" (Darren's choice B), redrawn in detail in the phase 13 graphics pass. Everything is
+drawn in code; there are no image files.
+
+- `Scripts/Game/World/Art.cs` (`Painter`): draws in metres at twice the world's pixel density so edges
+  and lettering stay crisp when zoomed in. Rounded rectangles, shaded (gradient) rectangles for metal,
+  cushions and glass, arcs, tubes, soft shadows that always fall towards the bottom right whichever way
+  an item is turned.
+- `Surfaces.cs`: floor and ground textures generated at start-up at 64 pixels per metre: speckled
+  vinyl, oak planks with grain and knots, bevelled ceramic tiles, quarter-turned carpet tiles, a mown
+  lawn with mowing stripes and daisies, staggered paving slabs, tarmac and bare concrete.
+- `MapRenderer.cs` + `MapRenderer.Polish.cs`: the map is drawn by several nodes so only what is on
+  screen is sent to the graphics card: one for ground and floors, a 16 x 16 tile grid of chunks each
+  for furniture and for walls, and one above people for tree canopies and parked ambulances. Floors
+  have shading where they meet the walls, coved skirting, the department colour band and daylight
+  falling in from outside windows. Outside walls have a brick outer leaf that turns corners; windows
+  have stone sills, white frames and glazing; doorways have frame posts in the department colour and a
+  metal threshold, with entrance matting outside. Rooms being built show bare concrete, hazard
+  stripes and builders' materials. Outdoors: road with kerbs, double yellow lines and a far pavement,
+  a dropped kerb with tactile paving at the way in, the hospital's name on an NHS-blue board, and
+  trees and shrubs on open grass (they stand clear of anything built, so laying foundations clears them).
+- `DoorLayer.cs`: door leaves. Inside doors are timber with a vision panel and swing into the room when
+  someone walks up, then close; outside doors are glass sliders that part.
+- `FurnitureRenderer*.cs`: all 86 furniture and equipment items redrawn (beds and trolleys, clinical
+  equipment, imaging, desks and counters, seating, storage, washrooms, catering). The earlier
+  `FurnitureArt.cs` is kept as the fallback for any item without a new drawing.
+- `PersonArt.cs`: top-down people in NHS uniform colours (unchanged apart from patients in bed).
+- Development aid: `-- --art=FOLDER` builds the whole demo hospital and saves a close-up of every
+  department with the interface hidden, plus a catalogue sheet of every furniture item.
 
 ## Interface
 

@@ -10,12 +10,19 @@ namespace BlueprintHospital.Game.World;
 /// </summary>
 public sealed class Painter
 {
-    public const float M = GameRoot.Tile;
+    /// <summary>
+    /// Everything is laid out at twice the world's pixel density, then scaled down, so edges, outlines, corner
+    /// radii and lettering stay crisp when the camera zooms in or the window is larger than the design size.
+    /// </summary>
+    private const float Fine = 2f;
+    public const float M = GameRoot.Tile * Fine;
+    private static readonly Transform2D Base = new(0, new Vector2(1 / Fine, 1 / Fine), 0, Vector2.Zero);
     private static readonly Color ShadowColour = new(0, 0, 0, 0.26f);
     private readonly CanvasItem _ci;
     private readonly Stack<Transform2D> _stack = new();
     private readonly Dictionary<(Color, int, int, bool), StyleBoxFlat> _boxes = new();
-    private Transform2D _m = Transform2D.Identity;
+    private readonly Dictionary<(int, int, int), StyleBoxFlat> _shadows = new();
+    private Transform2D _m = Base;
 
     public Painter(CanvasItem ci) => _ci = ci;
 
@@ -25,8 +32,8 @@ public sealed class Painter
     public void Reset()
     {
         _stack.Clear();
-        _m = Transform2D.Identity;
-        _ci.DrawSetTransformMatrix(_m);
+        _m = Base;
+        _ci.DrawSetTransformMatrix(Transform2D.Identity);
     }
 
     /// <summary>Runs the drawing with the origin moved to (x, y) metres and rotated by deg degrees (clockwise).</summary>
@@ -35,7 +42,7 @@ public sealed class Painter
         _stack.Push(_m);
         _m *= new Transform2D(Mathf.DegToRad(deg), new Vector2(x * M, y * M));
         try { draw(); }
-        finally { _m = _stack.Pop(); }
+        finally { _m = _stack.Pop(); Done(); }
     }
 
     /// <summary>As At, but drawn smaller or larger (children are drawn at about three quarters size).</summary>
@@ -44,23 +51,31 @@ public sealed class Painter
         _stack.Push(_m);
         _m *= new Transform2D(Mathf.DegToRad(deg), new Vector2(scale, scale), 0, new Vector2(x * M, y * M));
         try { draw(); }
-        finally { _m = _stack.Pop(); }
+        finally { _m = _stack.Pop(); Done(); }
     }
 
     private void Apply() => _ci.DrawSetTransformMatrix(_m);
 
-    private StyleBoxFlat Box(Color c, float radius, float blur, bool stroke)
+    /// <summary>Once the outermost drawing is finished the canvas goes back to plain world pixels for the caller's own drawing.</summary>
+    private void Done()
     {
-        var key = (c, (int)Math.Round(radius * M), (int)Math.Round(blur), stroke);
+        if (_stack.Count == 0) _ci.DrawSetTransformMatrix(Transform2D.Identity);
+    }
+
+    /// <summary>The light comes from the top left of the screen, so shadows fall the same way however an item is turned.</summary>
+    private Vector2 ShadowOffset(float scale = 1f)
+    {
+        var v = _m.BasisXformInv(new Vector2(1.4f, 2.1f) * scale);
+        float len = _m.X.LengthSquared();
+        return len > 0.0001f ? v / len : v;
+    }
+
+    private StyleBoxFlat Box(Color c, float radius, bool stroke)
+    {
+        var key = (c, (int)Math.Round(radius * M), 0, stroke);
         if (_boxes.TryGetValue(key, out var box)) return box;
         box = new StyleBoxFlat { BgColor = c, AntiAliasing = true, AntiAliasingSize = 0.7f };
         box.SetCornerRadiusAll(key.Item2);
-        if (key.Item3 > 0)
-        {
-            box.ShadowColor = ShadowColour;
-            box.ShadowSize = key.Item3;
-            box.ShadowOffset = new Vector2(1.2f, 1.8f);
-        }
         if (stroke)
         {
             box.SetBorderWidthAll(1);
@@ -76,8 +91,10 @@ public sealed class Painter
     {
         if (w < 0) { x += w; w = -w; }
         if (h < 0) { y += h; h = -h; }
+        if (blur > 0) Shadow(x, y, w, h, r, blur);
         Apply();
-        Box(c, Math.Min(r, Math.Min(w, h) / 2), blur, stroke).Draw(_ci.GetCanvasItem(), new Rect2(x * M, y * M, w * M, h * M));
+        Box(c, Math.Min(r, Math.Min(w, h) / 2), stroke).Draw(_ci.GetCanvasItem(), new Rect2(x * M, y * M, w * M, h * M));
+        Done();
     }
 
     public void E(float x, float y, float rx, float ry, Color c, bool shadow = false, bool stroke = true)
@@ -87,7 +104,8 @@ public sealed class Painter
         if (shadow)
         {
             var off = new Vector2[pts.Length];
-            for (int i = 0; i < pts.Length; i++) off[i] = pts[i] + new Vector2(1.2f, 1.8f);
+            var so = ShadowOffset();
+            for (int i = 0; i < pts.Length; i++) off[i] = pts[i] + so;
             _ci.DrawColoredPolygon(off, ShadowColour);
         }
         _ci.DrawColoredPolygon(pts, c);
@@ -98,20 +116,105 @@ public sealed class Painter
             loop[^1] = pts[0];
             _ci.DrawPolyline(loop, new Color(c.Darkened(0.45f), 0.5f), 1, true);
         }
+        Done();
     }
 
     public void C(float x, float y, float r, Color c, bool shadow = false, bool stroke = true)
     {
         Apply();
-        if (shadow) _ci.DrawCircle(new Vector2(x * M + 1.2f, y * M + 1.8f), r * M + 0.5f, ShadowColour, true, -1, true);
+        if (shadow) _ci.DrawCircle(new Vector2(x * M, y * M) + ShadowOffset(), r * M + 0.5f, ShadowColour, true, -1, true);
         _ci.DrawCircle(new Vector2(x * M, y * M), r * M, c, true, -1, true);
         if (stroke && r * M > 2.5f) _ci.DrawArc(new Vector2(x * M, y * M), r * M, 0, Mathf.Tau, 20, new Color(c.Darkened(0.45f), 0.5f), 1, true);
+        Done();
     }
 
     public void L(float x1, float y1, float x2, float y2, Color c, float w = 0.03f)
     {
         Apply();
         _ci.DrawLine(new Vector2(x1 * M, y1 * M), new Vector2(x2 * M, y2 * M), c, Math.Max(1, w * M), true);
+        Done();
+    }
+
+    /// <summary>
+    /// Rounded rectangle shaded from one colour to another (top to bottom, or left to right when across is set),
+    /// which is what makes metal, cushions and glass look rounded rather than flat.
+    /// </summary>
+    public void G(float x, float y, float w, float h, float r, Color from, Color to, bool across = false, float blur = 0, bool stroke = true)
+    {
+        if (w < 0) { x += w; w = -w; }
+        if (h < 0) { y += h; h = -h; }
+        if (w <= 0 || h <= 0) return;
+        if (blur > 0) Shadow(x, y, w, h, r, blur);
+        Apply();
+        r = Math.Min(r, Math.Min(w, h) / 2);
+        float px = x * M, py = y * M, pw = w * M, ph = h * M, pr = r * M;
+        int steps = pr < 1.5f ? 1 : pr < 5 ? 3 : 5;
+        var pts = new List<Vector2>(4 * (steps + 1));
+        void Corner(float cx, float cy, float start)
+        {
+            if (steps == 1) { pts.Add(new Vector2(cx + (Mathf.Cos(start) + Mathf.Cos(start + Mathf.Pi / 2)) * pr, cy + (Mathf.Sin(start) + Mathf.Sin(start + Mathf.Pi / 2)) * pr)); return; }
+            for (int i = 0; i <= steps; i++)
+            {
+                float a = start + i * Mathf.Pi / 2 / steps;
+                pts.Add(new Vector2(cx + Mathf.Cos(a) * pr, cy + Mathf.Sin(a) * pr));
+            }
+        }
+        Corner(px + pw - pr, py + pr, -Mathf.Pi / 2);
+        Corner(px + pw - pr, py + ph - pr, 0);
+        Corner(px + pr, py + ph - pr, Mathf.Pi / 2);
+        Corner(px + pr, py + pr, Mathf.Pi);
+        var arr = pts.ToArray();
+        var cols = new Color[arr.Length];
+        for (int i = 0; i < arr.Length; i++)
+            cols[i] = from.Lerp(to, Math.Clamp(across ? (arr[i].X - px) / pw : (arr[i].Y - py) / ph, 0, 1));
+        _ci.DrawPolygon(arr, cols);
+        var loop = new Vector2[arr.Length + 1];
+        arr.CopyTo(loop, 0);
+        loop[^1] = arr[0];
+        var mid = from.Lerp(to, 0.5f);
+        _ci.DrawPolyline(loop, stroke ? new Color(mid.Darkened(0.45f), Math.Min(1f, mid.A) * 0.6f) : mid, 1, true);
+        Done();
+    }
+
+    /// <summary>
+    /// A soft shadow on its own, for things that stand clear of the floor. blur is how far the shadow spreads, in
+    /// world pixels; it is solid under the object and fades out across that distance.
+    /// </summary>
+    public void Shadow(float x, float y, float w, float h, float r, float blur, float alpha = 0.24f)
+    {
+        Apply();
+        int spread = Math.Max(1, (int)Math.Round(blur * Fine * 0.75f));
+        int radius = (int)Math.Round(Math.Min(r, Math.Min(w, h) / 2) * M);
+        var key = (radius, spread, (int)(alpha * 100));
+        if (!_shadows.TryGetValue(key, out var box))
+        {
+            var colour = new Color(0, 0, 0, alpha);
+            box = new StyleBoxFlat { BgColor = colour, ShadowColor = colour, ShadowSize = spread, AntiAliasing = false };
+            box.SetCornerRadiusAll(radius);
+            _shadows[key] = box;
+        }
+        // The solid part is pulled in a little so the soft edge straddles the outline of the object.
+        float inset = spread * 0.45f;
+        var off = ShadowOffset(blur > 7 ? 1.6f : 1f);
+        var rect = new Rect2(x * M + off.X + inset, y * M + off.Y + inset, w * M - inset * 2, h * M - inset * 2);
+        if (rect.Size.X > 1 && rect.Size.Y > 1) box.Draw(_ci.GetCanvasItem(), rect);
+        Done();
+    }
+
+    /// <summary>Part of a circle's outline, in degrees clockwise from the +x axis.</summary>
+    public void Arc(float x, float y, float r, float fromDeg, float toDeg, Color c, float w = 0.03f)
+    {
+        Apply();
+        _ci.DrawArc(new Vector2(x * M, y * M), r * M, Mathf.DegToRad(fromDeg), Mathf.DegToRad(toDeg),
+            Math.Max(6, (int)(Math.Abs(toDeg - fromDeg) / 12)), c, Math.Max(1, w * M), true);
+        Done();
+    }
+
+    /// <summary>A circle shaded from a bright spot at the top left, for domes, knobs and bottles.</summary>
+    public void Ball(float x, float y, float r, Color c, bool shadow = false)
+    {
+        C(x, y, r, c, shadow);
+        C(x - r * 0.28f, y - r * 0.3f, r * 0.45f, new Color(1, 1, 1, 0.28f), false, false);
     }
 
     public void Poly(Vector2[] metres, Color c)
@@ -120,6 +223,7 @@ public sealed class Painter
         var pts = new Vector2[metres.Length];
         for (int i = 0; i < pts.Length; i++) pts[i] = metres[i] * M;
         _ci.DrawColoredPolygon(pts, c);
+        Done();
     }
 
     /// <summary>Text centred on (x, y) metres, size in metres.</summary>
@@ -130,6 +234,7 @@ public sealed class Painter
         int px = Math.Max(6, (int)Math.Round(size * M));
         var dim = font.GetStringSize(text, HorizontalAlignment.Left, -1, px);
         _ci.DrawString(font, new Vector2(x * M - dim.X / 2, y * M + font.GetAscent(px) - dim.Y / 2), text, HorizontalAlignment.Left, -1, px, c);
+        Done();
     }
 
     public float TextWidth(string text, float size, bool bold = true) =>
@@ -150,204 +255,4 @@ public sealed class Painter
     public static Color Hex(string hex) => new(hex);
     public static Color Lt(Color c, float t) => c.Lerp(Colors.White, t);
     public static Color Dk(Color c, float t) => c.Lerp(Colors.Black, t);
-}
-
-/// <summary>
-/// The approved "Realistic Detailed" surfaces, generated once at start-up: speckled vinyl, wooden planks,
-/// tiles, carpet, grass, paving and tarmac. Textures are 32 pixels per metre and tile seamlessly in world space.
-/// </summary>
-public static class Surfaces
-{
-    private static readonly Dictionary<string, Texture2D> Cache = new();
-    private static uint _seed = 12345;
-
-    private static float Rnd()
-    {
-        _seed = _seed * 1664525 + 1013904223;
-        return (_seed >> 8) / 16777216f;
-    }
-
-    public static Texture2D Get(string kind, Color baseColour)
-    {
-        string key = kind + baseColour.ToHtml();
-        if (Cache.TryGetValue(key, out var tex)) return tex;
-        _seed = (uint)key.GetHashCode() | 1;
-        var img = kind switch
-        {
-            "wood" => Planks(baseColour),
-            "tile" => Tiles(baseColour, new Color("#b8c2c6"), 10),
-            "carpet" => Carpet(baseColour),
-            "grass" => Grass(),
-            "paving" => Pavers(baseColour, 19),
-            "tarmac" => Noise(baseColour, 0.10f, 64),
-            _ => Speckle(baseColour)
-        };
-        tex = ImageTexture.CreateFromImage(img);
-        Cache[key] = tex;
-        return tex;
-    }
-
-    private static Image Blank(int w, int h, Color c)
-    {
-        var img = Image.CreateEmpty(w, h, false, Image.Format.Rgba8);
-        img.Fill(c);
-        return img;
-    }
-
-    private static void Jitter(Image img, float amount, float blueBias = 1f)
-    {
-        for (int y = 0; y < img.GetHeight(); y++)
-        for (int x = 0; x < img.GetWidth(); x++)
-        {
-            var c = img.GetPixel(x, y);
-            float n = (Rnd() - 0.5f) * amount;
-            img.SetPixel(x, y, new Color(Math.Clamp(c.R + n, 0, 1), Math.Clamp(c.G + n, 0, 1), Math.Clamp(c.B + n * blueBias, 0, 1)));
-        }
-    }
-
-    /// <summary>Speckled safety vinyl: the base colour with small lighter and darker flecks.</summary>
-    private static Image Speckle(Color b)
-    {
-        var img = Blank(64, 64, b);
-        Jitter(img, 0.025f);
-        Color[] flecks = { Painter.Dk(b, 0.10f), Painter.Lt(b, 0.45f), Painter.Dk(b, 0.18f), Painter.Dk(b, 0.05f) };
-        for (int i = 0; i < 260; i++)
-        {
-            int x = (int)(Rnd() * 64), y = (int)(Rnd() * 64);
-            var c = flecks[(int)(Rnd() * flecks.Length)];
-            img.SetPixel(x, y, c);
-            if (Rnd() < 0.35f) img.SetPixel((x + 1) % 64, y, c);
-        }
-        return img;
-    }
-
-    private static Image Planks(Color b)
-    {
-        const int w = 128, h = 64, rows = 10;
-        int ph = h / rows + 1;
-        var img = Blank(w, h, b);
-        var seam = new Color(0.31f, 0.22f, 0.12f, 1);
-        for (int r = 0; r < rows; r++)
-        {
-            int y0 = r * h / rows, y1 = (r + 1) * h / rows;
-            var rowColour = b.Lerp(Rnd() > 0.5f ? Colors.White : new Color("#6b4a2a"), Rnd() * 0.12f);
-            float x = -Rnd() * w * 0.5f;
-            while (x < w)
-            {
-                float len = w * (0.3f + Rnd() * 0.35f);
-                var c = rowColour.Lerp(Colors.Black, Rnd() * 0.05f);
-                for (int px = Math.Max(0, (int)x); px < Math.Min(w, (int)(x + len)); px++)
-                for (int py = y0; py < y1; py++)
-                    img.SetPixel(px, py, c);
-                int sx = (int)x;
-                if (sx >= 0 && sx < w)
-                    for (int py = y0; py < y1; py++) img.SetPixel(sx, py, img.GetPixel(sx, py).Lerp(seam, 0.35f));
-                x += len;
-            }
-            for (int px = 0; px < w; px++) img.SetPixel(px, y0, img.GetPixel(px, y0).Lerp(seam, 0.25f));
-            for (int k = 0; k < 18; k++)
-            {
-                int gy = y0 + (int)(Rnd() * (y1 - y0)), gx = (int)(Rnd() * w), gl = (int)(Rnd() * w * 0.2f);
-                for (int px = gx; px < Math.Min(w, gx + gl); px++) img.SetPixel(px, gy, img.GetPixel(px, gy).Lerp(seam, 0.08f));
-            }
-            _ = ph;
-        }
-        Jitter(img, 0.02f);
-        return img;
-    }
-
-    private static Image Tiles(Color b, Color grout, int tile)
-    {
-        int size = tile * 2;
-        var img = Blank(size, size, b);
-        Jitter(img, 0.025f);
-        for (int i = 0; i < size; i++)
-        {
-            img.SetPixel(i, 0, grout);
-            img.SetPixel(i, tile, grout);
-            img.SetPixel(0, i, grout);
-            img.SetPixel(tile, i, grout);
-        }
-        return img;
-    }
-
-    private static Image Carpet(Color b)
-    {
-        var img = Blank(32, 32, b);
-        Jitter(img, 0.10f, 1.1f);
-        var line = new Color(0, 0, 0, 0.12f);
-        for (int i = 0; i < 32; i++)
-        {
-            img.SetPixel(i, 0, img.GetPixel(i, 0).Lerp(Colors.Black, 0.12f));
-            img.SetPixel(i, 16, img.GetPixel(i, 16).Lerp(Colors.Black, 0.12f));
-            img.SetPixel(0, i, img.GetPixel(0, i).Lerp(Colors.Black, 0.12f));
-            img.SetPixel(16, i, img.GetPixel(16, i).Lerp(Colors.Black, 0.12f));
-        }
-        _ = line;
-        return img;
-    }
-
-    private static Image Grass()
-    {
-        var img = Blank(96, 96, new Color("#7fa463"));
-        Color[] blades = { new("#6f9655"), new("#8db36f"), new("#77a05b"), new("#98bd78"), new("#668c4d") };
-        for (int i = 0; i < 96 * 96 / 3; i++)
-        {
-            int x = (int)(Rnd() * 96), y = (int)(Rnd() * 96), len = 2 + (int)(Rnd() * 3);
-            var c = blades[(int)(Rnd() * blades.Length)];
-            for (int k = 0; k < len; k++) img.SetPixel(x, (y + k) % 96, c);
-        }
-        return img;
-    }
-
-    private static Image Pavers(Color b, int slab)
-    {
-        int size = slab * 2;
-        var img = Blank(size, size, b);
-        for (int a = 0; a < 2; a++)
-        for (int c = 0; c < 2; c++)
-        {
-            var col = b.Lerp(Rnd() > 0.5f ? Colors.White : Colors.Black, Rnd() * 0.06f);
-            for (int x = a * slab; x < (a + 1) * slab; x++)
-            for (int y = c * slab; y < (c + 1) * slab; y++)
-                img.SetPixel(x, y, col);
-        }
-        Jitter(img, 0.055f);
-        var joint = new Color("#6f6a62");
-        for (int i = 0; i < size; i++)
-        {
-            img.SetPixel(i, 0, img.GetPixel(i, 0).Lerp(joint, 0.45f));
-            img.SetPixel(i, slab, img.GetPixel(i, slab).Lerp(joint, 0.45f));
-            img.SetPixel(0, i, img.GetPixel(0, i).Lerp(joint, 0.45f));
-            img.SetPixel(slab, i, img.GetPixel(slab, i).Lerp(joint, 0.45f));
-        }
-        return img;
-    }
-
-    private static Image Noise(Color b, float amount, int size)
-    {
-        var img = Blank(size, size, b);
-        Jitter(img, amount);
-        return img;
-    }
-
-    private static Texture2D? _light;
-
-    /// <summary>A soft pool of ceiling light, drawn over floors.</summary>
-    public static Texture2D Light
-    {
-        get
-        {
-            if (_light != null) return _light;
-            var g = new Gradient();
-            g.SetColor(0, new Color(1f, 0.99f, 0.94f, 0.22f));
-            g.SetColor(1, new Color(1f, 0.99f, 0.94f, 0f));
-            _light = new GradientTexture2D
-            {
-                Gradient = g, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f),
-                FillTo = new Vector2(1f, 0.5f), Width = 128, Height = 128
-            };
-            return _light;
-        }
-    }
 }

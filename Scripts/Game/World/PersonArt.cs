@@ -106,12 +106,15 @@ public static class PersonArt
     public static void InBed(Painter p, float bedLength, Color skin, Color hair, Color blanket)
     {
         float top = -bedLength / 2;
-        p.E(0, top + 0.57f, 0.24f, 0.12f, new Color("#a9c9e8"));
+        // Shoulders in a hospital gown, the head on the pillow, then the blanket over the body with the arms out on top.
+        p.E(0, top + 0.57f, 0.25f, 0.12f, new Color("#a9c9e8"));
         p.C(0, top + 0.35f, 0.1f, skin);
         p.C(0, top + 0.3f, 0.085f, hair, false, false);
-        p.R(-0.42f, top + 0.67f, 0.84f, bedLength - 0.83f, 0.07f, blanket);
-        p.R(-0.42f, top + 0.63f, 0.84f, 0.12f, 0.05f, Colors.White);
-        p.E(-0.25f, top + 0.75f, 0.045f, 0.13f, skin, false, false);
-        p.E(0.25f, top + 0.75f, 0.045f, 0.13f, skin, false, false);
+        p.G(-0.37f, top + 0.67f, 0.74f, bedLength - 0.85f, 0.07f, Painter.Lt(blanket, 0.25f), Painter.Dk(blanket, 0.08f));
+        p.G(-0.16f, top + 0.8f, 0.32f, bedLength - 1.1f, 0.14f, new Color(1, 1, 1, 0.22f), new Color(1, 1, 1, 0.04f), false, 0, false);
+        p.L(-0.37f, top + 0.775f, 0.37f, top + 0.775f, new Color(0, 0, 0, 0.14f), 0.015f);
+        p.G(-0.375f, top + 0.63f, 0.75f, 0.13f, 0.04f, Colors.White, new Color("#e6ebf0"));
+        p.E(-0.25f, top + 0.8f, 0.045f, 0.14f, skin, false, false);
+        p.E(0.25f, top + 0.8f, 0.045f, 0.14f, skin, false, false);
     }
 }

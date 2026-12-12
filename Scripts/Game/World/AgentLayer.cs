@@ -112,7 +112,7 @@ public partial class AgentLayer : Node2D
             // Wheeled on a bed or theatre trolley, just ahead of whoever is pushing.
             _p.At(p.X - 1.1f, p.Y, 90, () =>
             {
-                FurnitureArt.Bed(_p, 0.9f, 1.9f, new Color("#5fa8d3"), new Color("#8a9aaa"));
+                FurnitureRenderer.Bed(_p, 1.94f, new Color("#5fa8d3"), new Color("#8494a4"));
                 PersonArt.InBed(_p, 1.9f, skin, hair, new Color("#cfe0f0"));
             });
             _p.Reset();
