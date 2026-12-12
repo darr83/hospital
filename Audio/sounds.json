@@ -4,15 +4,15 @@
     { "id": "amb_day", "bus": "Ambience", "loop": true, "duration": 22, "volumeDb": -8,
       "prompt": "Busy British NHS hospital corridor ambience during the day, distant indistinct chatter, footsteps on vinyl floor, faint trolley wheels, a distant phone, air conditioning hum, no music, no clear words" },
     { "id": "amb_night", "bus": "Ambience", "loop": true, "duration": 22, "volumeDb": -9,
-      "prompt": "Quiet hospital ward at night, soft ventilation hum, very distant patient monitor beeps, an occasional soft footstep, calm and still, no music, no voices" },
+      "prompt": "Hospital ward at night, steady audible ventilation hum, distant patient monitor beeps, occasional soft footsteps and a far-off door, calm, no music, no voices" },
     { "id": "amb_outdoor", "bus": "Ambience", "loop": true, "duration": 22, "volumeDb": -10,
       "prompt": "Outside a city hospital in England, light road traffic passing, birdsong, gentle breeze, distant car park, no sirens, no music" },
 
     { "id": "loop_monitor", "bus": "Rooms", "loop": true, "duration": 8, "volumeDb": -14,
-      "prompt": "Hospital bedside patient monitor, steady single beep about once per second, clean electronic heart rate beep, quiet room" },
+      "prompt": "Hospital heart rate monitor, short separate electronic beeps, one beep every second with silence between beeps, steady rhythm, quiet room" },
     { "id": "loop_ventilator", "bus": "Rooms", "loop": true, "duration": 10, "volumeDb": -14,
       "prompt": "Intensive care mechanical ventilator breathing cycle, soft rhythmic air push and release, gentle machine hiss, quiet monitor beep in the background" },
-    { "id": "loop_mri", "bus": "Rooms", "loop": true, "duration": 10, "volumeDb": -16,
+    { "id": "loop_mri", "bus": "Rooms", "loop": true, "duration": 10, "volumeDb": -28,
       "prompt": "MRI scanner running, loud rhythmic electronic knocking and buzzing pulses with a deep cooling pump hum" },
     { "id": "loop_cafe", "bus": "Rooms", "loop": true, "duration": 16, "volumeDb": -15,
       "prompt": "Small hospital cafe, murmur of indistinct conversation, cups and saucers clinking, espresso machine steaming, till beeping, no music" },
@@ -98,6 +98,6 @@
     { "id": "ui_newday", "bus": "Ui", "duration": 2, "volumeDb": -14,
       "prompt": "Soft morning chime with a hint of birdsong, new day beginning" },
     { "id": "ui_speed", "bus": "Ui", "duration": 0.5, "volumeDb": -16,
-      "prompt": "Short mechanical clock tick click" }
+      "prompt": "Crisp short mechanical clock tick click, clear and close" }
   ]
 }
