@@ -9,3 +9,5 @@ obj/
 export/
 *.tmp
 Screenshots/
+# Godot script UID files are regenerated on import and are not tracked in this repo.
+*.uid
