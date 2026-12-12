@@ -26,6 +26,12 @@ public sealed class Painter
 
     public Painter(CanvasItem ci) => _ci = ci;
 
+    /// <summary>
+    /// Draws from the shared stamp texture instead of outlining every shape. It is used for whatever is redrawn
+    /// every frame (people, dirt), where it is many times quicker; the look is the same at normal sizes.
+    /// </summary>
+    public bool Fast { get; set; }
+
     public Font Font { get; set; } = ThemeDB.FallbackFont;
     public Font Bold { get; set; } = ThemeDB.FallbackFont;
 
@@ -93,13 +99,57 @@ public sealed class Painter
         if (h < 0) { y += h; h = -h; }
         if (blur > 0) Shadow(x, y, w, h, r, blur);
         Apply();
+        if (Fast)
+        {
+            FastBox(new Rect2(x * M, y * M, w * M, h * M), Math.Min(r, Math.Min(w, h) / 2) * M, c, stroke, 0);
+            Done();
+            return;
+        }
         Box(c, Math.Min(r, Math.Min(w, h) / 2), stroke).Draw(_ci.GetCanvasItem(), new Rect2(x * M, y * M, w * M, h * M));
         Done();
+    }
+
+    private static Color Edge(Color c) => new(c.Lerp(c.Darkened(0.45f), 0.55f), c.A);
+
+    private void Stamp(Rect2 source, Rect2 target, Color c) => _ci.DrawTextureRectRegion(Stamps.Atlas, target, source, c);
+
+    private void Patch(Rect2 rect, float radius, Color c, int kind)
+    {
+        if (rect.Size.X <= 0 || rect.Size.Y <= 0) return;
+        int want = (int)Math.Round(Math.Min(radius, Math.Min(rect.Size.X, rect.Size.Y) / 2));
+        if (want < 1 && kind == 0) { Stamp(Stamps.Solid, rect, c); return; }
+        var (source, margin) = Stamps.Rounded(Math.Max(1, want), kind);
+        var m = new Vector2(margin, margin);
+        RenderingServer.CanvasItemAddNinePatch(_ci.GetCanvasItem(), rect, source, Stamps.Atlas.GetRid(), m, m,
+            RenderingServer.NinePatchAxisMode.Stretch, RenderingServer.NinePatchAxisMode.Stretch, true, c);
+    }
+
+    /// <summary>A rounded box from stamps: a darker rim, the fill, and for shaded boxes a second colour fading across it.</summary>
+    private void FastBox(Rect2 rect, float radius, Color c, bool stroke, int fade, Color? fadeTo = null)
+    {
+        var fill = fadeTo ?? c;
+        if (stroke && rect.Size.X > 3 && rect.Size.Y > 3)
+        {
+            Patch(rect, radius, Edge(fill.Lerp(c, 0.5f)), 0);
+            rect = rect.Grow(-1);
+            radius = Math.Max(0, radius - 1);
+        }
+        Patch(rect, radius, fill, 0);
+        if (fade != 0) Patch(rect, radius, c, fade);
     }
 
     public void E(float x, float y, float rx, float ry, Color c, bool shadow = false, bool stroke = true)
     {
         Apply();
+        if (Fast)
+        {
+            Vector2 centre = new(x * M, y * M), half = new(rx * M, ry * M);
+            if (shadow) Stamp(Stamps.Disc, new Rect2(centre + ShadowOffset() - half, half * 2), ShadowColour);
+            if (stroke) Stamp(Stamps.Disc, new Rect2(centre - half - new Vector2(0.5f, 0.5f), half * 2 + Vector2.One), Edge(c));
+            Stamp(Stamps.Disc, new Rect2(centre - half, half * 2), c);
+            Done();
+            return;
+        }
         var pts = Ellipse(x * M, y * M, rx * M, ry * M);
         if (shadow)
         {
@@ -121,6 +171,11 @@ public sealed class Painter
 
     public void C(float x, float y, float r, Color c, bool shadow = false, bool stroke = true)
     {
+        if (Fast)
+        {
+            E(x, y, r, r, c, shadow, stroke && r * M > 2.5f);
+            return;
+        }
         Apply();
         if (shadow) _ci.DrawCircle(new Vector2(x * M, y * M) + ShadowOffset(), r * M + 0.5f, ShadowColour, true, -1, true);
         _ci.DrawCircle(new Vector2(x * M, y * M), r * M, c, true, -1, true);
@@ -130,6 +185,15 @@ public sealed class Painter
 
     public void L(float x1, float y1, float x2, float y2, Color c, float w = 0.03f)
     {
+        if (Fast)
+        {
+            Vector2 a = new(x1 * M, y1 * M), b = new(x2 * M, y2 * M);
+            float width = Math.Max(1, w * M);
+            _ci.DrawSetTransformMatrix(_m * new Transform2D((b - a).Angle(), a));
+            Stamp(Stamps.Solid, new Rect2(0, -width / 2, a.DistanceTo(b), width), c);
+            Done();
+            return;
+        }
         Apply();
         _ci.DrawLine(new Vector2(x1 * M, y1 * M), new Vector2(x2 * M, y2 * M), c, Math.Max(1, w * M), true);
         Done();
@@ -147,6 +211,12 @@ public sealed class Painter
         if (blur > 0) Shadow(x, y, w, h, r, blur);
         Apply();
         r = Math.Min(r, Math.Min(w, h) / 2);
+        if (Fast)
+        {
+            FastBox(new Rect2(x * M, y * M, w * M, h * M), r * M, from, stroke, across ? 2 : 1, to);
+            Done();
+            return;
+        }
         float px = x * M, py = y * M, pw = w * M, ph = h * M, pr = r * M;
         int steps = pr < 1.5f ? 1 : pr < 5 ? 3 : 5;
         var pts = new List<Vector2>(4 * (steps + 1));
@@ -183,6 +253,13 @@ public sealed class Painter
     public void Shadow(float x, float y, float w, float h, float r, float blur, float alpha = 0.24f)
     {
         Apply();
+        if (Fast)
+        {
+            var so = ShadowOffset(blur > 7 ? 1.6f : 1f);
+            Patch(new Rect2(x * M + so.X, y * M + so.Y, w * M, h * M), Math.Min(r, Math.Min(w, h) / 2) * M, new Color(0, 0, 0, alpha * 0.8f), 0);
+            Done();
+            return;
+        }
         int spread = Math.Max(1, (int)Math.Round(blur * Fine * 0.75f));
         int radius = (int)Math.Round(Math.Min(r, Math.Min(w, h) / 2) * M);
         var key = (radius, spread, (int)(alpha * 100));
@@ -215,6 +292,19 @@ public sealed class Painter
     {
         C(x, y, r, c, shadow);
         C(x - r * 0.28f, y - r * 0.3f, r * 0.45f, new Color(1, 1, 1, 0.28f), false, false);
+    }
+
+    /// <summary>A ring or a dot given in world pixels (not metres), for markers around people.</summary>
+    public void RingPx(Vector2 centre, float radius, Color c)
+    {
+        _ci.DrawSetTransformMatrix(Transform2D.Identity);
+        Stamp(Stamps.Ring, new Rect2(centre - Vector2.One * radius, Vector2.One * radius * 2), c);
+    }
+
+    public void DotPx(Vector2 centre, float radius, Color c)
+    {
+        _ci.DrawSetTransformMatrix(Transform2D.Identity);
+        Stamp(Stamps.Disc, new Rect2(centre - Vector2.One * radius, Vector2.One * radius * 2), c);
     }
 
     public void Poly(Vector2[] metres, Color c)

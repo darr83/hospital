@@ -37,14 +37,15 @@ public partial class MapRenderer : Node2D
     {
         _font = ThemeDB.FallbackFont;
         TextureRepeat = TextureRepeatEnum.Enabled;
-        TextureFilter = TextureFilterEnum.Linear;
+        TextureFilter = _layer == MapLayer.Canopy ? TextureFilterEnum.LinearWithMipmaps : TextureFilterEnum.Linear;
         _p = new Painter(this)
         {
             Font = _font,
             Bold = new FontVariation { BaseFont = _font, VariationEmbolden = 0.9f, SpacingGlyph = 1 }
         };
-        _sim.Events.Subscribe<GridChangedEvent>(_ => QueueRedraw());
-        _sim.Events.Subscribe<RoomStatusChangedEvent>(_ => QueueRedraw());
+        if (_layer != MapLayer.Root) return;
+        _sim.Events.Subscribe<GridChangedEvent>(_ => _stale = true);
+        _sim.Events.Subscribe<RoomStatusChangedEvent>(_ => _stale = true);
         BuildParts();
     }
 
@@ -59,7 +60,11 @@ public partial class MapRenderer : Node2D
     {
         _p.Reset();
         if (_layer == MapLayer.Ground) DrawGround();
+        if (_layer == MapLayer.Grid) DrawGridLines(0, 0, _sim.Db.Settings.MapWidth, _sim.Db.Settings.MapHeight);
+        if (_layer == MapLayer.Floor) DrawFloors();
         if (_layer == MapLayer.Canopy) DrawCanopy();
+        if (_layer == MapLayer.Vehicles) DrawVehicles();
+        if (_layer == MapLayer.TreeSheet) DrawTreeSheet();
         if (_layer is not (MapLayer.Furniture or MapLayer.Walls)) return;
 
         foreach (var f in _sim.State.Furniture) DrawFurniture(f);
@@ -139,16 +144,11 @@ public partial class MapRenderer : Node2D
     private void DrawFloorSigns()
     {
         if (_layer != MapLayer.Walls) return;
-        var counts = new Dictionary<string, int>();
-        var seen = new Dictionary<string, int>();
-        foreach (var r in _sim.State.Rooms) counts[r.DefId] = counts.GetValueOrDefault(r.DefId) + 1;
-        foreach (var room in _sim.State.Rooms.OrderBy(r => r.Y).ThenBy(r => r.X))
+        var labels = SignLabels();
+        foreach (var room in _sim.State.Rooms)
         {
+            if (!labels.TryGetValue(room.Id, out string? name) || !OwnsRoom(room, 2)) continue;
             var def = _sim.Db.Rooms[room.DefId];
-            if (def.IsCorridor || def.IsOutdoor || room.Status == RoomStatus.UnderConstruction) continue;
-            seen[room.DefId] = seen.GetValueOrDefault(room.DefId) + 1;
-            if (!Owns(room.X, room.Y)) continue;
-            string name = (def.SignName != "" ? def.SignName : def.Name).ToUpperInvariant() + (counts[room.DefId] > 1 ? $" {seen[room.DefId]}" : "");
             var colour = def.Accent != "" ? new Color(def.Accent) : new Color("#5b6b80");
             var door = SignDoor(room);
             if (door == null)
@@ -172,6 +172,23 @@ public partial class MapRenderer : Node2D
             _p.At(at.X, at.Y, deg, () =>
                 _p.Poly(new[] { new Vector2(-0.15f, -0.3f), new Vector2(0, -0.43f), new Vector2(0.15f, -0.3f) }, colour));
         }
+    }
+
+    /// <summary>The name painted outside each finished room, numbered when there is more than one of a kind.</summary>
+    private Dictionary<int, string> SignLabels()
+    {
+        var labels = new Dictionary<int, string>();
+        var counts = new Dictionary<string, int>();
+        var seen = new Dictionary<string, int>();
+        foreach (var r in _sim.State.Rooms) counts[r.DefId] = counts.GetValueOrDefault(r.DefId) + 1;
+        foreach (var room in _sim.State.Rooms.OrderBy(r => r.Y).ThenBy(r => r.X))
+        {
+            var def = _sim.Db.Rooms[room.DefId];
+            if (def.IsCorridor || def.IsOutdoor || room.Status == RoomStatus.UnderConstruction) continue;
+            seen[room.DefId] = seen.GetValueOrDefault(room.DefId) + 1;
+            labels[room.Id] = (def.SignName != "" ? def.SignName : def.Name).ToUpperInvariant() + (counts[room.DefId] > 1 ? $" {seen[room.DefId]}" : "");
+        }
+        return labels;
     }
 
     private (float Size, float Width) Fit(string text, float maxWidth)
@@ -216,7 +233,7 @@ public partial class MapRenderer : Node2D
 
     private void DrawRoomStatus(Room room)
     {
-        if (room.Status == RoomStatus.Operational || _layer != MapLayer.Walls || !Owns(room.X, room.Y)) return;
+        if (room.Status == RoomStatus.Operational || _layer != MapLayer.Walls || !OwnsRoom(room, 0)) return;
         var def = _sim.Db.Rooms[room.DefId];
         if (def.IsCorridor && room.Status != RoomStatus.UnderConstruction) return;
         var rect = new Rect2(room.X * T, room.Y * T, room.W * T, room.H * T);

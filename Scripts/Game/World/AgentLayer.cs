@@ -29,7 +29,19 @@ public partial class AgentLayer : Node2D
     private readonly List<Farewell> _farewells = new();
     private Font _font = null!;
     private Painter _p = null!;
-    private readonly Dictionary<int, (Vector2 Last, float Deg, float Phase)> _facing = new();
+    private readonly Dictionary<Agent, (Vector2 Last, float Deg, float Phase)> _facing = new();
+
+    /// <summary>Where someone was at the last two simulation steps, so they glide between them instead of hopping.</summary>
+    private sealed class Track
+    {
+        public Vector2 From, To;
+        public int Seen;
+    }
+
+    private readonly Dictionary<Agent, Track> _tracks = new();
+    private long _lastStepTime = -1;
+    private int _frame;
+    private Rect2 _view;
 
     public int SelectedPatientId { get; set; }
     public int SelectedStaffId { get; set; }
@@ -43,7 +55,8 @@ public partial class AgentLayer : Node2D
     public override void _Ready()
     {
         _font = ThemeDB.FallbackFont;
-        _p = new Painter(this) { Font = _font };
+        _p = new Painter(this) { Font = _font, Fast = true };
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _sim.Events.Subscribe<BodyRemovedEvent>(e => AddFarewell(e.X, e.Y));
     }
 
@@ -57,32 +70,77 @@ public partial class AgentLayer : Node2D
             _farewells[i].Age += (float)delta;
             if (_farewells[i].Age > FarewellSeconds) _farewells.RemoveAt(i);
         }
+        UpdateTracks();
         QueueRedraw();
     }
+
+    private void UpdateTracks()
+    {
+        _frame++;
+        bool stepped = _sim.State.TimeSeconds != _lastStepTime;
+        _lastStepTime = _sim.State.TimeSeconds;
+        foreach (var p in _sim.State.Patients) Follow(p, stepped);
+        foreach (var s in _sim.State.Staff) if (s.OnSite) Follow(s, stepped);
+        if (_frame % 600 != 0) return;
+        // Forget people who have left.
+        foreach (var gone in _tracks.Where(t => t.Value.Seen < _frame - 300).Select(t => t.Key).ToList())
+        {
+            _tracks.Remove(gone);
+            _facing.Remove(gone);
+        }
+    }
+
+    private void Follow(Agent a, bool stepped)
+    {
+        var now = new Vector2(a.X, a.Y);
+        if (!_tracks.TryGetValue(a, out var track))
+        {
+            track = new Track { From = now, To = now };
+            _tracks[a] = track;
+        }
+        else if (stepped)
+        {
+            track.From = track.To;
+            track.To = now;
+            // Anyone moved a long way in one go (a transfer, a loaded game) appears there rather than sliding across.
+            if (track.From.DistanceSquaredTo(now) > 4) track.From = now;
+        }
+        else if (track.To != now) track.From = track.To = now;
+        track.Seen = _frame;
+    }
+
+    /// <summary>Where to draw someone, in tiles: part-way between their last two steps.</summary>
+    private Vector2 At(Agent a) =>
+        _tracks.TryGetValue(a, out var t) ? t.From.Lerp(t.To, _sim.StepFraction) : new Vector2(a.X, a.Y);
+
+    private bool InView(Agent a) => _view.HasPoint(At(a) * T);
 
     public override void _Draw()
     {
         _p.Reset();
+        // Only what is on screen (and a little around it) is drawn.
+        var toWorld = GetCanvasTransform().AffineInverse();
+        _view = new Rect2(toWorld * Vector2.Zero, GetViewportRect().Size * toWorld.X.X).Grow(3 * T);
         DrawDirt();
         foreach (var p in _sim.State.Patients)
-            if (p.State is PatientState.Deceased or PatientState.BeingRemoved) DrawStretcher(p);
+            if (p.State is PatientState.Deceased or PatientState.BeingRemoved && InView(p)) DrawStretcher(p);
         foreach (var p in _sim.State.Patients)
-            if (p.State is not (PatientState.Deceased or PatientState.BeingRemoved)) DrawPatient(p);
-        foreach (var s in _sim.State.Staff) if (s.OnSite) DrawStaff(s);
+            if (p.State is not (PatientState.Deceased or PatientState.BeingRemoved) && InView(p)) DrawPatient(p);
+        foreach (var s in _sim.State.Staff) if (s.OnSite && InView(s)) DrawStaff(s);
         _p.Reset();
         foreach (var f in _farewells) DrawWings(f);
     }
 
-    private static Vector2 Pos(Agent a) => new(a.X * T, a.Y * T);
+    private Vector2 Pos(Agent a) => At(a) * T;
 
     /// <summary>Which way someone faces: the way they last walked, with a little step animation while moving.</summary>
     private (float Deg, float Walk) Facing(Agent a)
     {
-        var pos = new Vector2(a.X, a.Y);
-        if (!_facing.TryGetValue(a.Id, out var f)) f = (pos, 0, 0);
+        var pos = At(a);
+        if (!_facing.TryGetValue(a, out var f)) f = (pos, 0, 0);
         var d = pos - f.Last;
         float walk = 0;
-        if (d.LengthSquared() > 0.0004f)
+        if (d.LengthSquared() > 0.00002f)
         {
             f.Deg = Mathf.RadToDeg(Mathf.Atan2(d.Y, d.X)) - 90;
             f.Phase += d.Length() * 9;
@@ -90,7 +148,7 @@ public partial class AgentLayer : Node2D
         }
         else if (a.HasTarget) walk = Mathf.Sin(f.Phase);
         f.Last = pos;
-        _facing[a.Id] = f;
+        _facing[a] = f;
         return (f.Deg, walk);
     }
 
@@ -98,8 +156,9 @@ public partial class AgentLayer : Node2D
     {
         var pos = Pos(p);
         var color = TriageColors[Math.Clamp(p.TriageCategory, 0, 5)];
-        if (p.Id == SelectedPatientId) DrawArc(pos, 15, 0, Mathf.Tau, 24, Colors.White, 3);
+        if (p.Id == SelectedPatientId) _p.RingPx(pos, 16.5f, Colors.White);
         var (deg, walk) = Facing(p);
+        var at = At(p);
         var skin = PersonArt.SkinFor(p.Id);
         var hair = PersonArt.HairFor(p.Id);
         if (p.IsBaby)
@@ -110,7 +169,7 @@ public partial class AgentLayer : Node2D
         if (p.CarriedById != 0 && p.State is PatientState.ToWard or PatientState.ToAnaesthetic or PatientState.ToTheatre or PatientState.ToRecovery)
         {
             // Wheeled on a bed or theatre trolley, just ahead of whoever is pushing.
-            _p.At(p.X - 1.1f, p.Y, 90, () =>
+            _p.At(at.X - 1.1f, at.Y, 90, () =>
             {
                 FurnitureRenderer.Bed(_p, 1.94f, new Color("#5fa8d3"), new Color("#8494a4"));
                 PersonArt.InBed(_p, 1.9f, skin, hair, new Color("#cfe0f0"));
@@ -129,8 +188,8 @@ public partial class AgentLayer : Node2D
             if (p.TriageCategory > 0)
             {
                 _p.Reset();
-                DrawCircle(pos + new Vector2(10, -10), 4, color);
-                DrawArc(pos + new Vector2(10, -10), 4, 0, Mathf.Tau, 12, new Color(0, 0, 0, 0.5f), 1);
+                _p.DotPx(pos + new Vector2(10, -10), 4.6f, new Color(0, 0, 0, 0.5f));
+                _p.DotPx(pos + new Vector2(10, -10), 3.8f, color);
             }
         }
         else
@@ -138,8 +197,8 @@ public partial class AgentLayer : Node2D
             bool sitting = onIt && fdef!.Category == "Seating";
             if (sitting) deg = 90 * (furniture!.Rotation & 3);
             // The triage colour shows as a ring on the floor around them.
-            if (p.TriageCategory > 0) DrawArc(pos, 10.5f, 0, Mathf.Tau, 24, new Color(color, 0.9f), 2.5f);
-            PersonArt.Draw(_p, p.X, p.Y, deg, PersonArt.Civilian(p.Id), skin, hair, sitting, gown: p.TreatmentFurnitureId != 0, walk: sitting ? 0 : walk,
+            if (p.TriageCategory > 0) _p.RingPx(pos, 11.8f, new Color(color, 0.9f));
+            PersonArt.Draw(_p, at.X, at.Y, deg, PersonArt.Civilian(p.Id), skin, hair, sitting, gown: p.TreatmentFurnitureId != 0, walk: sitting ? 0 : walk,
                 scale: PersonArt.ScaleForAge(p.Age));
             _p.Reset();
         }
@@ -166,7 +225,8 @@ public partial class AgentLayer : Node2D
         else
         {
             var holder = p.CarriedById != 0 ? (Agent?)_sim.StaffById(p.CarriedById) : _sim.PatientById(p.MotherId);
-            float x = p.X, y = p.Y;
+            var here = At(p);
+            float x = here.X, y = here.Y;
             if (holder != null && holder is Patient mum && !mum.HasTarget && mum.TreatmentFurnitureId != 0)
                 y += 0.28f; // on mum's bed, on her tummy
             else if (holder != null)
@@ -174,13 +234,14 @@ public partial class AgentLayer : Node2D
                 // In someone's arms, just in front of them.
                 var (deg, _) = Facing(holder);
                 float a = Mathf.DegToRad(deg);
-                x = holder.X - Mathf.Sin(a) * 0.16f;
-                y = holder.Y + Mathf.Cos(a) * 0.16f;
+                var held = At(holder);
+                x = held.X - Mathf.Sin(a) * 0.16f;
+                y = held.Y + Mathf.Cos(a) * 0.16f;
             }
             PersonArt.Baby(_p, x, y, skin, girl);
         }
         _p.Reset();
-        if (p.Id == SelectedPatientId) DrawArc(Pos(p), 9, 0, Mathf.Tau, 20, Colors.White, 2);
+        if (p.Id == SelectedPatientId) _p.RingPx(Pos(p), 10, Colors.White);
     }
 
     private void DrawStretcher(Patient p)
@@ -194,17 +255,18 @@ public partial class AgentLayer : Node2D
         DrawRect(frame.Grow(-1), new Color("#f4f6f8"));
         DrawLine(new Vector2(pos.X - 6, pos.Y - 6), new Vector2(pos.X - 6, pos.Y + 6), new Color(0, 0, 0, 0.12f), 1);
         DrawLine(new Vector2(pos.X + 4, pos.Y - 6), new Vector2(pos.X + 4, pos.Y + 6), new Color(0, 0, 0, 0.12f), 1);
-        DrawCircle(new Vector2(pos.X - 11, pos.Y + 8), 2.5f, new Color("#1f2430"));
-        DrawCircle(new Vector2(pos.X + 11, pos.Y + 8), 2.5f, new Color("#1f2430"));
+        _p.DotPx(new Vector2(pos.X - 11, pos.Y + 8), 2.5f, new Color("#1f2430"));
+        _p.DotPx(new Vector2(pos.X + 11, pos.Y + 8), 2.5f, new Color("#1f2430"));
     }
 
     private void DrawStaff(StaffMember s)
     {
         var pos = Pos(s);
-        if (s.Id == SelectedStaffId) DrawArc(pos, 15, 0, Mathf.Tau, 24, Colors.White, 3);
+        if (s.Id == SelectedStaffId) _p.RingPx(pos, 16.5f, Colors.White);
         var (deg, walk) = Facing(s);
+        var at = At(s);
         bool sitting = !s.HasTarget && s.Duty == StaffDuty.OnBreak;
-        PersonArt.Draw(_p, s.X, s.Y, deg, PersonArt.Staff(s.RoleId, s.GradeId), PersonArt.SkinFor(s.Id), PersonArt.HairFor(s.Id), sitting, walk: walk);
+        PersonArt.Draw(_p, at.X, at.Y, deg, PersonArt.Staff(s.RoleId, s.GradeId), PersonArt.SkinFor(s.Id), PersonArt.HairFor(s.Id), sitting, walk: walk);
         _p.Reset();
 
         // On a break: a small cup of tea beside them. Very tired: a sleepy "z".
@@ -282,6 +344,7 @@ public partial class AgentLayer : Node2D
         foreach (var room in _sim.State.Rooms)
         {
             if (room.Cleanliness >= 70 || !_sim.Db.Rooms[room.DefId].TracksCleanliness) continue;
+            if (!_view.Intersects(new Rect2(room.X * T, room.Y * T, room.W * T, room.H * T))) continue;
             int marks = (int)((70 - room.Cleanliness) / 70 * room.W * room.H * 0.6f) + 1;
             uint seed = (uint)room.Id * 2654435761u;
             for (int i = 0; i < marks; i++)
