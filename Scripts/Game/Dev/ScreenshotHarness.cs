@@ -22,10 +22,13 @@ public partial class ScreenshotHarness : Node
 
     private readonly bool _mockup;
 
-    public ScreenshotHarness(string folder, bool mockup = false)
+    private readonly bool _art;
+
+    public ScreenshotHarness(string folder, bool mockup = false, bool art = false)
     {
         _folder = folder;
         _mockup = mockup;
+        _art = art;
     }
 
     public override void _Ready() => _ = Run();
@@ -87,7 +90,8 @@ public partial class ScreenshotHarness : Node
     {
         try
         {
-            if (_mockup) await Mockup();
+            if (_art) await ArtTour();
+            else if (_mockup) await Mockup();
             else await Scenario();
         }
         catch (Exception e)
@@ -95,6 +99,69 @@ public partial class ScreenshotHarness : Node
             GD.PrintErr("Screenshot run failed: ", e);
         }
         GetTree().Quit();
+    }
+
+    /// <summary>
+    /// Art review: builds the whole demo hospital, then saves a close-up of every department with the
+    /// interface hidden, and a catalogue sheet of every furniture item. Started with "-- --art=FOLDER".
+    /// </summary>
+    private async Task ArtTour()
+    {
+        var root = GameRoot.I;
+        await Frames();
+        root.StartSession(Simulation.NewGame(root.Db, 2026, "St Blueprint's Hospital"));
+        var sim = root.Sim!;
+        sim.SpeedIndex = 0;
+        DemoHospital.Build(sim); DemoHospital.Staff(sim);
+        DemoHospital.BuildShared(sim); DemoHospital.StaffShared(sim);
+        DemoHospital.BuildDiagnostics(sim); DemoHospital.StaffDiagnostics(sim);
+        DemoHospital.BuildInpatient(sim); DemoHospital.StaffInpatient(sim);
+        DemoHospital.BuildSurgery(sim); DemoHospital.StaffSurgery(sim);
+        DemoHospital.BuildDaySurgery(sim); DemoHospital.StaffDaySurgery(sim);
+        DemoHospital.BuildOutpatients(sim); DemoHospital.StaffOutpatients(sim);
+        DemoHospital.BuildSpecialities(sim); DemoHospital.StaffSpecialities(sim);
+        DemoHospital.BuildSpecialities2(sim); DemoHospital.StaffSpecialities2(sim);
+        DemoHospital.BuildSpecialities3(sim); DemoHospital.StaffSpecialities3(sim);
+        sim.RunMinutes(5 * 60);
+        root.Hud!.Visible = false;
+        await Frames(20);
+
+        var view = GetViewport().GetVisibleRect().Size;
+        root.Camera.CentreOn(78, 110);
+        root.Camera.Zoom = new Vector2(0.42f, 0.42f);
+        await Shot("art_whole_site");
+        root.Camera.CentreOn(sim.SiteEntrance.X - 4, sim.SiteEntrance.Y - 7);
+        root.Camera.Zoom = new Vector2(1.6f, 1.6f);
+        await Shot("art_entrance_and_road");
+
+        foreach (var group in sim.State.Rooms.Where(r => sim.Db.Rooms[r.DefId].Kind != "corridor")
+                     .GroupBy(r => sim.Db.Rooms[r.DefId].DepartmentId).OrderBy(g => g.Key))
+        {
+            // Big departments are split into halves along their longer side so items stay readable.
+            var rooms = group.OrderBy(r => r.X + r.Y * 0.01f).ToList();
+            int parts = rooms.Count > 5 ? 2 : 1;
+            for (int part = 0; part < parts; part++)
+            {
+                var slice = rooms.Skip(part * rooms.Count / parts).Take((rooms.Count + parts - 1) / parts).ToList();
+                float x0 = slice.Min(r => r.X) - 1.5f, y0 = slice.Min(r => r.Y) - 1.5f;
+                float x1 = slice.Max(r => r.X + r.W) + 1.5f, y1 = slice.Max(r => r.Y + r.H) + 1.5f;
+                float zoom = Math.Clamp(Math.Min(view.X / ((x1 - x0) * GameRoot.Tile), view.Y / ((y1 - y0) * GameRoot.Tile)), 1.2f, 3.2f);
+                root.Camera.CentreOn((x0 + x1) / 2, (y0 + y1) / 2);
+                root.Camera.Zoom = new Vector2(zoom, zoom);
+                await Frames(6);
+                await Shot("art_" + group.Key + (parts > 1 ? "_" + (part + 1) : ""));
+            }
+        }
+
+        var sheet = new FurnitureSheet(root.Db);
+        root.AddChild(sheet);
+        for (int page = 0; page < sheet.Pages; page++)
+        {
+            root.Camera.CentreOn(sheet.PageCentre(page).X, sheet.PageCentre(page).Y);
+            root.Camera.Zoom = new Vector2(4.06f, 4.06f);
+            await Frames(6);
+            await Shot("art_catalogue_" + (page + 1));
+        }
     }
 
     /// <summary>Two representative screens for comparing interface styles.</summary>
