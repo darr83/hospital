@@ -42,4 +42,25 @@ public static class FurnitureGeometry
             if (r == role) return tile;
         return null;
     }
+
+    /// <summary>
+    /// Bed spaces: slots beside a bed, seen from the foot looking at the head. head_right is the bed's staff access tile.
+    /// Returned as local offsets for Transform.
+    /// </summary>
+    public static (int Lx, int Ly) BedSlot(string slot) => slot switch
+    {
+        "head_left" => (-1, 0),
+        "head_right" => (1, 0),
+        "foot_left" => (-1, 1),
+        _ => (1, 1)
+    };
+
+    /// <summary>Unit step from the bed head towards its foot, in world tiles, for a rotation.</summary>
+    public static (int Dx, int Dy) FootDirection(int rotation) => (rotation & 3) switch
+    {
+        0 => (0, 1),
+        1 => (-1, 0),
+        2 => (0, -1),
+        _ => (1, 0)
+    };
 }

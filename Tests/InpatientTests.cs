@@ -39,7 +39,7 @@ public static class InpatientTests
     public static void Wards_OperateWithStaff()
     {
         var sim = Full(31);
-        sim.RunMinutes(120);
+        sim.RunMinutes(180); // the 9 x 12 ward takes longer to build than the old 9 x 6 one
         foreach (var room in sim.State.Rooms.Where(r => sim.Db.Rooms[r.DefId].DepartmentId == "inpatient"))
             Check.Equal(RoomStatus.Operational, room.Status, sim.Db.Rooms[room.DefId].Name + ": " +
                 string.Join("; ", sim.Operational.Evaluate(room).Items.Where(i => !i.Ok).Select(i => i.Text)));

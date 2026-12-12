@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BlueprintHospital.Sim.Data;
 using BlueprintHospital.Sim.World;
 using Godot;
@@ -49,7 +50,7 @@ public static class FurnitureArt
                 case "supply_trolley": Trolley(p, 0.7f, 0.5f, H("#e5eaef")); break;
                 case "medicine_cabinet": MedCabinet(p, w, h); break;
                 case "toilet": Toilet(p); break;
-                case "ward_bed": Bed(p, w, h, H("#5fa8d3"), H("#8a9aaa")); WardCurtain(p, w, h); break;
+                case "ward_bed": Bed(p, w, h, H("#5fa8d3"), H("#8a9aaa")); break;
                 case "bedside_locker": Locker(p); break;
                 case "visitor_chair": Chair(p, 0, 0, 0, H("#7d9fb5")); break;
                 case "nurses_station": NursesStation(p, w, h); break;
@@ -491,17 +492,110 @@ public static class FurnitureArt
     // ---------------------------------------------------------------- wards
 
     /// <summary>A privacy curtain rail around the bed, drawn as a light dashed outline.</summary>
-    private static void WardCurtain(Painter p, float w, float h)
+
+    // ---------------------------------------------------------------- bed spaces
+
+    private static readonly HashSet<string> BaySpaceBeds = new() { "ward_bed", "trolley_bed", "icu_bed", "hdu_bed", "recovery_trolley" };
+
+    /// <summary>
+    /// The fittings of a bed space, drawn over the walls: curtain rails round the space (dividers drawn, the front
+    /// pulled back), and for ward and trolley beds the bed-head services panel (oxygen, air, suction, sockets, call
+    /// button) with a monitor on a wall arm where staff stand. Only for a bed with its head against a wall.
+    /// </summary>
+    public static void DrawBedSpace(Painter p, FurnitureDefinition def, FurnitureInstance f, TileRect room, int bedsInRoom)
     {
-        var rail = new Color(0.42f, 0.56f, 0.68f, 0.55f);
-        float x0 = -w / 2 + 0.02f, x1 = w / 2 - 0.02f, y0 = -h / 2 + 0.02f, y1 = h / 2 - 0.02f;
-        for (float y = y0; y < y1; y += 0.16f)
+        if (!BaySpaceBeds.Contains(def.Id)) return;
+        var head = FurnitureGeometry.Transform(def, f.X, f.Y, f.Rotation, 0, 0);
+        var (fx, fy) = FurnitureGeometry.FootDirection(f.Rotation);
+        if (room.Contains(head.X - fx, head.Y - fy)) return; // not against a wall
+        var lt = FurnitureGeometry.Transform(def, f.X, f.Y, f.Rotation, -1, 0);
+        var rt = FurnitureGeometry.Transform(def, f.X, f.Y, f.Rotation, 1, 0);
+        bool left = room.Contains(lt.X, lt.Y), right = room.Contains(rt.X, rt.Y);
+        var (fw, fh) = FurnitureGeometry.Size(def, f.Rotation);
+        float h = def.Height;
+        p.At(f.X + fw / 2f, f.Y + fh / 2f, 90 * (f.Rotation & 3), () =>
         {
-            p.L(x0, y, x0, Math.Min(y1, y + 0.09f), rail, 0.025f);
-            p.L(x1, y, x1, Math.Min(y1, y + 0.09f), rail, 0.025f);
+            float top = -h / 2, front = top + 2.85f;
+            if (bedsInRoom > 1)
+            {
+                float x0 = left ? -1.5f : -0.5f, x1 = right ? 1.5f : 0.5f;
+                if (left) Curtain(p, -1.5f + 0.03f, top, -1.5f + 0.03f, front, false);
+                if (right) Curtain(p, 1.5f - 0.03f, top, 1.5f - 0.03f, front, false);
+                Curtain(p, x0 + 0.03f, front, x1 - 0.03f, front, true);
+            }
+            if (def.Id is "ward_bed" or "trolley_bed" or "recovery_trolley")
+                p.At(0, top, 0, () => ServicesPanel(p, 0.95f));
+            if (def.Id == "ward_bed" && right)
+                p.At(1f, top, 0, () => WallMonitor(p));
+        });
+    }
+
+    /// <summary>A curtain on a ceiling rail; open curtains are bunched at the ends.</summary>
+    private static void Curtain(Painter p, float x1, float y1, float x2, float y2, bool open)
+    {
+        var a = new Vector2(x1, y1); var b = new Vector2(x2, y2);
+        p.L(a.X, a.Y, b.X, b.Y, H("#8f9aa6"), 0.03f);
+        var d = b - a; float len = d.Length();
+        if (len < 0.01f) return;
+        var u = d / len; var n = new Vector2(-u.Y, u.X);
+        var c1 = H("#86bfd3"); var c2 = H("#5f9fba");
+        void Fabric(float from, float to, float thick)
+        {
+            var pa = a + u * from; var pb = a + u * to;
+            p.L(pa.X, pa.Y, pb.X, pb.Y, c1, thick);
+            int folds = Math.Max(2, (int)((to - from) / 0.14f));
+            for (int i = 0; i <= folds; i++)
+            {
+                var q = a + u * (from + (to - from) * i / folds);
+                var q1 = q - n * (thick / 2); var q2 = q + n * (thick / 2);
+                p.L(q1.X, q1.Y, q2.X, q2.Y, c2, 0.02f);
+            }
         }
-        p.R(x0 - 0.02f, y0 - 0.02f, 0.1f, 0.05f, 0.02f, H("#c8a2c8"), 0, false); // curtain bunched at the head
-        p.R(x1 - 0.08f, y0 - 0.02f, 0.1f, 0.05f, 0.02f, H("#c8a2c8"), 0, false);
+        if (open)
+        {
+            Fabric(0, Math.Min(0.45f, len / 2), 0.13f);
+            Fabric(Math.Max(len - 0.45f, len / 2), len, 0.13f);
+        }
+        else Fabric(0, len, 0.08f);
+    }
+
+    /// <summary>Bed-head services on the wall (wall along y = 0, room below): oxygen flowmeter, air, suction jar, sockets, call button, and the reading light's glow.</summary>
+    private static void ServicesPanel(Painter p, float len)
+    {
+        p.E(0, 0.55f, len * 0.45f, 0.45f, new Color(1f, 0.93f, 0.7f, 0.14f), false, false);
+        p.R(-len / 2, 0.02f, len, 0.17f, 0.03f, H("#eef1f3"), 3);
+        p.R(-len / 2 + 0.03f, 0.05f, len - 0.06f, 0.03f, 0.01f, H("#cfd6dc"), 0, false);
+        p.C(-len / 2 + 0.2f, 0.12f, 0.065f, Colors.White);
+        p.C(-len / 2 + 0.2f, 0.12f, 0.04f, H("#1b8e3a"), false, false);
+        p.R(-len / 2 + 0.16f, 0.17f, 0.08f, 0.12f, 0.03f, new Color(0.75f, 0.92f, 0.8f, 0.95f));
+        p.C(-len / 2 + 0.38f, 0.12f, 0.04f, H("#263238"), false, false);
+        p.C(-len / 2 + 0.38f, 0.12f, 0.02f, Colors.White, false, false);
+        p.C(len / 2 - 0.22f, 0.13f, 0.07f, H("#f2c400"));
+        p.C(len / 2 - 0.22f, 0.13f, 0.035f, H("#fff3b0"), false, false);
+        for (int i = 0; i < 3; i++) p.R(-0.18f + i * 0.13f, 0.08f, 0.09f, 0.07f, 0.01f, Colors.White);
+        p.C(len / 2 - 0.42f, 0.11f, 0.03f, H("#e53935"), false, false);
+    }
+
+    /// <summary>A patient monitor on a wall arm (wall along y = 0).</summary>
+    private static void WallMonitor(Painter p)
+    {
+        p.L(0, 0.02f, 0, 0.2f, H("#7b8590"), 0.04f);
+        p.C(0, 0.04f, 0.04f, H("#9aa4ae"), false, false);
+        p.R(-0.2f, 0.16f, 0.4f, 0.27f, 0.03f, H("#eef1f4"), 4);
+        p.R(-0.17f, 0.19f, 0.34f, 0.19f, 0.01f, H("#0e1216"), 0, false);
+        var g = H("#3cff7a");
+        float px = -0.16f, py = 0.25f;
+        for (int i = 0; i < 12; i++)
+        {
+            float ny = 0.25f + (i % 6 == 2 ? -0.04f : i % 6 == 3 ? 0.025f : 0);
+            float nx = -0.16f + (i + 1) * 0.02f;
+            p.L(px, py, nx, ny, g, 0.012f);
+            px = nx; py = ny;
+        }
+        p.L(-0.16f, 0.31f, 0.0f, 0.31f, H("#4fc3f7"), 0.012f);
+        p.L(-0.16f, 0.345f, 0.0f, 0.345f, H("#ffeb3b"), 0.012f);
+        p.R(0.05f, 0.22f, 0.1f, 0.05f, 0.01f, g, 0, false);
+        p.R(0.05f, 0.3f, 0.1f, 0.05f, 0.01f, H("#4fc3f7"), 0, false);
     }
 
     private static void Locker(Painter p)

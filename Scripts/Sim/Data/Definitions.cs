@@ -139,8 +139,22 @@ public sealed class FurnishTemplateItem
     /// <summary>Adds one more item for every N tiles of floor area.</summary>
     public int PerTiles { get; set; }
     public int Max { get; set; } = 99;
-    /// <summary>"wall", "door_far", "door_near" or "center".</summary>
+    /// <summary>"wall", "door_far", "door_near", "center", "beside:tag", "bay" (curtained bed spaces with the bed head
+    /// to the wall, filled from the far end of the room) or "rows" (seating in rows facing away from the door).</summary>
     public string Place { get; set; } = "wall";
+    /// <summary>For "bay": items that go in every bed space with the bed.</summary>
+    public List<BayCompanion> Companions { get; set; } = new();
+}
+
+/// <summary>An item placed in each bed space beside the bed. Slots are seen from the foot of the bed looking at the
+/// wall: head_left / head_right are against the wall either side of the bed head, foot_left / foot_right are one tile
+/// further into the room. head_right is kept clear because staff stand there to care for the patient.</summary>
+public sealed class BayCompanion
+{
+    public string FurnitureId { get; set; } = "";
+    public string Slot { get; set; } = "head_left";
+    /// <summary>Quarter turns clockwise relative to the bed (a chair at the foot turned to face the bed uses 3).</summary>
+    public int Turn { get; set; }
 }
 
 public sealed class StaffMatch

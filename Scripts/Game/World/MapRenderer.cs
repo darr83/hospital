@@ -89,6 +89,7 @@ public partial class MapRenderer : Node2D
         foreach (var f in _sim.State.Furniture) DrawFurniture(f);
         _p.Reset();
         DrawWallsAndDoors();
+        DrawBedSpaces();
         DrawFloorSigns();
         _p.Reset();
         foreach (var room in _sim.State.Rooms) DrawRoomStatus(room);
@@ -169,6 +170,20 @@ public partial class MapRenderer : Node2D
             var c = new Vector2(room.X + room.W * (i + 0.5f) / nx, room.Y + room.H * (j + 0.5f) / ny) * T;
             DrawTextureRect(tex, new Rect2(c - Vector2.One * 2.6f * T, Vector2.One * 5.2f * T), false);
         }
+    }
+
+    /// <summary>Curtains and wall-mounted bed-head fittings, drawn over the walls they hang on.</summary>
+    private void DrawBedSpaces()
+    {
+        _p.Reset();
+        foreach (var group in _sim.State.Furniture.GroupBy(f => f.RoomId))
+        {
+            var room = _sim.RoomById(group.Key);
+            if (room == null) continue;
+            int beds = group.Count(f => _sim.Db.Furniture[f.DefId].Category == "Beds");
+            foreach (var f in group) FurnitureArt.DrawBedSpace(_p, _sim.Db.Furniture[f.DefId], f, room.Rect, beds);
+        }
+        _p.Reset();
     }
 
     private void DrawFurniture(FurnitureInstance f)

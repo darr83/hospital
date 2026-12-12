@@ -176,7 +176,14 @@ public sealed class GameDatabase
             foreach (var req in r.RequiredFurniture)
                 if (!allTags.Contains(req.Tag)) problems.Add($"Room '{r.Id}': no furniture provides tag '{req.Tag}'");
             foreach (var t in r.FurnishTemplate)
+            {
                 if (!Furniture.ContainsKey(t.FurnitureId)) problems.Add($"Room '{r.Id}': template uses unknown furniture '{t.FurnitureId}'");
+                foreach (var c in t.Companions)
+                {
+                    if (!Furniture.ContainsKey(c.FurnitureId)) problems.Add($"Room '{r.Id}': bay companion uses unknown furniture '{c.FurnitureId}'");
+                    if (c.Slot is not ("head_left" or "head_right" or "foot_left" or "foot_right")) problems.Add($"Room '{r.Id}': unknown bay slot '{c.Slot}'");
+                }
+            }
             if (r.CapacityTag != "" && !allTags.Contains(r.CapacityTag)) problems.Add($"Room '{r.Id}': no furniture provides capacity tag '{r.CapacityTag}'");
             foreach (var req in r.StationedStaff.Concat(r.PoolStaff)) ValidateStaffRequirement($"Room '{r.Id}'", req, problems);
         }
