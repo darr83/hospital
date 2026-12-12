@@ -85,4 +85,54 @@ public static class LayoutTests
         // Islands of back-to-back seats away from the walls, not just a ring round the edge.
         Check.True(seats.Count(s => s.X > room.X && s.X < room.Rect.Right - 1 && s.Y > room.Y && s.Y < room.Rect.Bottom - 1) >= 8, "seats in the middle of the room");
     }
+
+    private static System.Collections.Generic.List<string> Missing(Simulation sim, Room room)
+    {
+        var have = sim.FurnitureIn(room.Id).ToList();
+        return sim.Db.Rooms[room.DefId].RequiredFurniture
+            .Where(req => have.Count(f => sim.Db.Furniture[f.DefId].Tags.Contains(req.Tag)) < req.Count)
+            .Select(req => req.Tag).ToList();
+    }
+
+    [Test]
+    public static void Majors_IsASingleCubicle()
+    {
+        foreach (var (w, h) in new[] { (3, 3), (6, 3), (5, 3), (4, 4) })
+        {
+            var (sim, room) = Build("ae_majors", w, h);
+            var items = sim.FurnitureIn(room.Id).ToList();
+            Console.WriteLine($"        {w}x{h}: " + string.Join(", ", items.GroupBy(f => f.DefId).Select(g => $"{g.Key} x{g.Count()}")));
+            Check.Equal(1, items.Count(f => f.DefId == "trolley_bed"), $"one trolley in a {w} x {h} majors cubicle");
+            Check.Equal(1, items.Count(f => f.DefId == "patient_monitor"), "a monitor beside it");
+            Check.True(Missing(sim, room).Count == 0, "the cubicle is complete: " + string.Join(", ", Missing(sim, room)));
+        }
+    }
+
+    [Test]
+    public static void Resus_IsASingleCubicle()
+    {
+        var (sim, room) = Build("ae_resus", 6, 4);
+        var items = sim.FurnitureIn(room.Id).ToList();
+        Console.WriteLine("        " + string.Join(", ", items.GroupBy(f => f.DefId).Select(g => $"{g.Key} x{g.Count()}")));
+        Check.Equal(1, items.Count(f => f.DefId == "resus_bed"), "one resus bed");
+        foreach (var id in new[] { "patient_monitor", "defibrillator", "oxygen_supply" })
+            Check.True(items.Any(f => f.DefId == id), id + " fitted");
+        var def = sim.Db.Furniture["resus_bed"];
+        var b = items.First(f => f.DefId == "resus_bed");
+        var head = FurnitureGeometry.Transform(def, b.X, b.Y, b.Rotation, 0, 0);
+        Check.Equal(room.Y, head.Y, "bed head against the wall opposite the door");
+    }
+
+    [Test]
+    public static void Demo_AeBuildsMajorsAndResusCubicles()
+    {
+        var sim = Simulation.NewGame(TestRunner.LoadDb(), 5);
+        var log = BlueprintHospital.Sim.Dev.DemoHospital.Build(sim);
+        foreach (var line in log.Where(l => l.Contains("FAILED"))) Console.WriteLine("        " + line);
+        Check.True(!log.Any(l => l.Contains("FAILED")), "every demo A&E room built and furnished");
+        Check.Equal(7, sim.State.Rooms.Count(r => r.DefId == "ae_majors"), "majors cubicles");
+        Check.Equal(2, sim.State.Rooms.Count(r => r.DefId == "ae_resus"), "resus cubicles");
+        foreach (var r in sim.State.Rooms.Where(r => r.DefId is "ae_majors" or "ae_resus"))
+            Check.True(Missing(sim, r).Count == 0, $"{r.DefId} at {r.Rect} is complete");
+    }
 }

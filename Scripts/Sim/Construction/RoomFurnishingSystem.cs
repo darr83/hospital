@@ -113,7 +113,12 @@ public sealed class RoomFurnishingSystem
     /// entrance area (nurses' station, sink, trolleys), each space keeps the tile row in front of it clear, and the
     /// longest walls are filled first, starting from the end furthest from the door.
     /// </summary>
-    public List<BaySpace> PlanBay(Room room, List<TilePos> doorTiles, string bedId)
+    /// <remarks>
+    /// With <paramref name="single"/> (a one-bed cubicle such as Majors or Resus) there is no entrance strip and no
+    /// long-room rule: only the door tiles and the tile inside each door stay clear, and the wall facing the door is
+    /// tried first so the bed faces whoever walks in.
+    /// </remarks>
+    public List<BaySpace> PlanBay(Room room, List<TilePos> doorTiles, string bedId, bool single = false)
     {
         var rect = room.Rect;
         var grid = _sim.Grid;
@@ -138,15 +143,27 @@ public sealed class RoomFurnishingSystem
             _ => new TilePos(rect.X + depth, rect.Y + along)
         };
         var reserved = new HashSet<TilePos>();
-        foreach (int wall in doorWalls)
+        if (single)
+        {
+            foreach (var d in doorTiles)
+            {
+                reserved.Add(d);
+                if (d.Y == rect.Y) reserved.Add(new TilePos(d.X, d.Y + 1));
+                if (d.Y == rect.Bottom - 1) reserved.Add(new TilePos(d.X, d.Y - 1));
+                if (d.X == rect.X) reserved.Add(new TilePos(d.X + 1, d.Y));
+                if (d.X == rect.Right - 1) reserved.Add(new TilePos(d.X - 1, d.Y));
+            }
+        }
+        else foreach (int wall in doorWalls)
         {
             int band = Depth(wall) >= 10 ? 3 : 2;
             for (int a = 0; a < Length(wall); a++)
                 for (int d = 0; d < band; d++) reserved.Add(At(wall, a, d));
         }
-        foreach (var d in doorTiles)
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++) reserved.Add(new TilePos(d.X + dx, d.Y + dy));
+        if (!single)
+            foreach (var d in doorTiles)
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dy = -1; dy <= 1; dy++) reserved.Add(new TilePos(d.X + dx, d.Y + dy));
 
         var used = new HashSet<TilePos>();   // bed space floor
         var clear = new HashSet<TilePos>();  // the row in front of each space
@@ -159,12 +176,14 @@ public sealed class RoomFurnishingSystem
                 clear.Add(FurnitureGeometry.Transform(bedDef, f.X, f.Y, f.Rotation, lx, bedDef.Height));
             }
         var spaces = new List<BaySpace>();
-        var walls = Enumerable.Range(0, 4).OrderByDescending(Length).ThenBy(w => doorWalls.Contains((w + 2) % 4) ? 0 : 1).ToList();
+        var walls = single
+            ? Enumerable.Range(0, 4).Where(w => !doorWalls.Contains(w)).OrderBy(w => doorWalls.Contains((w + 2) % 4) ? 0 : 1).ThenByDescending(Length).ToList()
+            : Enumerable.Range(0, 4).OrderByDescending(Length).ThenBy(w => doorWalls.Contains((w + 2) % 4) ? 0 : 1).ToList();
         foreach (int wall in walls)
         {
-            if (Depth(wall) < 4) continue;
+            if (Depth(wall) < (single ? 3 : 4)) continue;
             // In a long room the beds go down both long walls and the far end stays open, as in a classic bay.
-            if (Length(wall) * 1.3 < Math.Max(rect.W, rect.H)) continue;
+            if (!single && Length(wall) * 1.3 < Math.Max(rect.W, rect.H)) continue;
             int len = Length(wall);
             // Start from whichever end of this wall is further from the door.
             double doorAlong = doorTiles.Count == 0 ? 0 : doorTiles.Average(d => wall % 2 == 0 ? d.X - rect.X : d.Y - rect.Y);
@@ -196,7 +215,7 @@ public sealed class RoomFurnishingSystem
     private int FurnishBay(Room room, FurnishTemplateItem item, FurnitureDefinition bed, string qualityId, List<TilePos> doorTiles, int wanted, FurnishReport report)
     {
         int placed = 0;
-        foreach (var space in PlanBay(room, doorTiles, bed.Id))
+        foreach (var space in PlanBay(room, doorTiles, bed.Id, single: item.Max == 1))
         {
             if (placed >= wanted) break;
             // Bed origin so that its head (local 0,0) lands on the head tile.

@@ -324,13 +324,13 @@
  },
  {
   "id": "ae_majors",
-  "name": "Majors",
-  "description": "Trolley beds with monitoring for seriously unwell patients.",
+  "name": "Majors Cubicle",
+  "description": "A curtained single cubicle for one majors patient on a trolley, with a monitor and wall oxygen. Build several side by side off a corridor.",
   "departmentId": "ae",
   "function": "treatment",
-  "minWidth": 5,
-  "minHeight": 5,
-  "baseCost": 5000,
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 2000,
   "costPerTile": 650,
   "color": "#fff9c4",
   "floor": "vinyl",
@@ -350,8 +350,8 @@
   "requiredFurniture": [
    {
     "tag": "majors_space",
-    "count": 2,
-    "label": "Trolley beds"
+    "count": 1,
+    "label": "Trolley bed"
    },
    {
     "tag": "patient_monitor",
@@ -362,8 +362,8 @@
   "furnishTemplate": [
    {
     "furnitureId": "trolley_bed",
-    "count": 2,
-    "max": 12,
+    "count": 1,
+    "max": 1,
     "place": "bay",
     "companions": [
      {
@@ -374,17 +374,12 @@
     ]
    },
    {
-    "furnitureId": "ecg_machine",
+    "furnitureId": "patient_monitor",
     "count": 1,
     "place": "wall"
    },
    {
-    "furnitureId": "medicine_cabinet",
-    "count": 1,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "hand_sink",
+    "furnitureId": "supply_trolley",
     "count": 1,
     "place": "wall"
    }
@@ -415,17 +410,19 @@
    "Electricity",
    "Water",
    "Medical gases"
-  ]
+  ],
+  "maxArea": 20,
+  "signName": "Majors"
  },
  {
   "id": "ae_resus",
-  "name": "Resus",
-  "description": "Resuscitation bays for patients whose lives are in immediate danger.",
+  "name": "Resus Cubicle",
+  "description": "A single resuscitation cubicle for one critically ill patient, with a defibrillator, monitor, oxygen and emergency drugs. Build one for each resus patient you want to take at once.",
   "departmentId": "ae",
   "function": "treatment",
   "minWidth": 4,
-  "minHeight": 5,
-  "baseCost": 8000,
+  "minHeight": 4,
+  "baseCost": 4000,
   "costPerTile": 800,
   "color": "#ffcdd2",
   "floor": "vinyl",
@@ -465,17 +462,28 @@
    {
     "furnitureId": "resus_bed",
     "count": 1,
-    "perTiles": 24,
-    "max": 4,
-    "place": "wall"
+    "max": 1,
+    "place": "bay",
+    "companions": [
+     {
+      "furnitureId": "patient_monitor",
+      "slot": "head_left",
+      "turn": 0
+     },
+     {
+      "furnitureId": "defibrillator",
+      "slot": "foot_left",
+      "turn": 0
+     }
+    ]
    },
    {
-    "furnitureId": "defibrillator",
+    "furnitureId": "patient_monitor",
     "count": 1,
     "place": "wall"
    },
    {
-    "furnitureId": "patient_monitor",
+    "furnitureId": "defibrillator",
     "count": 1,
     "place": "wall"
    },
@@ -522,7 +530,9 @@
    "Electricity",
    "Water",
    "Medical gases"
-  ]
+  ],
+  "maxArea": 25,
+  "signName": "Resus"
  },
  {
   "id": "ae_blood_room",

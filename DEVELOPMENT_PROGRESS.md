@@ -322,13 +322,18 @@ Darren picked the "classic bay" ward layout from mockups (project files, layout-
   The strip along the door's wall (3 deep in rooms 10+ deep, else 2) stays an entrance area for the nurses' station,
   sink and trolleys. In long rooms only the long walls get beds, so a 9 x 12 ward gets 6 beds facing each other.
   Rooms too small for proper spaces still get their minimum bed count the old way.
-- Bays: all wards and side rooms (locker + chair), postnatal (cot), Majors (monitor), ICU (ventilator + monitor),
+- Majors and Resus are single cubicles (Darren, 2026-12-12), like the Minors Cubicle: "Majors Cubicle" (min 3 x 3,
+  max 20 tiles) with a trolley and monitor, "Resus Cubicle" (min 4 x 4, max 25) with bed, monitor, defib, oxygen,
+  ECG and drugs. Ids stay ae_majors / ae_resus so saves and treatment rules keep working; old big rooms still load.
+  A bay item with max 1 uses PlanBay's single mode: no entrance strip, only the door tile and the tile inside it
+  kept clear, and the bed goes on the wall facing the door.
+- Bays: all wards and side rooms (locker + chair), postnatal (cot), ICU (ventilator + monitor),
   HDU and Recovery (monitor). Waiting rooms use `"rows"` (back row + back-to-back islands). Theatre kit is placed
   beside the table, chemo pumps beside each chair.
 - Art (MapRenderer.DrawBedSpaces / FurnitureArt.DrawBedSpace): curtain rails round each space (front pulled back),
   bed-head services panel (oxygen, air, suction, sockets, call button) and a wall monitor, drawn for beds against a wall.
-- The demo/test hospital has a 9 x 12 general ward, a 6 x 12 Majors, an 8 x 7 Resus and a 9 x 10 heart ward to keep
-  enough beds now that rooms hold fewer.
+- The demo/test hospital has a 9 x 12 general ward and a 9 x 10 heart ward to keep enough beds now that rooms hold
+  fewer, and 7 Majors and 2 Resus cubicles off two short corridors north of the A&E corridor (x86 and x93).
 
 ## Map art
 

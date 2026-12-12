@@ -93,7 +93,8 @@ public static class SpecialityTests2
         sim.Surgery.AddToWaitingList("Long Waiter", 30, "Female", "recurrent_tonsillitis", sim.State.TimeSeconds - 30L * 86400);
         // Only the last 150 patient records are kept, so note planned ENT and gynae operations as they happen.
         var electives = new HashSet<string>();
-        for (int h = 0; h < 6 * 24; h++)
+        // Clinic referrals are random, so allow a few more days if the rarer tests have not come up yet.
+        for (int h = 0; h < 6 * 24 || (h < 10 * 24 && new[] { "hearing_test", "colposcopy", "chemotherapy" }.Any(t => sim.State.Outpatients.TestCounts.GetValueOrDefault(t) == 0)); h++)
         {
             sim.RunMinutes(60);
             foreach (var hist in Histories(sim))

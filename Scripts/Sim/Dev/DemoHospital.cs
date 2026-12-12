@@ -24,8 +24,17 @@ public static class DemoHospital
         Room("ae_reception", 60, 122, 6, 6);
         Room("ae_waiting", 66, 120, 10, 8);
         Room("ae_triage", 76, 124, 4, 4);
-        Room("ae_majors", 80, 116, 6, 12);
-        Room("ae_resus", 86, 121, 8, 7);
+        // Majors and Resus are single cubicles in rows off two short corridors running north.
+        Room("corridor", 86, 119, 2, 9);
+        Room("corridor", 93, 119, 2, 9);
+        foreach (int y in new[] { 119, 122, 125 })
+        {
+            Room("ae_majors", 80, y, 6, 3);
+            Room("ae_majors", 88, y, 5, 3);
+        }
+        Room("ae_resus", 95, 117, 6, 4);
+        Room("ae_resus", 95, 121, 6, 4);
+        Room("ae_majors", 95, 125, 6, 3);
         // South side, leaving a gap in the middle for the main entrance.
         Room("ae_minors_4bed", 58, 130, 6, 6);
         Room("ae_minors_cubicle", 64, 130, 3, 4);
