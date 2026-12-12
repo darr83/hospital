@@ -76,11 +76,14 @@ public partial class DoorLayer : Node2D
         {
             float target = leaf.Wanted ? 1 : 0;
             if (Mathf.IsEqualApprox(leaf.Open, target)) continue;
+            if (leaf.Wanted && leaf.Open <= 0.001f) Audio.SoundManager.I?.DoorOpened(DoorCentre(leaf.Edge), leaf.Exterior);
             leaf.Open = Mathf.MoveToward(leaf.Open, target, step * (leaf.Wanted ? 5f : 2.2f));
             changed = true;
         }
         if (changed) QueueRedraw();
     }
+
+    private static Vector2 DoorCentre(EdgePos e) => e.Dir == EdgeDir.Horizontal ? new Vector2(e.X + 0.5f, e.Y) : new Vector2(e.X, e.Y + 0.5f);
 
     /// <summary>Someone on the move opens any door on the edge of the tile they are standing in, once they are close.</summary>
     private void Sense(Agent agent)
