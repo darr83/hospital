@@ -90,13 +90,14 @@ public partial class MapRenderer : Node2D
     /// <summary>Curtains and wall-mounted bed-head fittings, drawn over the walls they hang on.</summary>
     private void DrawBedSpaces()
     {
+        if (_layer != MapLayer.Walls) return;
         _p.Reset();
         foreach (var group in _sim.State.Furniture.GroupBy(f => f.RoomId))
         {
             var room = _sim.RoomById(group.Key);
             if (room == null) continue;
             int beds = group.Count(f => _sim.Db.Furniture[f.DefId].Category == "Beds");
-            foreach (var f in group) FurnitureArt.DrawBedSpace(_p, _sim.Db.Furniture[f.DefId], f, room.Rect, beds);
+            foreach (var f in group.Where(f => Owns(f.X, f.Y))) FurnitureArt.DrawBedSpace(_p, _sim.Db.Furniture[f.DefId], f, room.Rect, beds);
         }
         _p.Reset();
     }
