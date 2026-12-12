@@ -67,6 +67,8 @@ public partial class GameRoot : Node
                 AddChild(new ScreenshotHarness(arg["--art=".Length..], art: true));
             else if (arg.StartsWith("--wallshots="))
                 AddChild(new ScreenshotHarness(arg["--wallshots=".Length..], walls: true));
+            else if (arg.StartsWith("--uishots="))
+                AddChild(new ScreenshotHarness(arg["--uishots=".Length..], ui: true));
             else if (arg.StartsWith("--perf="))
                 AddChild(new ScreenshotHarness(arg["--perf=".Length..], perf: true));
     }

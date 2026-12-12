@@ -283,6 +283,13 @@ public partial class PatientsWindow : GameWindow
     private void RefreshRecords()
     {
         if (_records == null) return;
+        string text = RecordsText(_sim);
+        if (_records.Text != text) _records.Text = text;
+    }
+
+    /// <summary>The records of patients who have left, with the true illness, for the Journal.</summary>
+    public static string RecordsText(Simulation _sim)
+    {
         var st = _sim.State.Stats;
         var sb = new System.Text.StringBuilder();
         double accuracy = st.DiagnosesMade == 0 ? 0 : 100.0 * st.DiagnosesCorrect / st.DiagnosesMade;
@@ -308,7 +315,6 @@ public partial class PatientsWindow : GameWindow
         }
         sb.Append("[/table]");
         if (_sim.State.PatientRecords.Count == 0) sb.Append("\nNo patients have left yet.");
-        string text = sb.ToString();
-        if (_records.Text != text) _records.Text = text;
+        return sb.ToString();
     }
 }

@@ -13,18 +13,19 @@ namespace BlueprintHospital.Game.UI;
 /// </summary>
 public partial class Hud
 {
-    /// <summary>Width of the left toolbar including its gap from the screen edge; other panels start right of it.</summary>
-    public const int RailRight = 120;
+    /// <summary>Width of the left rail plus a gap; panels beside it start here.</summary>
+    public const int RailRight = RailWidth + Gap;
+    private const int RailWidth = 88;
     private const int Gap = 12;
 
     private PanelContainer _rail = null!;
     private VBoxContainer _railTools = null!;
-    private Button _buildModeButton = null!, _playModeButton = null!;
+    private HBoxContainer? _buildTools;
     private PanelContainer? _deptBar;
     private PanelContainer? _tray;
     private readonly Dictionary<string, Button> _buildToolButtons = new();
     private readonly Dictionary<string, (Texture2D Normal, Texture2D Selected)> _deptIcons = new();
-    private readonly List<(Button Button, Type Window)> _playButtons = new();
+    private readonly List<(Button Button, Func<bool> IsOpen, string Icon)> _railButtons = new();
     private string _buildTool = "";
     private string _lastRoomTool = "dept:ae";
     private string _furnitureQuality = "standard";
@@ -35,26 +36,27 @@ public partial class Hud
 
     private static readonly Color RailHover = new("#e7f0fa");
     private static readonly Color CardBorder = new("#dde4ec");
+    private static readonly Color NavText = new("#5b6b79");
 
     // ---------------------------------------------------------------- styles
 
-    /// <summary>A rounded white floating card with a soft shadow (the toolbar, department bar and trays).</summary>
+    /// <summary>A rounded white floating card with a soft shadow (the department bar and trays).</summary>
     private static StyleBoxFlat FloatBox(int margin = 8, int radius = 14)
     {
-        var box = new StyleBoxFlat { BgColor = Ui.P.Panel };
+        var box = new StyleBoxFlat { BgColor = Ui.P.Panel, AntiAliasing = true };
         box.SetCornerRadiusAll(radius);
         box.SetContentMarginAll(margin);
-        box.ShadowColor = new Color(0.04f, 0.12f, 0.24f, 0.24f);
+        box.ShadowColor = new Color(0.09f, 0.14f, 0.18f, 0.16f);
         box.ShadowSize = 12;
         box.ShadowOffset = new Vector2(0, 4);
-        box.BorderColor = new Color(0.04f, 0.12f, 0.24f, 0.10f);
+        box.BorderColor = Ui.Border;
         box.SetBorderWidthAll(1);
         return box;
     }
 
     private static StyleBoxFlat Flat(Color bg, int radius = 10, int margin = 4, Color? border = null, int borderWidth = 0)
     {
-        var box = new StyleBoxFlat { BgColor = bg };
+        var box = new StyleBoxFlat { BgColor = bg, AntiAliasing = true };
         box.SetCornerRadiusAll(radius);
         box.SetContentMarginAll(margin);
         if (border is { } b)
@@ -65,148 +67,152 @@ public partial class Hud
         return box;
     }
 
-    /// <summary>A toolbar button: icon above a short label, blue when selected.</summary>
+    /// <summary>A rail button as in Blueprint Hospital 3D: a line icon above a small label, tinted blue when open.</summary>
     private static Button RailButton(string text, string icon, string tip, Action action)
     {
         var b = Icons.Smooth(Ui.Button(text, action, tip));
         b.ToggleMode = true;
-        b.Icon = Icons.Get(icon, 24, Colors.White);
+        b.Icon = Icons.Get(icon, 22, NavText);
+        b.SetMeta("icon", icon);
         b.ExpandIcon = false;
         b.IconAlignment = HorizontalAlignment.Center;
         b.VerticalIconAlignment = VerticalAlignment.Top;
-        b.CustomMinimumSize = new Vector2(84, 58);
+        b.CustomMinimumSize = new Vector2(RailWidth - 12, 56);
         b.AddThemeFontSizeOverride("font_size", 12);
-        b.AddThemeConstantOverride("icon_max_width", 24);
-        b.AddThemeConstantOverride("h_separation", 3);
+        b.AddThemeFontOverride("font", Ui.Medium);
+        b.AddThemeConstantOverride("icon_max_width", 22);
+        b.AddThemeConstantOverride("h_separation", 4);
         var clear = Flat(new Color(1, 1, 1, 0), 10, 6);
-        var hover = Flat(RailHover, 10, 6);
-        var on = Flat(Ui.Accent, 10, 6);
+        var hover = Flat(Ui.Ground, 10, 6);
+        var on = Flat(Ui.BlueTint, 10, 6);
         foreach (var box in new[] { clear, hover, on }) box.ContentMarginLeft = box.ContentMarginRight = 2;
         b.AddThemeStyleboxOverride("normal", clear);
         b.AddThemeStyleboxOverride("hover", hover);
         b.AddThemeStyleboxOverride("pressed", on);
         b.AddThemeStyleboxOverride("hover_pressed", on);
         b.AddThemeStyleboxOverride("disabled", clear);
-        b.AddThemeColorOverride("font_color", Ui.Text);
-        b.AddThemeColorOverride("font_hover_color", Ui.Text);
-        b.AddThemeColorOverride("font_pressed_color", Colors.White);
-        b.AddThemeColorOverride("font_hover_pressed_color", Colors.White);
-        b.AddThemeColorOverride("icon_normal_color", Ui.Accent);
-        b.AddThemeColorOverride("icon_hover_color", Ui.Accent);
-        b.AddThemeColorOverride("icon_focus_color", Ui.Accent);
-        b.AddThemeColorOverride("icon_pressed_color", Colors.White);
-        b.AddThemeColorOverride("icon_hover_pressed_color", Colors.White);
+        foreach (var c in new[] { "font_color", "font_hover_color", "font_focus_color" }) b.AddThemeColorOverride(c, NavText);
+        b.AddThemeColorOverride("font_pressed_color", Ui.Accent);
+        b.AddThemeColorOverride("font_hover_pressed_color", Ui.Accent);
+        b.AddThemeColorOverride("font_disabled_color", new Color(NavText, 0.45f));
         return b;
     }
 
-    private static Control RailDivider()
-    {
-        var line = new ColorRect { Color = Ui.Border, CustomMinimumSize = new Vector2(0, 1), MouseFilter = Control.MouseFilterEnum.Ignore };
-        var pad = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        pad.AddThemeConstantOverride("margin_left", 10);
-        pad.AddThemeConstantOverride("margin_right", 10);
-        pad.AddThemeConstantOverride("margin_top", 4);
-        pad.AddThemeConstantOverride("margin_bottom", 4);
-        pad.AddChild(line);
-        return pad;
-    }
-
-    // ---------------------------------------------------------------- left toolbar
+    // ---------------------------------------------------------------- left rail
 
     private void BuildToolbar()
     {
         _rail = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Stop };
-        _rail.AddThemeStyleboxOverride("panel", FloatBox(6));
-        _rail.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-        _rail.OffsetLeft = Gap;
-        _rail.OffsetTop = TopBarHeight + Gap;
+        var box = new StyleBoxFlat { BgColor = Colors.White, BorderColor = Ui.Border, BorderWidthRight = 1 };
+        box.ContentMarginLeft = box.ContentMarginRight = 6;
+        box.ContentMarginTop = 10;
+        box.ContentMarginBottom = 8;
+        _rail.AddThemeStyleboxOverride("panel", box);
+        _rail.SetAnchorsPreset(Control.LayoutPreset.LeftWide);
+        _rail.OffsetLeft = 0;
+        _rail.OffsetRight = RailWidth;
+        _rail.OffsetTop = TopBarHeight;
+        _rail.OffsetBottom = 0;
         _root.AddChild(_rail);
 
-        var column = Ui.VBox(2);
-        _rail.AddChild(column);
-
-        // The Build/Play switch sits in its own tinted well at the top.
-        var well = new PanelContainer();
-        well.AddThemeStyleboxOverride("panel", Flat(new Color("#eef3f9"), 11, 3));
-        var modes = Ui.VBox(3);
-        well.AddChild(modes);
-        _buildModeButton = RailButton("Build", "hammer", "Build mode: rooms, furniture, doors and demolition (Tab)", () => SetMode(true));
-        _playModeButton = RailButton("Play", "play", "Play mode: staff, patients, departments and finance (Tab)", () => SetMode(false));
-        foreach (var b in new[] { _buildModeButton, _playModeButton })
-        {
-            b.CustomMinimumSize = new Vector2(78, 50);
-            b.AddThemeStyleboxOverride("hover", Flat(new Color("#dde8f4"), 9, 5));
-            modes.AddChild(b);
-        }
-        column.AddChild(well);
-        column.AddChild(Ui.Spacer(false, 4));
-
-        _railTools = Ui.VBox(2);
-        column.AddChild(_railTools);
-
+        _railTools = Ui.VBox(4);
+        _rail.AddChild(Ui.Scroll(_railTools));
+        BuildRail();
         SetMode(_sim.State.Rooms.Count == 0);
     }
 
-    private Button RailTool(string text, string icon, string tip, Action action)
+    /// <summary>The rail's buttons: the same in Play and Build mode, as in Blueprint Hospital 3D.</summary>
+    private void BuildRail()
     {
-        var b = RailButton(text, icon, tip, action);
-        _railTools.AddChild(b);
-        return b;
+        Ui.Clear(_railTools);
+        _railButtons.Clear();
+        void Item(string text, string icon, string tip, Action action, Func<bool> isOpen, bool enabled = true)
+        {
+            var b = RailButton(text, icon, tip, action);
+            b.Disabled = !enabled;
+            _railTools.AddChild(b);
+            _railButtons.Add((b, isOpen, icon));
+        }
+        bool Left<T>() => _left is T && IsInstanceValid(_left);
+        bool Win<T>() => _window is T && IsInstanceValid(_window);
+
+        Item("Hospital", "hospital", "Hospital boards: A&E, Inpatients and Clinics at a glance", () =>
+        {
+            if (BuildMode) SetMode(false);
+            if (Left<BoardPanel>()) CloseLeftPanel(); else ShowBoards();
+        }, () => Left<BoardPanel>());
+        Item("Build", "layout-grid", "Build rooms, furniture and doors (Tab)", () => SetMode(!BuildMode), () => BuildMode);
+        Item("Patients", "user", "Everyone on site, by red, amber and green", () => TogglePeople(false), () => Left<PeoplePanel>() && !((PeoplePanel)_left!).ShowingStaff);
+        Item("Staff", "users", "Your staff and what they are doing", () => TogglePeople(true), () => Left<PeoplePanel>() && ((PeoplePanel)_left!).ShowingStaff);
+        bool clinics = _sim.Departments.IsUnlocked("outpatients");
+        Item("Clinics", "calendar-days", clinics ? "Clinic calendars, referrals and waiting lists" : "Clinics open once Outpatients is unlocked",
+            () => PlayWindow<OutpatientsWindow>(() => new OutpatientsWindow(_sim)), () => Win<OutpatientsWindow>(), clinics);
+        Item("Hire", "user-plus", "Hire staff, assign them and check shift cover", () => PlayWindow<StaffWindow>(() => new StaffWindow(_sim)), () => Win<StaffWindow>());
+        Item("HR", "id-card", "Retention, recruitment campaigns, turnover and agency cover", () => PlayWindow<HrWindow>(() => new HrWindow(_sim)), () => Win<HrWindow>());
+        Item("Departments", "clipboard-list", "Department checklists, unlocks and clinical policy", () => PlayWindow<DepartmentsWindow>(() => new DepartmentsWindow(_sim)), () => Win<DepartmentsWindow>());
+        Item("Finances", "pound-sterling", "Income, costs, the NHS contract, budgets and loans", () => PlayWindow<FinanceWindow>(() => new FinanceWindow(_sim)), () => Win<FinanceWindow>());
+        Item("Stats", "chart-column", "NHS standards, reputation and monthly board reports", () => PlayWindow<PerformanceWindow>(() => new PerformanceWindow(_sim)), () => Win<PerformanceWindow>());
+        Item("Journal", "book-open", "Everything that has happened, and patient records", () => PlayWindow<JournalWindow>(() => new JournalWindow(_sim)), () => Win<JournalWindow>());
     }
 
-    private void PlayTool<T>(string text, string icon, string tip, Func<GameWindow> create) where T : GameWindow
+    private void TogglePeople(bool staff)
     {
-        var b = RailTool(text, icon, tip, () => ToggleWindow<T>(create));
-        _playButtons.Add((b, typeof(T)));
+        if (BuildMode) SetMode(false);
+        if (_left is PeoplePanel open && IsInstanceValid(open) && open.ShowingStaff == staff) CloseLeftPanel();
+        else ShowPeople(staff);
+    }
+
+    private void PlayWindow<T>(Func<GameWindow> create) where T : GameWindow
+    {
+        if (BuildMode) SetMode(false);
+        ToggleWindow<T>(create);
+        RefreshToolbar();
     }
 
     public void SetMode(bool build)
     {
         BuildMode = build;
-        _buildModeButton.SetPressedNoSignal(build);
-        _playModeButton.SetPressedNoSignal(!build);
         CloseLeft();
-        Ui.Clear(_railTools);
         _buildToolButtons.Clear();
-        _playButtons.Clear();
         CloseDeptBar();
         // In Build mode the room panel on the right stops above the department bar.
         _rightDock.OffsetBottom = build ? -(Gap + 112) : -Gap;
         if (build)
         {
             CloseWindow();
-            var rooms = RailTool("Rooms", "layout-grid", "Build rooms, department by department (B)", () => SelectBuildTool(_lastRoomTool));
-            _buildToolButtons["rooms"] = rooms;
-            _buildToolButtons["furniture"] = RailTool("Furniture", "sofa", "Furniture and equipment catalogue (F)",
-                () => SelectBuildTool(_buildTool == "furniture" ? "" : "furniture"));
-            _buildToolButtons["doors"] = RailTool("Doors", "door-open", "Add or remove doors on walls",
-                () => SelectBuildTool(_buildTool == "doors" ? "" : "doors"));
-            _buildToolButtons["demolish"] = RailTool("Demolish", "trash-2", "Demolish a room or corridor",
-                () => SelectBuildTool(_buildTool == "demolish" ? "" : "demolish"));
+            CloseLeftPanel();
             BuildDeptBar();
         }
-        else
-        {
-            PlayTool<StaffWindow>("Staff", "users", "Hire and assign staff", () => new StaffWindow(_sim));
-            PlayTool<HrWindow>("HR", "id-card", "Retention, recruitment campaigns, turnover and agency cover", () => new HrWindow(_sim));
-            _railTools.AddChild(RailDivider());
-            PlayTool<PatientsWindow>("Patients", "clipboard-plus", "Patients on site, their symptoms, tests and diagnosis", () => new PatientsWindow(_sim));
-            PlayTool<DepartmentsWindow>("Departments", "hospital", "Department checklists and clinical policy", () => new DepartmentsWindow(_sim));
-            if (_sim.Departments.IsUnlocked("outpatients"))
-                PlayTool<OutpatientsWindow>("Outpatients", "calendar-check", "Clinic calendars, referrals and waiting lists", () => new OutpatientsWindow(_sim));
-            _railTools.AddChild(RailDivider());
-            PlayTool<FinanceWindow>("Finance", "pound-sterling", "Income, costs, the NHS contract, budgets and loans", () => new FinanceWindow(_sim));
-            PlayTool<PerformanceWindow>("Performance", "chart-line", "NHS standards, reputation and monthly board reports", () => new PerformanceWindow(_sim));
-        }
+        if (_playButton != null) RefreshTopBar();
         RefreshToolbar();
     }
 
-    /// <summary>Lights the toolbar button of the open window (called a few times a second).</summary>
+    /// <summary>Lights the rail button of the open panel or window (called a few times a second).</summary>
     private void RefreshToolbar()
     {
-        var open = _window != null && IsInstanceValid(_window) ? _window.GetType() : null;
-        foreach (var (button, type) in _playButtons)
-            if (IsInstanceValid(button)) button.SetPressedNoSignal(open == type);
+        foreach (var (button, isOpen, icon) in _railButtons)
+        {
+            if (!IsInstanceValid(button)) continue;
+            bool on = isOpen();
+            if (button.ButtonPressed != on || button.Icon == null)
+            {
+                button.SetPressedNoSignal(on);
+                button.Icon = Icons.Get(icon, 22, on ? Ui.Accent : button.Disabled ? new Color(NavText, 0.45f) : NavText);
+            }
+        }
+    }
+
+    /// <summary>Rebuilds the rail and department bar after a department unlocks, keeping the player's mode.</summary>
+    public void OnDepartmentUnlocked()
+    {
+        BuildRail();
+        if (BuildMode)
+        {
+            string tool = _buildTool;
+            CloseDeptBar();
+            BuildDeptBar();
+            if (tool != "") SelectBuildTool(tool);
+        }
     }
 
     // ---------------------------------------------------------------- department bar (Build mode)
@@ -227,8 +233,38 @@ public partial class Hud
         var unlocked = _sim.Db.Departments.Values.Where(d => _sim.Departments.IsUnlocked(d.Id)).OrderBy(d => d.Stage).ToList();
         int locked = _sim.Db.Departments.Values.Count(d => !_sim.Departments.IsUnlocked(d.Id));
         int count = 1 + unlocked.Count + (locked > 0 ? 1 : 0);
-        float available = GetViewport().GetVisibleRect().Size.X - RailRight - Gap - 24;
-        float width = Mathf.Clamp(available / count - 4, 62, 84);
+        float available = GetViewport().GetVisibleRect().Size.X - RailRight - Gap - 24 - 132;
+        float width = Mathf.Clamp(available / count - 4, 78, 84);
+
+        // Furniture, doors and demolish sit at the left end of the bar; the department buttons build rooms.
+        var outer = Ui.HBox(8);
+        _deptBar.AddChild(outer);
+        var tools = Ui.VBox(3);
+        tools.Alignment = BoxContainer.AlignmentMode.Center;
+        foreach (var (id, text, icon, tip) in new[]
+        {
+            ("furniture", "Furniture", "sofa", "Furniture and equipment catalogue (F)"),
+            ("doors", "Doors", "door-open", "Add or remove doors on walls"),
+            ("demolish", "Demolish", "trash-2", "Demolish a room or corridor")
+        })
+        {
+            string tool = id;
+            var b = Icons.Smooth(Ui.Button(text, () => SelectBuildTool(_buildTool == tool ? "" : tool), tip));
+            b.ToggleMode = true;
+            b.Icon = Icons.Get(icon, 16, Colors.White);
+            b.Alignment = HorizontalAlignment.Left;
+            b.AddThemeColorOverride("icon_normal_color", NavText);
+            b.AddThemeColorOverride("icon_hover_color", NavText);
+            b.CustomMinimumSize = new Vector2(118, 30);
+            b.AddThemeConstantOverride("icon_max_width", 16);
+            b.AddThemeFontSizeOverride("font_size", 13);
+            b.AddThemeColorOverride("icon_pressed_color", Colors.White);
+            b.AddThemeColorOverride("icon_hover_pressed_color", Colors.White);
+            _buildToolButtons[id] = b;
+            tools.AddChild(b);
+        }
+        outer.AddChild(tools);
+        outer.AddChild(new VSeparator());
 
         var row = Ui.HBox(4);
         row.Alignment = BoxContainer.AlignmentMode.Center;
@@ -237,9 +273,9 @@ public partial class Hud
         {
             var scroll = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(available, 102) };
             scroll.AddChild(row);
-            _deptBar.AddChild(scroll);
+            outer.AddChild(scroll);
         }
-        else _deptBar.AddChild(row);
+        else outer.AddChild(row);
 
         row.AddChild(DeptButton("foundations", "Foundations", "brick-wall",
             "Foundations and corridors: lay concrete slabs ahead of time and build corridors", Icons.DepartmentColor("foundations"), width));
@@ -616,6 +652,4 @@ public partial class Hud
         w.Select(departmentId);
     }
 
-    /// <summary>Rebuilds the toolbar after a department unlocks, keeping the player's mode.</summary>
-    public void OnDepartmentUnlocked() => SetMode(BuildMode);
 }
