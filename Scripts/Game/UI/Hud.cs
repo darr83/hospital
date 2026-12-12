@@ -10,12 +10,12 @@ using Godot;
 namespace BlueprintHospital.Game.UI;
 
 /// <summary>
-/// The in-game interface: top bar (clock, speed, money), floating bottom bar, alerts, and the docks that hold
-/// the build menus, information panels and management windows.
+/// The in-game interface: top bar (clock, speed, money), left toolbar, alerts, and the docks that hold
+/// the build menus, information panels and management windows. The left toolbar and build bar are in HudToolbar.cs.
 /// </summary>
 public partial class Hud : CanvasLayer
 {
-    private static readonly string[] SpeedLabels = { "❚❚", "1×", "2×", "4×", "8×" };
+    private static readonly string[] SpeedLabels = { "Pause", "1×", "2×", "4×", "8×" };
     private static readonly string[] SpeedTips =
     {
         "Pause (Space)", "Normal speed: 1 second = 1 game minute (key 1)", "Fast: 2× (key 2)", "Faster: 4× (key 3)", "Fastest: 8× (key 4)"
@@ -23,6 +23,7 @@ public partial class Hud : CanvasLayer
 
     private readonly Simulation _sim;
     private Control _root = null!;
+    private PanelContainer _statusPill = null!;
     private Label _clock = null!, _money = null!, _today = null!, _reputation = null!, _patients = null!, _status = null!, _hint = null!;
     private readonly List<Button> _speedButtons = new();
     private VBoxContainer _alerts = null!;
@@ -45,19 +46,19 @@ public partial class Hud : CanvasLayer
         AddChild(_root);
 
         BuildTopBar();
-        BuildBottomBar();
 
         _hint = Ui.Label("", 15, Ui.Text);
         _hint.HorizontalAlignment = HorizontalAlignment.Center;
         _hint.AddThemeStyleboxOverride("normal", Ui.PanelBox(8, Ui.Accent));
         _hint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop, Control.LayoutPresetMode.Minsize);
-        _hint.OffsetTop = 58;
+        _hint.OffsetTop = TopBarHeight + 10;
         _hint.GrowHorizontal = Control.GrowDirection.Both;
         _hint.Visible = false;
         _hint.MouseFilter = Control.MouseFilterEnum.Ignore;
         _root.AddChild(_hint);
 
-        _rightDock = Dock(Control.LayoutPreset.RightWide, -408, 400);
+        _rightDock = Dock(Control.LayoutPreset.RightWide, -412, 400);
+        BuildToolbar();
 
         _centre = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         _centre.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -66,12 +67,12 @@ public partial class Hud : CanvasLayer
         _alerts = Ui.VBox(4);
         _alerts.MouseFilter = Control.MouseFilterEnum.Ignore;
         _alerts.Alignment = BoxContainer.AlignmentMode.End;
-        // Top-left under the header, clear of the floating bar and the windows in the middle.
+        // Top-left under the header, right of the toolbar and clear of the windows in the middle.
         _alerts.Alignment = BoxContainer.AlignmentMode.Begin;
         _alerts.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-        _alerts.OffsetLeft = 8;
-        _alerts.OffsetRight = 292;
-        _alerts.OffsetTop = 58;
+        _alerts.OffsetLeft = RailRight;
+        _alerts.OffsetRight = RailRight + 284;
+        _alerts.OffsetTop = TopBarHeight + Gap;
         _alerts.OffsetBottom = 420;
         _root.AddChild(_alerts);
 
@@ -86,62 +87,138 @@ public partial class Hud : CanvasLayer
         dock.SetAnchorsPreset(preset);
         dock.OffsetLeft = left;
         dock.OffsetRight = left + width;
-        dock.OffsetTop = 58;
-        dock.OffsetBottom = -66;
+        dock.OffsetTop = TopBarHeight + Gap;
+        dock.OffsetBottom = -Gap;
         _root.AddChild(dock);
         return dock;
     }
 
     // ---------------------------------------------------------------- bars
 
+    /// <summary>Height of the top bar; floating panels start below it.</summary>
+    public const int TopBarHeight = 52;
+
+    /// <summary>A rounded, lightly tinted chip on the header holding an icon and a value.</summary>
+    private static PanelContainer Pill(HBoxContainer row, string icon, params Control[] content)
+    {
+        var pill = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass };
+        pill.AddThemeStyleboxOverride("panel", PillBox(new Color(1, 1, 1, Ui.P.TopBar.Luminance < 0.5f ? 0.14f : 0f)));
+        var inner = Ui.HBox(7);
+        if (icon != "")
+            inner.AddChild(Icons.Smooth(new TextureRect
+            {
+                Texture = Icons.Get(icon, 18, Ui.P.TopBarText), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                CustomMinimumSize = new Vector2(18, 18), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                SizeFlagsVertical = Control.SizeFlags.ShrinkCenter
+            }));
+        foreach (var c in content) inner.AddChild(c);
+        pill.AddChild(inner);
+        row.AddChild(pill);
+        return pill;
+    }
+
+    private static StyleBoxFlat PillBox(Color bg)
+    {
+        var box = new StyleBoxFlat { BgColor = bg };
+        box.SetCornerRadiusAll(18);
+        box.ContentMarginLeft = box.ContentMarginRight = 12;
+        box.ContentMarginTop = box.ContentMarginBottom = 6;
+        return box;
+    }
+
     private void BuildTopBar()
     {
         var bar = new PanelContainer();
-        bar.AddThemeStyleboxOverride("panel", Ui.BarBox(true));
+        var barBox = Ui.BarBox(true);
+        barBox.ContentMarginLeft = barBox.ContentMarginRight = 14;
+        barBox.ContentMarginTop = barBox.ContentMarginBottom = 7;
+        bar.AddThemeStyleboxOverride("panel", barBox);
         bar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide, Control.LayoutPresetMode.Minsize);
+        bar.CustomMinimumSize = new Vector2(0, TopBarHeight);
         _root.AddChild(bar);
-        var row = Ui.HBox(14);
+        var row = Ui.HBox(10);
         bar.AddChild(row);
 
-        row.AddChild(Ui.Label(_sim.State.HospitalName, 17, Ui.P.TopBarText));
-        row.AddChild(new VSeparator());
-        _clock = Ui.Label("", 17, Ui.P.TopBarText);
-        _clock.CustomMinimumSize = new Vector2(170, 0);
-        row.AddChild(_clock);
-        var speeds = Ui.HBox(3);
+        var name = Ui.Label(_sim.State.HospitalName, 17, Ui.P.TopBarText);
+        name.AddThemeConstantOverride("outline_size", 0);
+        row.AddChild(name);
+        row.AddChild(Ui.Spacer(false, 4));
+        _clock = Ui.Label("", 15, Ui.P.TopBarText);
+        _clock.CustomMinimumSize = new Vector2(150, 0);
+        Pill(row, "calendar-days", _clock);
+
+        // Speed: one segmented pill, the chosen speed in white.
+        var speedPill = new PanelContainer();
+        var speedBox = PillBox(new Color(1, 1, 1, Ui.P.TopBar.Luminance < 0.5f ? 0.14f : 0f));
+        speedBox.SetContentMarginAll(3);
+        speedPill.AddThemeStyleboxOverride("panel", speedBox);
+        var speeds = Ui.HBox(2);
+        speedPill.AddChild(speeds);
         for (int i = 0; i < SpeedLabels.Length; i++)
         {
             int index = i;
-            var b = Ui.Button(SpeedLabels[i], () => SetSpeed(index), SpeedTips[i]);
+            var b = Icons.Smooth(Ui.Button(SpeedLabels[i], () => SetSpeed(index), SpeedTips[i]));
             b.ToggleMode = true;
-            b.CustomMinimumSize = new Vector2(40, 0);
-            if (Ui.P.TopBar.Luminance < 0.5f)
+            b.CustomMinimumSize = new Vector2(40, 30);
+            b.AddThemeFontSizeOverride("font_size", 13);
+            if (i == 0)
             {
-                // On a dark header the selected speed is shown in white so it stands out.
-                var on = Ui.Box(Ui.P.TopBarText, Ui.P.ButtonRadius, 7, Ui.P.TopBarText);
-                on.SetCornerRadiusAll(Ui.P.ButtonRadius);
-                b.AddThemeStyleboxOverride("pressed", on);
-                b.AddThemeStyleboxOverride("hover_pressed", on);
-                b.AddThemeColorOverride("font_pressed_color", Ui.P.TopBar);
-                b.AddThemeColorOverride("font_hover_pressed_color", Ui.P.TopBar);
+                b.Text = "";
+                b.Icon = Icons.Get("pause", 16, Colors.White);
+                b.IconAlignment = HorizontalAlignment.Center;
+                b.AddThemeConstantOverride("icon_max_width", 16);
+                b.AddThemeColorOverride("icon_normal_color", Ui.P.TopBarText);
+                b.AddThemeColorOverride("icon_hover_color", Ui.P.TopBarText);
+                b.AddThemeColorOverride("icon_pressed_color", Ui.P.TopBar.Luminance < 0.5f ? Ui.P.TopBar : Colors.White);
+                b.AddThemeColorOverride("icon_hover_pressed_color", Ui.P.TopBar.Luminance < 0.5f ? Ui.P.TopBar : Colors.White);
             }
+            var clear = PillBox(new Color(1, 1, 1, 0));
+            clear.SetContentMarginAll(4);
+            var hover = PillBox(new Color(1, 1, 1, 0.16f));
+            hover.SetContentMarginAll(4);
+            var on = PillBox(Ui.P.TopBar.Luminance < 0.5f ? Ui.P.TopBarText : Ui.Accent);
+            on.SetContentMarginAll(4);
+            b.AddThemeStyleboxOverride("normal", clear);
+            b.AddThemeStyleboxOverride("hover", hover);
+            b.AddThemeStyleboxOverride("pressed", on);
+            b.AddThemeStyleboxOverride("hover_pressed", on);
+            b.AddThemeColorOverride("font_color", Ui.P.TopBarText);
+            b.AddThemeColorOverride("font_hover_color", Ui.P.TopBarText);
+            b.AddThemeColorOverride("font_pressed_color", Ui.P.TopBar.Luminance < 0.5f ? Ui.P.TopBar : Colors.White);
+            b.AddThemeColorOverride("font_hover_pressed_color", Ui.P.TopBar.Luminance < 0.5f ? Ui.P.TopBar : Colors.White);
             _speedButtons.Add(b);
             speeds.AddChild(b);
         }
-        row.AddChild(speeds);
-        row.AddChild(new VSeparator());
-        _money = Ui.Label("", 17, Ui.P.TopGood);
-        row.AddChild(_money);
-        _today = Ui.Label("", 13, Ui.P.TopBarMuted);
-        row.AddChild(_today);
+        row.AddChild(speedPill);
         row.AddChild(Ui.Spacer());
-        _patients = Ui.Label("", 14, Ui.P.TopBarText);
-        row.AddChild(_patients);
-        _reputation = Ui.Label("", 14, Ui.P.TopBarText);
-        row.AddChild(_reputation);
-        _status = Ui.Label("", 14);
-        row.AddChild(_status);
-        row.AddChild(Ui.Button("Menu", () => GameRoot.I.Menu.ShowPause(), "Save, load and quit (Esc)"));
+
+        _money = Ui.Label("", 16, Ui.P.TopGood);
+        _today = Ui.Label("", 13, Ui.P.TopBarMuted);
+        _today.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Pill(row, "pound-sterling", _money, _today).TooltipText = "Bank balance, and today's income minus costs";
+        _patients = Ui.Label("", 15, Ui.P.TopBarText);
+        Pill(row, "users", _patients).TooltipText = "Patients on site";
+        _reputation = Ui.Label("", 15, Ui.P.TopBarText);
+        Pill(row, "star", _reputation).TooltipText = "Reputation (0 to 100)";
+        _status = Ui.Label("", 14, Colors.White);
+        _statusPill = Pill(row, "ambulance", _status);
+        _statusPill.TooltipText = "Whether A&E is open to patients";
+
+        var menu = Icons.Smooth(Ui.Button("", () => GameRoot.I.Menu.ShowPause(), "Menu: save, load and quit (Esc)"));
+        menu.Icon = Icons.Get("menu", 20, Ui.P.TopBarText);
+        menu.IconAlignment = HorizontalAlignment.Center;
+        menu.CustomMinimumSize = new Vector2(38, 36);
+        menu.AddThemeConstantOverride("icon_max_width", 20);
+        var menuBox = PillBox(new Color(1, 1, 1, Ui.P.TopBar.Luminance < 0.5f ? 0.14f : 0f));
+        menuBox.SetCornerRadiusAll(10);
+        menuBox.SetContentMarginAll(6);
+        var menuHover = PillBox(new Color(1, 1, 1, 0.26f));
+        menuHover.SetCornerRadiusAll(10);
+        menuHover.SetContentMarginAll(6);
+        menu.AddThemeStyleboxOverride("normal", menuBox);
+        menu.AddThemeStyleboxOverride("hover", menuHover);
+        menu.AddThemeStyleboxOverride("pressed", menuHover);
+        row.AddChild(menu);
     }
 
     private void SetSpeed(int index)
@@ -171,11 +248,12 @@ public partial class Hud : CanvasLayer
         var today = _sim.State.Finance.Today;
         double net = today.TotalIncome - today.TotalExpenses;
         _today.Text = $"today {(net >= 0 ? "+" : "")}{Ui.Money(net)}";
-        _patients.Text = $"Patients: {_sim.State.Patients.Count}";
-        _reputation.Text = $"Reputation: {_sim.State.Reputation:F0}";
+        _patients.Text = $"{_sim.State.Patients.Count}";
+        _reputation.Text = $"{_sim.State.Reputation:F0}";
         bool open = _sim.Departments.IsOperational("ae");
-        _status.Text = open ? "A&E: OPEN" : "A&E: not operational";
-        _status.AddThemeColorOverride("font_color", open ? Ui.P.TopGood : Ui.P.TopWarn);
+        _status.Text = open ? "A&E open" : "A&E not open";
+        _statusPill.AddThemeStyleboxOverride("panel", PillBox(open ? new Color("#009639") : new Color("#c26a00")));
+        RefreshToolbar();
     }
 
     // ---------------------------------------------------------------- alerts and hints
