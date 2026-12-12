@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using BlueprintHospital.Game.Audio;
 using BlueprintHospital.Game.Dev;
 using BlueprintHospital.Game.UI;
 using BlueprintHospital.Game.World;
@@ -50,6 +51,7 @@ public partial class GameRoot : Node
 
         Camera = new CameraController();
         AddChild(Camera);
+        AddChild(new SoundManager { Name = "Sound" });
         Menu = new MainMenu();
         AddChild(Menu);
         Menu.ShowMain();
@@ -151,11 +153,13 @@ public partial class GameRoot : Node
         SavedAt = sim.State.TimeSeconds;
         _thumbnail = null;
         sim.Events.Subscribe<DayRolledEvent>(_ => Autosave(sim));
+        SoundManager.I?.Bind(sim);
         Menu.HideAll();
     }
 
     public void EndSession()
     {
+        SoundManager.I?.Unbind();
         _world?.QueueFree();
         Hud?.QueueFree();
         _world = null;
