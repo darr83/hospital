@@ -69,7 +69,7 @@ public partial class ScreenshotHarness : Node
 
     private static Button? FindButton(Node node, string text)
     {
-        if (node is Button b && b.Text == text && b.IsVisibleInTree()) return b;
+        if (node is Button b && (b.Text == text || b.HasMeta("label") && (string)b.GetMeta("label") == text) && b.IsVisibleInTree()) return b;
         foreach (var child in node.GetChildren())
             if (FindButton(child, text) is { } found) return found;
         return null;
@@ -254,7 +254,7 @@ public partial class ScreenshotHarness : Node
         // The floating bar: Build mode trays and Play mode screens, clicked with the real mouse.
         root.Camera.CentreOn(78, 124);
         await Click("Build");
-        await Click("Foundations\n& corridors");
+        await Click("Foundations");
         GD.Print("input check: bar Foundations -> tool=", hud.BuildTool);
         await Click($"Foundation slab\ndrag any size\n£{sim.Db.Settings.FoundationCostPerTile:N0}/m²");
         GD.Print("input check: slab card started tool = ", tools.Mode);
@@ -440,7 +440,7 @@ public partial class ScreenshotHarness : Node
         while (sim.Clock.Hour != 11) sim.RunMinutes(10);
         hud.SetMode(true);
         await Frames(4);
-        await Click("Shared Facilities\n& Management");
+        await Click("Shared");
         GD.Print("input check: bar Shared -> tool=", hud.BuildTool);
         root.Camera.CentreOn(50, 129);
         await Frames(10);
@@ -562,7 +562,7 @@ public partial class ScreenshotHarness : Node
         DemoHospital.StaffInpatient(sim);
         hud.SetMode(true);
         await Frames(4);
-        await Click("Inpatient Wards");
+        await Click("Wards");
         GD.Print("input check: bar Inpatient -> tool=", hud.BuildTool);
         root.Camera.CentreOn(122, 129);
         await Frames(10);
@@ -619,7 +619,7 @@ public partial class ScreenshotHarness : Node
         DemoHospital.StaffDaySurgery(sim);
         hud.SetMode(true);
         await Frames(4);
-        await Click("Surgery\n& Critical Care");
+        await Click("Surgery & ICU");
         GD.Print("input check: bar Surgery -> tool=", hud.BuildTool);
         root.Camera.CentreOn(136, 116);
         root.Camera.Zoom = new Vector2(1.3f, 1.3f);

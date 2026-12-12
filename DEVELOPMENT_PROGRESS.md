@@ -348,7 +348,16 @@ drawn in code; there are no image files.
 ## Interface
 
 NHS Blue style (white panels, NHS-blue header), chosen from four styles (`UiPalette`, `--theme=N`).
-A floating bar along the bottom switches between Build mode (Foundations & corridors, one button per
-unlocked department, Locked departments, Furniture, Doors, Demolish, with a catalogue tray above) and
-Play mode (Staff, Patients, Departments, Finance). Later departments (stages 2 to 13) are listed as
-locked from `Data/Departments/future.json`; they have no rooms yet.
+Layout "Rail", chosen by Darren from three mockups (2026-12-12):
+- A floating toolbar down the left edge (`HudToolbar.cs`) holds the Build/Play switch and the tools for
+  the current mode, each an icon with a short label. Play mode: Staff, HR, Patients, Departments,
+  Outpatients (once unlocked), Finance, Performance; the button of the open window is lit. Build mode:
+  Rooms (the last department used), Furniture, Doors, Demolish.
+- Play mode has no bottom bar. Build mode shows a department bar along the bottom: a round coloured icon
+  per unlocked department (heart for Cardiology, brain for Neurology and so on), Foundations first and a
+  Locked button last. Picking one opens a tray above it with a card per room, each with its own icon.
+- The top bar shows the clock, speed, balance, patients, reputation and A&E status as icon chips, with an
+  icon Menu button.
+- Icons are Lucide line icons (ISC licence, `Assets/Icons/LICENSE-lucide.txt`) kept as SVG path data in
+  `Icons.Data.cs` and drawn at twice their size at runtime (`Icons.cs`), which also maps every
+  department and room to its icon and colour. Lungs and stomach are drawn in the same style by hand.
