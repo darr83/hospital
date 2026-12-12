@@ -79,13 +79,17 @@
 
 ## Technical
 
-- The map is split into chunks so only what is on screen is drawn each frame, but every chunk is still
-  rebuilt when the layout changes (a brief pause on a very large hospital).
-- Phase 13 so far is the graphics pass only. Still to do: more animation (staff working, equipment in
-  use), sound effects, smoother patient movement, performance tuning and balancing.
-- The room layouts branch (PR 2) draws bed curtains and bed-head fittings from `MapRenderer`. When it is
-  merged, its `DrawBedSpaces` needs the same layer check as `DrawWallsAndDoors` (walls layer, owned
-  chunk), otherwise it draws once per map chunk.
+- The built map is shown from pictures painted off screen, one per 16 x 16 tile block. For a moment
+  after loading a game the blocks appear one after another (nearest the camera first), and a change
+  shows a frame or two after it is made. The pictures are 64 pixels per tile, so at the closest zoom
+  the map is very slightly softer than the people walking on it. Each built block uses about 5 MB of
+  graphics memory (about 500 MB if the whole plot were built on).
+- Phase 13 so far is the graphics pass and the smoothness pass. Still to do: more animation (staff
+  working, equipment in use), sound effects and balancing.
+- The room layouts branch (PR 2) draws bed curtains and bed-head fittings from `MapRenderer`. Its
+  `DrawBedSpaces` should stay gated on the walls layer and `Owns(x, y)`; `Owns` now means "this
+  block's picture includes the item at (x, y)" (two tiles before it to six after), and a room is tested
+  with `OwnsRoom(room, margin)`.
 - When exporting the game, add `Data/*` to the export preset's non-resource include filter so the JSON
   files ship with it.
 - An ambulance is always parked in each Ambulance Bay; it does not drive in and out yet.

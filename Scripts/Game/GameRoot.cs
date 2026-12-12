@@ -61,6 +61,8 @@ public partial class GameRoot : Node
                 AddChild(new ScreenshotHarness(arg["--mockup=".Length..], mockup: true));
             else if (arg.StartsWith("--art="))
                 AddChild(new ScreenshotHarness(arg["--art=".Length..], art: true));
+            else if (arg.StartsWith("--perf="))
+                AddChild(new ScreenshotHarness(arg["--perf=".Length..], perf: true));
     }
 
     public override void _Process(double delta)

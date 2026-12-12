@@ -45,7 +45,7 @@ with the same commands the player uses and saves a picture of each stage.
 | 11 part 1 | NHS contract (monthly block payment per operational department paid daily, quality payments for the A&E 4-hour standard, referral to treatment, Friends and Family Test, cleanliness and mortality, fines for 12-hour A&E stays), 28-day contract months, department budgets with warnings and suggestions, cashflow, overdraft interest, NHS England loans repaid monthly, financial special measures, monthly board reports with a CQC-style rating in five domains, reputation driven by nine factors | Done |
 | 11 part 2 | HR window: agency and locum cover booked hourly for empty posts on the current shift (policy, monthly cap, premium pay, slightly less skilled), recruitment campaigns, reputation changes the number of applicants, stay interviews, retention bonuses, counter-offers when someone resigns, a staff wellbeing programme, leavers log with reasons, turnover rate (counts against Well-led) | Done |
 | 12 | Save and load: save format 4 (gzip-compressed JSON), checked before it replaces an older save, previous save kept as a backup, summary and thumbnail beside each save, three rotating daily autosaves, quicksave and quickload (F5, F9), load menu with details, thumbnails, backup and delete, overwrite and save-before-quitting prompts, migration of older saves, clear refusal of damaged, newer or mismatched saves | Done |
-| 13 | Polish | Part 1 done: graphics pass. Animations, sound, movement, performance tuning and balancing still to do |
+| 13 | Polish | Part 1 done: graphics pass. Part 2 done: smooth scrolling, zooming, walking and building (map drawn from cached pictures). Animations, sound and balancing still to do |
 
 Brought forward by agreement: versioned save/load (from phase 12) and basic recruitment (into phase 3).
 
@@ -326,9 +326,14 @@ drawn in code; there are no image files.
 - `Surfaces.cs`: floor and ground textures generated at start-up at 64 pixels per metre: speckled
   vinyl, oak planks with grain and knots, bevelled ceramic tiles, quarter-turned carpet tiles, a mown
   lawn with mowing stripes and daisies, staggered paving slabs, tarmac and bare concrete.
-- `MapRenderer.cs` + `MapRenderer.Polish.cs`: the map is drawn by several nodes so only what is on
-  screen is sent to the graphics card: one for ground and floors, a 16 x 16 tile grid of chunks each
-  for furniture and for walls, and one above people for tree canopies and parked ambulances. Floors
+- `MapRenderer.cs` + `MapRenderer.Polish.cs`: the grass, road and one-metre grid are drawn straight
+  to the screen. Everything built (foundations, floors, lighting, furniture, walls, windows, door
+  frames, floor signs) is painted off screen into one picture per 16 x 16 tile block of the plot
+  (`Baker.cs`, `BakedChunk.cs`, 64 pixels per tile) and the pictures are what is shown. After any
+  change a fingerprint of each block is worked out and only blocks whose fingerprint changed are
+  painted again, nearest the camera first, so placing an item repaints one to four blocks. This took
+  the full demo hospital from about 45,000 draw commands a frame to about 500. Trees are stamped from
+  16 painted tree pictures. Floors
   have shading where they meet the walls, coved skirting, the department colour band and daylight
   falling in from outside windows. Outside walls have a brick outer leaf that turns corners; windows
   have stone sills, white frames and glazing; doorways have frame posts in the department colour and a
@@ -341,9 +346,16 @@ drawn in code; there are no image files.
 - `FurnitureRenderer*.cs`: all 86 furniture and equipment items redrawn (beds and trolleys, clinical
   equipment, imaging, desks and counters, seating, storage, washrooms, catering). The earlier
   `FurnitureArt.cs` is kept as the fallback for any item without a new drawing.
-- `PersonArt.cs`: top-down people in NHS uniform colours (unchanged apart from patients in bed).
+- `PersonArt.cs`: top-down people in NHS uniform colours. People are redrawn every frame, so their
+  painter runs in `Fast` mode: shapes are cut from one shared texture (`Stamps.cs`) and reach the
+  graphics card in a handful of batches. `AgentLayer.cs` draws only the people on screen and glides
+  each one between simulation steps (ten a second at normal speed) so walking is smooth.
+- `CameraController.cs`: keyboard panning eases in and out, the wheel glides to the new zoom keeping
+  the point under the mouse still, and middle-mouse dragging follows the hand exactly.
 - Development aid: `-- --art=FOLDER` builds the whole demo hospital and saves a close-up of every
   department with the interface hidden, plus a catalogue sheet of every furniture item.
+  `-- --perf=FOLDER` builds the same hospital and prints frame times and draw-command counts while
+  still, panning, zoomed out and after layout changes.
 
 ## Interface
 
