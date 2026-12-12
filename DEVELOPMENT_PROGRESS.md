@@ -314,6 +314,22 @@ correct, average wait 78 minutes, nobody stuck. Waits build at night when the sm
 
 See `KNOWN_ISSUES.md` for what is incomplete.
 
+## Room auto layouts
+
+Darren picked the "classic bay" ward layout from mockups (project files, layout-mockups/).
+- Template items with `"place": "bay"` are laid out as bed spaces 3 tiles wide and 2 deep: bed head to the wall,
+  `companions` in slots beside it (head_left, foot_left, ...), and head_right left clear for staff (the bed's access tile).
+  The strip along the door's wall (3 deep in rooms 10+ deep, else 2) stays an entrance area for the nurses' station,
+  sink and trolleys. In long rooms only the long walls get beds, so a 9 x 12 ward gets 6 beds facing each other.
+  Rooms too small for proper spaces still get their minimum bed count the old way.
+- Bays: all wards and side rooms (locker + chair), postnatal (cot), Majors (monitor), ICU (ventilator + monitor),
+  HDU and Recovery (monitor). Waiting rooms use `"rows"` (back row + back-to-back islands). Theatre kit is placed
+  beside the table, chemo pumps beside each chair.
+- Art (MapRenderer.DrawBedSpaces / FurnitureArt.DrawBedSpace): curtain rails round each space (front pulled back),
+  bed-head services panel (oxygen, air, suction, sockets, call button) and a wall monitor, drawn for beds against a wall.
+- The demo/test hospital has a 9 x 12 general ward, a 6 x 12 Majors, an 8 x 7 Resus and a 9 x 10 heart ward to keep
+  enough beds now that rooms hold fewer.
+
 ## Map art
 
 "Realistic Detailed" (Darren's choice B), redrawn in detail in the phase 13 graphics pass. Everything is

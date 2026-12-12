@@ -300,7 +300,7 @@
    {
     "furnitureId": "waiting_chair",
     "count": 2,
-    "place": "wall",
+    "place": "rows",
     "perTiles": 3,
     "max": 60
    },

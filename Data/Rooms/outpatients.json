@@ -88,7 +88,7 @@
         "count": 2,
         "perTiles": 3,
         "max": 60,
-        "place": "wall"
+        "place": "rows"
       },
       {
         "furnitureId": "water_cooler",

@@ -103,7 +103,7 @@
     "count": 2,
     "perTiles": 3,
     "max": 60,
-    "place": "wall"
+    "place": "rows"
    },
    {
     "furnitureId": "plant",
@@ -363,16 +363,15 @@
    {
     "furnitureId": "trolley_bed",
     "count": 2,
-    "perTiles": 14,
     "max": 12,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "patient_monitor",
-    "count": 1,
-    "perTiles": 30,
-    "max": 4,
-    "place": "wall"
+    "place": "bay",
+    "companions": [
+     {
+      "furnitureId": "patient_monitor",
+      "slot": "head_left",
+      "turn": 0
+     }
+    ]
    },
    {
     "furnitureId": "ecg_machine",

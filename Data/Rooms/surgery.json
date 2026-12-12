@@ -51,22 +51,22 @@
    {
     "furnitureId": "anaesthetic_machine",
     "count": 1,
-    "place": "wall"
+    "place": "beside:operating_table"
    },
    {
     "furnitureId": "instrument_trolley",
     "count": 1,
-    "place": "wall"
+    "place": "beside:operating_table"
    },
    {
     "furnitureId": "scrub_sink",
     "count": 1,
-    "place": "wall"
+    "place": "door_near"
    },
    {
     "furnitureId": "patient_monitor",
     "count": 1,
-    "place": "wall"
+    "place": "beside:operating_table"
    },
    {
     "furnitureId": "supply_trolley",
@@ -234,16 +234,15 @@
    {
     "furnitureId": "recovery_trolley",
     "count": 2,
-    "perTiles": 8,
     "max": 8,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "patient_monitor",
-    "count": 1,
-    "perTiles": 16,
-    "max": 4,
-    "place": "wall"
+    "place": "bay",
+    "companions": [
+     {
+      "furnitureId": "patient_monitor",
+      "slot": "head_left",
+      "turn": 0
+     }
+    ]
    },
    {
     "furnitureId": "oxygen_supply",
@@ -320,23 +319,20 @@
    {
     "furnitureId": "icu_bed",
     "count": 2,
-    "perTiles": 10,
     "max": 8,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "ventilator",
-    "count": 2,
-    "perTiles": 10,
-    "max": 8,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "patient_monitor",
-    "count": 2,
-    "perTiles": 10,
-    "max": 8,
-    "place": "wall"
+    "place": "bay",
+    "companions": [
+     {
+      "furnitureId": "ventilator",
+      "slot": "head_left",
+      "turn": 0
+     },
+     {
+      "furnitureId": "patient_monitor",
+      "slot": "foot_left",
+      "turn": 0
+     }
+    ]
    },
    {
     "furnitureId": "medicine_cabinet",
@@ -418,17 +414,20 @@
    {
     "furnitureId": "icu_bed",
     "count": 1,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "ventilator",
-    "count": 1,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "patient_monitor",
-    "count": 1,
-    "place": "wall"
+    "max": 1,
+    "place": "bay",
+    "companions": [
+     {
+      "furnitureId": "ventilator",
+      "slot": "head_left",
+      "turn": 0
+     },
+     {
+      "furnitureId": "patient_monitor",
+      "slot": "foot_left",
+      "turn": 0
+     }
+    ]
    },
    {
     "furnitureId": "hand_sink",
@@ -474,16 +473,15 @@
    {
     "furnitureId": "hdu_bed",
     "count": 2,
-    "perTiles": 9,
     "max": 8,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "patient_monitor",
-    "count": 2,
-    "perTiles": 9,
-    "max": 8,
-    "place": "wall"
+    "place": "bay",
+    "companions": [
+     {
+      "furnitureId": "patient_monitor",
+      "slot": "head_left",
+      "turn": 0
+     }
+    ]
    },
    {
     "furnitureId": "oxygen_supply",
@@ -550,12 +548,15 @@
    {
     "furnitureId": "hdu_bed",
     "count": 1,
-    "place": "wall"
-   },
-   {
-    "furnitureId": "patient_monitor",
-    "count": 1,
-    "place": "wall"
+    "max": 1,
+    "place": "bay",
+    "companions": [
+     {
+      "furnitureId": "patient_monitor",
+      "slot": "head_left",
+      "turn": 0
+     }
+    ]
    },
    {
     "furnitureId": "hand_sink",
