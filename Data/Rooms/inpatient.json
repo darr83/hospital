@@ -1,0 +1,192 @@
+[
+ {
+  "id": "ward_general",
+  "name": "General Ward",
+  "description": "A multi-bed bay for admitted patients. Nurses give medicines and check observations; doctors see every patient on the morning ward round.",
+  "departmentId": "inpatient",
+  "function": "ward",
+  "minWidth": 6,
+  "minHeight": 5,
+  "baseCost": 12000,
+  "costPerTile": 560,
+  "color": "#d6eaf5",
+  "floor": "vinyl",
+  "floorColor": "#dfecef",
+  "accent": "#2e86ab",
+  "signName": "Ward",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "ward_bed",
+    "count": 2,
+    "label": "Ward beds"
+   },
+   {
+    "tag": "nurses_station",
+    "count": 1,
+    "label": "Nurses' station"
+   },
+   {
+    "tag": "medicines",
+    "count": 1,
+    "label": "Medicine trolley"
+   },
+   {
+    "tag": "handwash",
+    "count": 1,
+    "label": "Hand wash sink"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "ward_bed",
+    "count": 4,
+    "perTiles": 8,
+    "max": 12,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "nurses_station",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "medicine_trolley",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "bedside_locker",
+    "count": 2,
+    "perTiles": 16,
+    "max": 6,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "visitor_chair",
+    "count": 1,
+    "perTiles": 20,
+    "max": 4,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ]
+ },
+ {
+  "id": "ward_side_room",
+  "name": "Side Room",
+  "description": "A single room with one bed. Used first for patients who need isolation (stomach bugs), and recovers patients a little faster.",
+  "departmentId": "inpatient",
+  "function": "side_room",
+  "minWidth": 3,
+  "minHeight": 3,
+  "maxArea": 16,
+  "baseCost": 4000,
+  "costPerTile": 600,
+  "color": "#d6eaf5",
+  "floor": "vinyl",
+  "floorColor": "#e4eef2",
+  "accent": "#2e86ab",
+  "signName": "Side Room",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "ward_bed",
+    "count": 1,
+    "label": "Ward bed"
+   },
+   {
+    "tag": "handwash",
+    "count": 1,
+    "label": "Hand wash sink"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "ward_bed",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "bedside_locker",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "visitor_chair",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ]
+ },
+ {
+  "id": "ward_bathroom",
+  "name": "Ward Toilet and Shower",
+  "description": "Admitted patients who are well enough walk here to use the toilet and shower. Without one they make do with a commode and are less happy.",
+  "departmentId": "inpatient",
+  "function": "ward_bathroom",
+  "minWidth": 3,
+  "minHeight": 2,
+  "maxArea": 12,
+  "baseCost": 2500,
+  "costPerTile": 450,
+  "color": "#eceff1",
+  "floor": "tile",
+  "floorColor": "#e8eef0",
+  "accent": "#2e86ab",
+  "signName": "WC & Shower",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "toilet",
+    "count": 1,
+    "label": "Toilet"
+   },
+   {
+    "tag": "shower",
+    "count": 1,
+    "label": "Shower"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "toilet",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "shower",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ }
+]

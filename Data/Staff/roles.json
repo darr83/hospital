@@ -1,0 +1,889 @@
+[
+  {
+    "id": "doctor",
+    "name": "Doctor",
+    "category": "Medical",
+    "kind": "doctor",
+    "departments": [
+      "*"
+    ],
+    "color": "#f8fafc",
+    "grades": [
+      {
+        "id": "junior_doctor",
+        "name": "Junior Doctor",
+        "rank": 1,
+        "salaryMin": 36000,
+        "salaryMax": 45000,
+        "skillMin": 0.3,
+        "skillMax": 0.5,
+        "experienceMin": 0,
+        "experienceMax": 3,
+        "qualifications": [
+          "MBBS",
+          "Foundation training"
+        ],
+        "description": "Lower salary and experience. Performs routine assessments and treatments; needs supervision for some activities."
+      },
+      {
+        "id": "doctor",
+        "name": "Doctor",
+        "rank": 2,
+        "salaryMin": 55000,
+        "salaryMax": 75000,
+        "skillMin": 0.55,
+        "skillMax": 0.75,
+        "experienceMin": 3,
+        "experienceMax": 10,
+        "qualifications": [
+          "MBBS",
+          "Speciality training"
+        ],
+        "description": "Mid-range salary. Works independently on routine speciality work."
+      },
+      {
+        "id": "consultant",
+        "name": "Consultant",
+        "rank": 3,
+        "salaryMin": 105000,
+        "salaryMax": 140000,
+        "skillMin": 0.78,
+        "skillMax": 0.92,
+        "experienceMin": 10,
+        "experienceMax": 30,
+        "qualifications": [
+          "MBBS",
+          "CCT",
+          "Royal College Fellowship"
+        ],
+        "description": "Higher salary and experience. Performs complex procedures, supervises juniors and can lead a department."
+      }
+    ]
+  },
+  {
+    "id": "nurse",
+    "name": "Nurse",
+    "category": "Nursing",
+    "kind": "nurse",
+    "departments": [
+      "*"
+    ],
+    "color": "#38bdf8",
+    "grades": [
+      {
+        "id": "junior_nurse",
+        "name": "Junior Nurse",
+        "rank": 1,
+        "salaryMin": 24500,
+        "salaryMax": 28000,
+        "skillMin": 0.3,
+        "skillMax": 0.5,
+        "experienceMin": 0,
+        "experienceMax": 3,
+        "qualifications": [
+          "Nursing associate"
+        ],
+        "description": "Lower salary. Basic patient care; assists registered nurses."
+      },
+      {
+        "id": "registered_nurse",
+        "name": "Registered Nurse",
+        "rank": 2,
+        "salaryMin": 31000,
+        "salaryMax": 38000,
+        "skillMin": 0.5,
+        "skillMax": 0.75,
+        "experienceMin": 1,
+        "experienceMax": 15,
+        "qualifications": [
+          "BSc Nursing",
+          "NMC registration"
+        ],
+        "description": "Standard salary. Routine nursing care, monitoring and medication."
+      },
+      {
+        "id": "senior_nurse",
+        "name": "Senior Nurse",
+        "rank": 3,
+        "salaryMin": 40000,
+        "salaryMax": 52000,
+        "skillMin": 0.72,
+        "skillMax": 0.92,
+        "experienceMin": 6,
+        "experienceMax": 30,
+        "qualifications": [
+          "BSc Nursing",
+          "NMC registration",
+          "Leadership training"
+        ],
+        "description": "Higher salary and experience. Supervises other nurses and leads nursing teams."
+      }
+    ]
+  },
+  {
+    "id": "receptionist",
+    "name": "Receptionist",
+    "category": "Reception",
+    "kind": "other",
+    "departments": [
+      "ae",
+      "outpatients"
+    ],
+    "color": "#f59e0b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Receptionist",
+        "rank": 1,
+        "salaryMin": 22500,
+        "salaryMax": 25000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "senior_receptionist",
+    "name": "Senior Receptionist",
+    "category": "Reception",
+    "kind": "other",
+    "departments": [
+      "ae",
+      "outpatients"
+    ],
+    "color": "#d97706",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Senior Receptionist",
+        "rank": 1,
+        "salaryMin": 25500,
+        "salaryMax": 29000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "phlebotomist",
+    "name": "Phlebotomist",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "ae"
+    ],
+    "color": "#c084fc",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Phlebotomist",
+        "rank": 1,
+        "salaryMin": 23500,
+        "salaryMax": 27000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": [
+          "Phlebotomy certificate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biomedical_scientist",
+    "name": "Biomedical Scientist",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "ae"
+    ],
+    "color": "#818cf8",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Biomedical Scientist",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": [
+          "BSc Biomedical Science",
+          "HCPC registration"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "porter",
+    "name": "Porter",
+    "category": "Hospital Operations",
+    "kind": "other",
+    "departments": [
+      "*"
+    ],
+    "color": "#84cc16",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Porter",
+        "rank": 1,
+        "salaryMin": 22000,
+        "salaryMax": 24500,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ],
+    "hospitalWide": true
+  },
+  {
+    "id": "radiographer",
+    "name": "Radiographer",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "radiology"
+    ],
+    "color": "#6a5acd",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Radiographer",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "sonographer",
+    "name": "Sonographer",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "radiology",
+      "maternity"
+    ],
+    "color": "#6a5acd",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Sonographer",
+        "rank": 1,
+        "salaryMin": 38000,
+        "salaryMax": 52000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "cardiac_physiologist",
+    "name": "Cardiac Physiologist",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "cardiology"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Cardiac Physiologist",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "neurophysiology_technician",
+    "name": "Neurophysiology Technician",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "neurology"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Neurophysiology Technician",
+        "rank": 1,
+        "salaryMin": 28000,
+        "salaryMax": 40000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "audiologist",
+    "name": "Audiologist",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "ent"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Audiologist",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "pharmacist",
+    "name": "Pharmacist",
+    "category": "Pharmacy",
+    "kind": "other",
+    "departments": [
+      "pharmacy"
+    ],
+    "color": "#0e8a6b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Pharmacist",
+        "rank": 1,
+        "salaryMin": 40000,
+        "salaryMax": 58000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "pharmacy_technician",
+    "name": "Pharmacy Technician",
+    "category": "Pharmacy",
+    "kind": "other",
+    "departments": [
+      "pharmacy"
+    ],
+    "color": "#0e8a6b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Pharmacy Technician",
+        "rank": 1,
+        "salaryMin": 26000,
+        "salaryMax": 32000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "pharmacy_assistant",
+    "name": "Pharmacy Assistant",
+    "category": "Pharmacy",
+    "kind": "other",
+    "departments": [
+      "pharmacy"
+    ],
+    "color": "#0e8a6b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Pharmacy Assistant",
+        "rank": 1,
+        "salaryMin": 22500,
+        "salaryMax": 25000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "anaesthetist",
+    "name": "Anaesthetist",
+    "category": "Surgery",
+    "kind": "other",
+    "departments": [
+      "surgery"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Anaesthetist",
+        "rank": 1,
+        "salaryMin": 85000,
+        "salaryMax": 130000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "odp",
+    "name": "Operating Department Practitioner",
+    "category": "Surgery",
+    "kind": "other",
+    "departments": [
+      "surgery"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Operating Department Practitioner",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 40000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "scrub_technician",
+    "name": "Scrub Technician",
+    "category": "Surgery",
+    "kind": "other",
+    "departments": [
+      "surgery"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Scrub Technician",
+        "rank": 1,
+        "salaryMin": 26000,
+        "salaryMax": 32000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "physiotherapist",
+    "name": "Physiotherapist",
+    "category": "Allied Health",
+    "kind": "other",
+    "departments": [
+      "orthopaedics"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Physiotherapist",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "occupational_therapist",
+    "name": "Occupational Therapist",
+    "category": "Allied Health",
+    "kind": "other",
+    "departments": [],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Occupational Therapist",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "psychologist",
+    "name": "Psychologist",
+    "category": "Allied Health",
+    "kind": "other",
+    "departments": [
+      "mental_health"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Psychologist",
+        "rank": 1,
+        "salaryMin": 45000,
+        "salaryMax": 62000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "play_specialist",
+    "name": "Play Specialist",
+    "category": "Allied Health",
+    "kind": "other",
+    "departments": [],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Play Specialist",
+        "rank": 1,
+        "salaryMin": 26000,
+        "salaryMax": 32000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "social_worker",
+    "name": "Social Worker",
+    "category": "Allied Health",
+    "kind": "other",
+    "departments": [],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Social Worker",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 42000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "cleaner",
+    "name": "Cleaner",
+    "category": "Hospital Operations",
+    "kind": "other",
+    "departments": [
+      "*"
+    ],
+    "color": "#7a5aa8",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Cleaner",
+        "rank": 1,
+        "salaryMin": 22000,
+        "salaryMax": 23500,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ],
+    "hospitalWide": true
+  },
+  {
+    "id": "maintenance_technician",
+    "name": "Maintenance Technician",
+    "category": "Hospital Operations",
+    "kind": "other",
+    "departments": [],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Maintenance Technician",
+        "rank": 1,
+        "salaryMin": 26000,
+        "salaryMax": 34000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "security_officer",
+    "name": "Security Officer",
+    "category": "Hospital Operations",
+    "kind": "other",
+    "departments": [],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Security Officer",
+        "rank": 1,
+        "salaryMin": 23000,
+        "salaryMax": 27000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "catering_staff",
+    "name": "Catering Staff",
+    "category": "Hospital Operations",
+    "kind": "other",
+    "departments": [
+      "shared"
+    ],
+    "color": "#c2410c",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Catering Staff",
+        "rank": 1,
+        "salaryMin": 22000,
+        "salaryMax": 24000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "hr_manager",
+    "name": "HR Manager",
+    "category": "Management",
+    "kind": "other",
+    "departments": [
+      "shared"
+    ],
+    "color": "#0f766e",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "HR Manager",
+        "rank": 1,
+        "salaryMin": 45000,
+        "salaryMax": 60000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "hr_officer",
+    "name": "HR Officer",
+    "category": "Management",
+    "kind": "other",
+    "departments": [
+      "shared"
+    ],
+    "color": "#14b8a6",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "HR Officer",
+        "rank": 1,
+        "salaryMin": 27000,
+        "salaryMax": 34000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "finance_manager",
+    "name": "Finance Manager",
+    "category": "Management",
+    "kind": "other",
+    "departments": [
+      "shared"
+    ],
+    "color": "#1e3a8a",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Finance Manager",
+        "rank": 1,
+        "salaryMin": 50000,
+        "salaryMax": 68000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "finance_officer",
+    "name": "Finance Officer",
+    "category": "Management",
+    "kind": "other",
+    "departments": [
+      "shared"
+    ],
+    "color": "#3b82f6",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Finance Officer",
+        "rank": 1,
+        "salaryMin": 27000,
+        "salaryMax": 35000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "department_manager",
+    "name": "Department Manager",
+    "category": "Management",
+    "kind": "other",
+    "departments": [],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Department Manager",
+        "rank": 1,
+        "salaryMin": 42000,
+        "salaryMax": 58000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "respiratory_physiologist",
+    "name": "Respiratory Physiologist",
+    "category": "Diagnostics",
+    "kind": "other",
+    "departments": [
+      "respiratory"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Respiratory Physiologist",
+        "rank": 1,
+        "salaryMin": 31000,
+        "salaryMax": 45000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  },
+  {
+    "id": "mortuary_technician",
+    "name": "Mortuary Technician",
+    "category": "Support",
+    "kind": "other",
+    "departments": [
+      "mortuary"
+    ],
+    "color": "#64748b",
+    "grades": [
+      {
+        "id": "standard",
+        "name": "Mortuary Technician",
+        "rank": 1,
+        "salaryMin": 25000,
+        "salaryMax": 34000,
+        "skillMin": 0.45,
+        "skillMax": 0.9,
+        "experienceMin": 0,
+        "experienceMax": 20,
+        "qualifications": []
+      }
+    ]
+  }
+]

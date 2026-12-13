@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BlueprintHospital.Tests</RootNamespace>
+    <!-- Compiling the simulation with no Godot reference proves it stays engine-independent. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Scripts/Sim/**/*.cs" LinkBase="Sim" />
+  </ItemGroup>
+</Project>

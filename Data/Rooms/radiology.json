@@ -1,0 +1,287 @@
+[
+ {
+  "id": "rad_xray",
+  "name": "X-Ray Room",
+  "description": "Plain X-rays for bones and chests. A radiographer takes the images; a radiologist reports them.",
+  "departmentId": "radiology",
+  "function": "xray",
+  "minWidth": 4,
+  "minHeight": 4,
+  "baseCost": 18000,
+  "costPerTile": 520,
+  "color": "#d1c4e9",
+  "floor": "vinyl",
+  "floorColor": "#dcdcef",
+  "accent": "#6a5acd",
+  "signName": "X-Ray",
+  "requiredFurniture": [
+   {
+    "tag": "xray_machine",
+    "count": 1,
+    "label": "X-ray table and tube"
+   },
+   {
+    "tag": "lead_screen",
+    "count": 1,
+    "label": "Lead screen"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "xray_table",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "lead_screen",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Radiographer",
+    "count": 1,
+    "stationTag": "xray_machine",
+    "anyOf": [
+     {
+      "roleId": "radiographer"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rad_ct",
+  "name": "CT Scanner",
+  "description": "Fast cross-section scans of the head, chest and abdomen. Essential for strokes and serious injuries.",
+  "departmentId": "radiology",
+  "function": "ct",
+  "minWidth": 5,
+  "minHeight": 5,
+  "baseCost": 60000,
+  "costPerTile": 600,
+  "color": "#c5cae9",
+  "floor": "vinyl",
+  "floorColor": "#dfe1f0",
+  "accent": "#6a5acd",
+  "signName": "CT",
+  "requiredFurniture": [
+   {
+    "tag": "ct_scanner",
+    "count": 1,
+    "label": "CT scanner"
+   },
+   {
+    "tag": "scanner_console",
+    "count": 1,
+    "label": "Control console"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "ct_scanner",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "scanner_console",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Radiographer",
+    "count": 1,
+    "stationTag": "ct_scanner",
+    "anyOf": [
+     {
+      "roleId": "radiographer"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rad_mri",
+  "name": "MRI Scanner",
+  "description": "Detailed scans without radiation. Slow and expensive, run in the daytime.",
+  "departmentId": "radiology",
+  "function": "mri",
+  "minWidth": 6,
+  "minHeight": 5,
+  "baseCost": 120000,
+  "costPerTile": 650,
+  "color": "#b3c0e6",
+  "floor": "vinyl",
+  "floorColor": "#dde2f2",
+  "accent": "#6a5acd",
+  "signName": "MRI",
+  "requiredFurniture": [
+   {
+    "tag": "mri_scanner",
+    "count": 1,
+    "label": "MRI scanner"
+   },
+   {
+    "tag": "scanner_console",
+    "count": 1,
+    "label": "Control console"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "mri_scanner",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "scanner_console",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Radiographer",
+    "count": 1,
+    "stationTag": "mri_scanner",
+    "anyOf": [
+     {
+      "roleId": "radiographer"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ },
+ {
+  "id": "rad_ultrasound",
+  "name": "Ultrasound Room",
+  "description": "Ultrasound scans of the abdomen and kidneys. The sonographer scans and reports straight away. Daytime service.",
+  "departmentId": "radiology",
+  "function": "ultrasound",
+  "minWidth": 3,
+  "minHeight": 4,
+  "baseCost": 9000,
+  "costPerTile": 480,
+  "color": "#d7d0ee",
+  "floor": "vinyl",
+  "floorColor": "#e2def0",
+  "accent": "#6a5acd",
+  "signName": "Ultrasound",
+  "requiredFurniture": [
+   {
+    "tag": "ultrasound_machine",
+    "count": 1,
+    "label": "Ultrasound couch and machine"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "ultrasound_couch",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Sonographer",
+    "count": 1,
+    "stationTag": "ultrasound_machine",
+    "anyOf": [
+     {
+      "roleId": "sonographer"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ },
+ {
+  "id": "rad_reporting",
+  "name": "Radiology Reporting Room",
+  "description": "Where radiologists read X-rays, CT and MRI scans. Without one, A&E doctors read the images themselves and miss more.",
+  "departmentId": "radiology",
+  "function": "reporting",
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 4000,
+  "costPerTile": 420,
+  "color": "#e8eaf6",
+  "floor": "carpet",
+  "floorColor": "#7f86a3",
+  "accent": "#6a5acd",
+  "signName": "Reporting",
+  "requiredFurniture": [
+   {
+    "tag": "reporting_workstation",
+    "count": 1,
+    "label": "Reporting workstation"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "reporting_workstation",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "filing_cabinet",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Radiologist",
+    "count": 1,
+    "stationTag": "reporting_workstation",
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "radiology"
+     }
+    ]
+   }
+  ],
+  "shifts": [
+   "day"
+  ]
+ }
+]

@@ -1,0 +1,502 @@
+[
+  {
+    "id": "op_reception",
+    "name": "Outpatients Reception",
+    "description": "Patients with an appointment check in here. Separate from A&E.",
+    "departmentId": "outpatients",
+    "function": "op_reception",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 2000,
+    "costPerTile": 420,
+    "color": "#d6e6f5",
+    "floor": "lobby",
+    "floorColor": "#e3e1dc",
+    "accent": "#0072c6",
+    "signName": "Outpatients",
+    "requiredFurniture": [
+      {
+        "tag": "reception_desk",
+        "count": 1,
+        "label": "Reception desk"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "reception_desk",
+        "count": 1,
+        "place": "center"
+      },
+      {
+        "furnitureId": "filing_cabinet",
+        "count": 1,
+        "place": "door_far"
+      },
+      {
+        "furnitureId": "plant",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity"
+    ],
+    "shifts": [
+      "day"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Receptionist",
+        "count": 1,
+        "stationTag": "reception_desk",
+        "anyOf": [
+          {
+            "roleId": "receptionist"
+          },
+          {
+            "roleId": "senior_receptionist"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "op_waiting",
+    "name": "Outpatients Waiting Room",
+    "description": "Seating for patients waiting for their clinic appointment. More and better seats keep them happier.",
+    "departmentId": "outpatients",
+    "function": "op_waiting",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 1000,
+    "costPerTile": 380,
+    "color": "#d6e6f5",
+    "floor": "wood",
+    "floorColor": "#cdb08a",
+    "accent": "#0072c6",
+    "signName": "OP Waiting",
+    "requiredFurniture": [
+      {
+        "tag": "seat",
+        "count": 4,
+        "label": "Seats"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "waiting_chair",
+        "count": 2,
+        "perTiles": 3,
+        "max": 60,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "water_cooler",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "plant",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity"
+    ],
+    "shifts": [
+      "day"
+    ],
+    "tracksCleanliness": true
+  },
+  {
+    "id": "clinic_general_medical",
+    "name": "General Medical Clinic",
+    "description": "Consultations with a general physician: breathlessness, headaches, follow-up after a ward stay.",
+    "departmentId": "outpatients",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#d6e6f5",
+    "floor": "vinyl",
+    "floorColor": "#e4ecf4",
+    "accent": "#0072c6",
+    "signName": "Medical Clinic",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "shifts": [
+      "day"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Physician",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "general_medicine"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ]
+  },
+  {
+    "id": "clinic_cardiac",
+    "name": "Cardiac Clinic",
+    "description": "Chest pain and heart follow-up with a cardiologist. Needs an ECG machine.",
+    "departmentId": "outpatients",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#d6e6f5",
+    "floor": "vinyl",
+    "floorColor": "#f3e3e3",
+    "accent": "#0072c6",
+    "signName": "Cardiac Clinic",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      },
+      {
+        "tag": "ecg_machine",
+        "count": 1,
+        "label": "ECG machine"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      },
+      {
+        "furnitureId": "ecg_machine",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "shifts": [
+      "day"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Cardiologist",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "cardiology"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ]
+  },
+  {
+    "id": "clinic_fracture",
+    "name": "Fracture Clinic",
+    "description": "Orthopaedic review of fractures sent from A&E, plus routine joint referrals. A nurse checks and changes casts.",
+    "departmentId": "outpatients",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#d6e6f5",
+    "floor": "vinyl",
+    "floorColor": "#e6eef0",
+    "accent": "#0072c6",
+    "signName": "Fracture Clinic",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      },
+      {
+        "tag": "plaster",
+        "count": 1,
+        "label": "Plaster trolley"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      },
+      {
+        "furnitureId": "plaster_trolley",
+        "count": 1,
+        "place": "wall"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "shifts": [
+      "day"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Orthopaedic doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "orthopaedics"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      },
+      {
+        "label": "Outpatient nurse",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "nurse",
+            "specialityId": "orthopaedic_nursing"
+          },
+          {
+            "roleId": "nurse",
+            "specialityId": "outpatient_nursing"
+          }
+        ],
+        "stationTag": "plaster"
+      }
+    ]
+  },
+  {
+    "id": "clinic_surgical",
+    "name": "General Surgery Clinic",
+    "description": "Surgeons see GP referrals for hernias, gallstones and lumps, and list them for an operation. Post-op checks too.",
+    "departmentId": "outpatients",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#d6e6f5",
+    "floor": "vinyl",
+    "floorColor": "#e0efef",
+    "accent": "#0072c6",
+    "signName": "Surgical Clinic",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "shifts": [
+      "day"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Surgeon",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "general_surgery"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ]
+  },
+  {
+    "id": "clinic_ed_followup",
+    "name": "Emergency Follow-Up Clinic",
+    "description": "A&E doctors review wounds and head injuries a few days after an A&E visit.",
+    "departmentId": "outpatients",
+    "function": "clinic",
+    "minWidth": 3,
+    "minHeight": 3,
+    "baseCost": 3500,
+    "costPerTile": 480,
+    "color": "#d6e6f5",
+    "floor": "vinyl",
+    "floorColor": "#f2ece0",
+    "accent": "#0072c6",
+    "signName": "ED Follow-Up",
+    "tracksCleanliness": true,
+    "requiredFurniture": [
+      {
+        "tag": "clinic_desk",
+        "count": 1,
+        "label": "Consultation desk"
+      },
+      {
+        "tag": "handwash",
+        "count": 1,
+        "label": "Hand wash sink"
+      },
+      {
+        "tag": "minors_space",
+        "count": 1,
+        "label": "Examination couch"
+      }
+    ],
+    "furnishTemplate": [
+      {
+        "furnitureId": "clinic_desk",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "hand_sink",
+        "count": 1,
+        "place": "wall"
+      },
+      {
+        "furnitureId": "exam_couch",
+        "count": 1,
+        "place": "door_far"
+      }
+    ],
+    "utilities": [
+      "Electricity",
+      "Water"
+    ],
+    "shifts": [
+      "day"
+    ],
+    "stationedStaff": [
+      {
+        "label": "Emergency doctor",
+        "count": 1,
+        "anyOf": [
+          {
+            "roleId": "doctor",
+            "specialityId": "emergency_medicine"
+          }
+        ],
+        "stationTag": "clinic_desk"
+      }
+    ]
+  }
+]

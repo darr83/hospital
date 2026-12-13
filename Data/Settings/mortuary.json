@@ -1,0 +1,8 @@
+{
+  "paperworkMinutes": 25,
+  "releaseMinutes": 15,
+  "releaseAfterHours": 18,
+  "collectFromHour": 10,
+  "collectToHour": 16,
+  "releaseFee": 180
+}

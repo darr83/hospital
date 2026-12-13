@@ -1,0 +1,35 @@
+{
+  "shifts": [
+    { "id": "day", "name": "Day", "startHour": 8, "hours": 12, "description": "Long day, 08:00 to 20:00" },
+    { "id": "night", "name": "Night", "startHour": 20, "hours": 12, "description": "Night, 20:00 to 08:00" }
+  ],
+  "arriveMinutesEarly": 15,
+  "overtimeLimitMinutes": 60,
+
+  "fatiguePerMinuteWorking": 0.18,
+  "fatiguePerMinuteIdle": 0.06,
+  "nightFatigueMultiplier": 1.2,
+  "fatigueRecoveryPerMinuteBreak": 0.5,
+  "fatigueRecoveryPerMinuteBreakNoStaffRoom": 0.25,
+  "fatigueRecoveryPerMinuteOffDuty": 0.25,
+
+  "breakMinutes": 30,
+  "breaksPerShift": 2,
+  "hoursBeforeEachBreak": 4,
+  "urgentBreakFatigue": 75,
+
+  "baseSicknessChancePerShift": 0.004,
+  "fatigueSicknessChancePerShift": 0.05,
+  "sickDaysMin": 1,
+  "sickDaysMax": 3,
+
+  "baseMorale": 62,
+  "moraleDailyChange": 0.35,
+  "payRiseMoraleThreshold": 45,
+  "payRiseRequestChance": 0.35,
+  "payRiseFraction": 0.06,
+  "payRiseRequestDays": 3,
+  "payRiseCooldownDays": 10,
+  "resignMoraleThreshold": 25,
+  "resignChancePerDay": 0.25
+}

@@ -1,0 +1,54 @@
+[
+ {
+  "id": "shared",
+  "name": "Shared Facilities and Management",
+  "description": "Staff room, toilets, café, waiting area and vending machines for the whole hospital, plus the HR and Finance offices.",
+  "stage": 2,
+  "unlockedAtStart": false,
+  "requiredRooms": [
+   [
+    "shared_staff_room"
+   ],
+   [
+    "shared_toilet_male",
+    "shared_toilet_female",
+    "shared_toilet_accessible"
+   ]
+  ],
+  "optionalRooms": [
+   "shared_toilet_male",
+   "shared_toilet_female",
+   "shared_toilet_accessible",
+   "shared_cafe",
+   "shared_waiting_area",
+   "shared_hr_office",
+   "shared_finance_office"
+  ],
+  "requiredStaff": [],
+  "equipment": [],
+  "operatingCostPerDay": 0,
+  "patientTypes": [],
+  "illnesses": [],
+  "treatments": [],
+  "dependencies": [
+   "ae"
+  ],
+  "unlockMilestones": [
+   {
+    "type": "departmentOperational",
+    "target": "ae",
+    "value": 0
+   },
+   {
+    "type": "patientsTreated",
+    "target": "",
+    "value": 25
+   },
+   {
+    "type": "reputation",
+    "target": "",
+    "value": 45
+   }
+  ]
+ }
+]

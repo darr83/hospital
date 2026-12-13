@@ -1,0 +1,132 @@
+[
+  {
+    "id": "ecg_test",
+    "name": "12-lead ECG",
+    "roomId": "card_ecg_room",
+    "minutes": 15,
+    "tariff": 60,
+    "followUp": true,
+    "resultText": "ECG recorded"
+  },
+  {
+    "id": "eeg",
+    "name": "EEG",
+    "roomId": "neuro_eeg",
+    "minutes": 40,
+    "tariff": 220,
+    "followUp": true,
+    "resultText": "EEG recorded",
+    "patientTag": "recliner"
+  },
+  {
+    "id": "nerve_conduction",
+    "name": "Nerve conduction study",
+    "roomId": "neuro_nerve",
+    "minutes": 30,
+    "tariff": 180,
+    "followUp": true,
+    "resultText": "Nerve conduction study done"
+  },
+  {
+    "id": "spirometry",
+    "name": "Lung function tests",
+    "roomId": "resp_lung_lab",
+    "minutes": 25,
+    "tariff": 90,
+    "followUp": true,
+    "resultText": "Lung function measured"
+  },
+  {
+    "id": "nebuliser_session",
+    "name": "Nebuliser session",
+    "roomId": "resp_nebuliser",
+    "minutes": 20,
+    "tariff": 70,
+    "followUp": false,
+    "resultText": "Nebuliser given; breathing easier",
+    "patientTag": "nebuliser_chair"
+  },
+  {
+    "id": "cast_change",
+    "name": "Cast check and change",
+    "roomId": "ortho_plaster",
+    "minutes": 20,
+    "tariff": 60,
+    "followUp": false,
+    "resultText": "New cast fitted"
+  },
+  {
+    "id": "sleep_study",
+    "name": "Overnight sleep study",
+    "roomId": "resp_sleep",
+    "minutes": 20,
+    "tariff": 420,
+    "followUp": true,
+    "overnight": true,
+    "resultText": "Sleep study recorded overnight"
+  },
+  {
+    "id": "hearing_test",
+    "name": "Hearing test",
+    "roomId": "ent_audiology",
+    "minutes": 30,
+    "tariff": 90,
+    "followUp": true,
+    "resultText": "Hearing measured",
+    "patientTag": "audiometry_booth"
+  },
+  {
+    "id": "colposcopy",
+    "name": "Colposcopy",
+    "roomId": "gynae_colposcopy",
+    "minutes": 20,
+    "tariff": 180,
+    "followUp": true,
+    "resultText": "Cervix examined and samples taken",
+    "patientTag": "colposcopy_chair"
+  },
+  {
+    "id": "gastroscopy",
+    "name": "Gastroscopy",
+    "roomId": "gastro_endoscopy",
+    "minutes": 20,
+    "tariff": 420,
+    "followUp": true,
+    "resultText": "Gullet and stomach examined",
+    "patientTag": "endoscopy_trolley"
+  },
+  {
+    "id": "colonoscopy",
+    "name": "Colonoscopy",
+    "roomId": "gastro_endoscopy",
+    "minutes": 40,
+    "tariff": 560,
+    "followUp": true,
+    "resultText": "Bowel examined",
+    "patientTag": "endoscopy_trolley"
+  },
+  {
+    "id": "chemotherapy",
+    "name": "Chemotherapy cycle",
+    "roomId": "onc_chemo",
+    "minutes": 90,
+    "tariff": 1400,
+    "followUp": true,
+    "resultText": "Chemotherapy cycle given",
+    "patientTag": "chemo_chair",
+    "medicines": [
+      "chemotherapy_regimen",
+      "ondansetron"
+    ]
+  },
+  {
+    "id": "pregnancy_scan",
+    "name": "Pregnancy scan",
+    "roomId": "mat_scan",
+    "minutes": 20,
+    "tariff": 120,
+    "followUp": true,
+    "resultText": "Baby scanned: growing well",
+    "patientTag": "ultrasound_machine"
+  }
+]

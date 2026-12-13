@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0-rc.3">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BlueprintHospital</RootNamespace>
+    <NoWarn>$(NoWarn);CA2014</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The automated tests are their own project (Tests/SimTests.csproj). -->
+    <Compile Remove="Tests/**" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,465 @@
+[
+  {
+    "id": "general_medical_clinic",
+    "name": "General Medical Clinic",
+    "roomId": "clinic_general_medical",
+    "specialityId": "general_medicine",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 14,
+    "gpReferralsPerDay": 6,
+    "referralIllnesses": [
+      "chest_infection",
+      "migraine",
+      "asthma_attack",
+      "angina"
+    ],
+    "reasons": [
+      "Breathlessness",
+      "Recurring headaches",
+      "Tiredness and weight loss",
+      "Poorly controlled asthma",
+      "Dizzy spells"
+    ],
+    "outcomes": {
+      "discharge": 0.45,
+      "followUp": 0.3,
+      "investigate": 0.1,
+      "refer": 0.15
+    },
+    "referTo": [
+      "cardiac_clinic",
+      "neurology_clinic",
+      "respiratory_clinic"
+    ],
+    "investigations": [
+      "ecg_test",
+      "spirometry"
+    ]
+  },
+  {
+    "id": "cardiac_clinic",
+    "name": "Cardiac Clinic",
+    "roomId": "clinic_cardiac",
+    "specialityId": "cardiology",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 5,
+    "referralIllnesses": [
+      "angina",
+      "atrial_fibrillation"
+    ],
+    "reasons": [
+      "Chest pain on exertion",
+      "Palpitations",
+      "Heart murmur",
+      "Ankle swelling and breathlessness"
+    ],
+    "outcomes": {
+      "discharge": 0.35,
+      "followUp": 0.35,
+      "investigate": 0.25,
+      "refer": 0.05
+    },
+    "referTo": [
+      "general_medical_clinic"
+    ],
+    "investigations": [
+      "ecg_test"
+    ]
+  },
+  {
+    "id": "fracture_clinic",
+    "name": "Fracture Clinic",
+    "roomId": "clinic_fracture",
+    "specialityId": "orthopaedics",
+    "newMinutes": 20,
+    "followUpMinutes": 15,
+    "followUpDays": 7,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "fractured_wrist",
+      "fractured_ankle",
+      "sprained_ankle"
+    ],
+    "reasons": [
+      "Knee pain",
+      "Hip pain on walking",
+      "Shoulder stiffness",
+      "Painful wrist after a fall"
+    ],
+    "outcomes": {
+      "discharge": 0.35,
+      "followUp": 0.3,
+      "investigate": 0.25,
+      "refer": 0.1
+    },
+    "referTo": [
+      "physio_clinic"
+    ],
+    "investigations": [
+      "cast_change"
+    ]
+  },
+  {
+    "id": "surgical_clinic",
+    "name": "General Surgery Clinic",
+    "roomId": "clinic_surgical",
+    "specialityId": "general_surgery",
+    "newMinutes": 20,
+    "followUpMinutes": 15,
+    "followUpDays": 10,
+    "gpReferralsPerDay": 6,
+    "referralIllnesses": [
+      "inguinal_hernia",
+      "gallstones",
+      "skin_lesion",
+      "carpal_tunnel"
+    ],
+    "reasons": [
+      "Lump in the groin",
+      "Pain after fatty food",
+      "Skin lump",
+      "Numb fingers at night"
+    ],
+    "outcomes": {
+      "discharge": 0.25,
+      "followUp": 0.15,
+      "listForSurgery": 0.55,
+      "refer": 0.05
+    },
+    "referTo": [
+      "general_medical_clinic"
+    ],
+    "investigations": []
+  },
+  {
+    "id": "ed_followup_clinic",
+    "name": "Emergency Follow-Up Clinic",
+    "roomId": "clinic_ed_followup",
+    "specialityId": "emergency_medicine",
+    "newMinutes": 15,
+    "followUpMinutes": 10,
+    "followUpDays": 3,
+    "gpReferralsPerDay": 0,
+    "referralIllnesses": [],
+    "reasons": [],
+    "outcomes": {
+      "discharge": 0.85,
+      "followUp": 0.1,
+      "refer": 0.05
+    },
+    "referTo": [
+      "fracture_clinic",
+      "general_medical_clinic",
+      "neurology_clinic"
+    ]
+  },
+  {
+    "id": "neurology_clinic",
+    "name": "Neurology Clinic",
+    "roomId": "neuro_clinic",
+    "specialityId": "neurology",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "seizure",
+      "migraine",
+      "carpal_tunnel"
+    ],
+    "reasons": [
+      "Blackouts",
+      "Headaches getting worse",
+      "Tingling hands",
+      "Tremor"
+    ],
+    "outcomes": {
+      "discharge": 0.35,
+      "followUp": 0.25,
+      "investigate": 0.35,
+      "refer": 0.05
+    },
+    "investigations": [
+      "eeg",
+      "nerve_conduction"
+    ],
+    "referTo": [
+      "surgical_clinic"
+    ]
+  },
+  {
+    "id": "respiratory_clinic",
+    "name": "Respiratory Clinic",
+    "roomId": "resp_clinic",
+    "specialityId": "respiratory_medicine",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "asthma_attack",
+      "copd_exacerbation",
+      "chest_infection"
+    ],
+    "reasons": [
+      "Breathless on stairs",
+      "Loud snoring and daytime sleepiness",
+      "Cough for three months",
+      "Poorly controlled asthma"
+    ],
+    "outcomes": {
+      "discharge": 0.3,
+      "followUp": 0.25,
+      "investigate": 0.4,
+      "refer": 0.05
+    },
+    "investigations": [
+      "spirometry",
+      "sleep_study",
+      "nebuliser_session"
+    ],
+    "referTo": [
+      "cardiac_clinic"
+    ]
+  },
+  {
+    "id": "physio_clinic",
+    "name": "Physiotherapy",
+    "roomId": "ortho_physio",
+    "specialityId": "",
+    "roleId": "physiotherapist",
+    "newMinutes": 30,
+    "followUpMinutes": 30,
+    "followUpDays": 7,
+    "gpReferralsPerDay": 2,
+    "referralIllnesses": [
+      "sprained_ankle"
+    ],
+    "reasons": [
+      "Back pain",
+      "Stiff shoulder",
+      "Knee pain after a fall"
+    ],
+    "outcomes": {
+      "discharge": 0.4,
+      "followUp": 0.6
+    },
+    "investigations": [],
+    "referTo": []
+  },
+  {
+    "id": "ent_clinic",
+    "name": "ENT Clinic",
+    "roomId": "ent_clinic",
+    "specialityId": "ent",
+    "newMinutes": 20,
+    "followUpMinutes": 15,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "recurrent_tonsillitis",
+      "tonsillitis",
+      "epistaxis"
+    ],
+    "reasons": [
+      "Hearing loss",
+      "Blocked nose",
+      "Ringing in the ears",
+      "Hoarse voice"
+    ],
+    "outcomes": {
+      "discharge": 0.35,
+      "followUp": 0.2,
+      "investigate": 0.3,
+      "listForSurgery": 0.15
+    },
+    "investigations": [
+      "hearing_test"
+    ],
+    "referTo": []
+  },
+  {
+    "id": "gynae_clinic",
+    "name": "Gynaecology Clinic",
+    "roomId": "gynae_clinic",
+    "specialityId": "gynaecology",
+    "gender": "Female",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "fibroids"
+    ],
+    "reasons": [
+      "Heavy periods",
+      "Pelvic pain",
+      "Abnormal smear result",
+      "Bleeding after the menopause"
+    ],
+    "outcomes": {
+      "discharge": 0.3,
+      "followUp": 0.2,
+      "investigate": 0.35,
+      "listForSurgery": 0.15
+    },
+    "investigations": [
+      "colposcopy"
+    ],
+    "referTo": [
+      "oncology_clinic"
+    ]
+  },
+  {
+    "id": "gastro_clinic",
+    "name": "Gastroenterology Clinic",
+    "roomId": "gastro_clinic",
+    "specialityId": "gastroenterology",
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "inflammatory_bowel_disease",
+      "gastroenteritis"
+    ],
+    "reasons": [
+      "Indigestion",
+      "Change in bowel habit",
+      "Difficulty swallowing",
+      "Abnormal liver tests"
+    ],
+    "outcomes": {
+      "discharge": 0.25,
+      "followUp": 0.2,
+      "investigate": 0.5,
+      "refer": 0.05
+    },
+    "investigations": [
+      "gastroscopy",
+      "colonoscopy"
+    ],
+    "referTo": [
+      "oncology_clinic"
+    ]
+  },
+  {
+    "id": "oncology_clinic",
+    "name": "Oncology Clinic",
+    "roomId": "onc_clinic",
+    "specialityId": "oncology",
+    "newMinutes": 40,
+    "followUpMinutes": 20,
+    "followUpDays": 14,
+    "gpReferralsPerDay": 2,
+    "referralIllnesses": [
+      "bowel_cancer",
+      "breast_cancer"
+    ],
+    "reasons": [
+      "Urgent suspected cancer referral",
+      "Treatment planning",
+      "Review between chemotherapy cycles"
+    ],
+    "outcomes": {
+      "discharge": 0.1,
+      "followUp": 0.3,
+      "investigate": 0.6
+    },
+    "investigations": [
+      "chemotherapy"
+    ],
+    "referTo": []
+  },
+  {
+    "id": "antenatal_clinic",
+    "name": "Antenatal Clinic",
+    "roomId": "mat_antenatal",
+    "specialityId": "obstetrics",
+    "gender": "Female",
+    "ageMin": 18,
+    "ageMax": 44,
+    "newMinutes": 30,
+    "followUpMinutes": 15,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 4,
+    "referralIllnesses": [
+      "pregnancy"
+    ],
+    "reasons": [
+      "Booking appointment",
+      "High blood pressure in pregnancy",
+      "Diabetes in pregnancy",
+      "Twins"
+    ],
+    "outcomes": {
+      "discharge": 0.15,
+      "followUp": 0.35,
+      "investigate": 0.5
+    },
+    "investigations": [
+      "pregnancy_scan"
+    ],
+    "referTo": []
+  },
+  {
+    "id": "paediatric_clinic",
+    "name": "Children's Clinic",
+    "roomId": "paed_clinic",
+    "specialityId": "paediatrics",
+    "ageMin": 1,
+    "ageMax": 17,
+    "newMinutes": 30,
+    "followUpMinutes": 20,
+    "followUpDays": 28,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "asthma_attack",
+      "febrile_convulsion"
+    ],
+    "reasons": [
+      "Wheezy child",
+      "Not growing well",
+      "Bedwetting",
+      "Tummy aches"
+    ],
+    "outcomes": {
+      "discharge": 0.4,
+      "followUp": 0.45,
+      "refer": 0.15
+    },
+    "investigations": [],
+    "referTo": [
+      "ent_clinic"
+    ]
+  },
+  {
+    "id": "mh_clinic",
+    "name": "Mental Health Clinic",
+    "roomId": "mh_clinic",
+    "specialityId": "psychiatry",
+    "newMinutes": 45,
+    "followUpMinutes": 30,
+    "followUpDays": 21,
+    "gpReferralsPerDay": 3,
+    "referralIllnesses": [
+      "severe_depression",
+      "panic_attack"
+    ],
+    "reasons": [
+      "Low mood",
+      "Anxiety",
+      "Strange beliefs",
+      "Review after a ward stay"
+    ],
+    "outcomes": {
+      "discharge": 0.3,
+      "followUp": 0.7
+    },
+    "investigations": [],
+    "referTo": []
+  }
+]

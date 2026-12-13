@@ -1,0 +1,572 @@
+[
+ {
+  "id": "surg_theatre",
+  "name": "Operating Theatre",
+  "description": "Where operations happen. Needs a surgeon, an anaesthetist, a scrub practitioner and an ODP on duty together.",
+  "departmentId": "surgery",
+  "function": "theatre",
+  "minWidth": 6,
+  "minHeight": 6,
+  "baseCost": 45000,
+  "costPerTile": 900,
+  "color": "#d8eef0",
+  "floor": "vinyl",
+  "floorColor": "#d5e9ea",
+  "accent": "#00838f",
+  "signName": "Theatre",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "operating_table",
+    "count": 1,
+    "label": "Operating table"
+   },
+   {
+    "tag": "anaesthetic_machine",
+    "count": 1,
+    "label": "Anaesthetic machine"
+   },
+   {
+    "tag": "instruments",
+    "count": 1,
+    "label": "Instrument trolley"
+   },
+   {
+    "tag": "scrub_sink",
+    "count": 1,
+    "label": "Scrub sink"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "operating_table",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "anaesthetic_machine",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "instrument_trolley",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "scrub_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "supply_trolley",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Surgeon",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "general_surgery"
+     }
+    ],
+    "stationTag": "operating_table"
+   },
+   {
+    "label": "Anaesthetist",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "anaesthetics"
+     },
+     {
+      "roleId": "anaesthetist"
+     }
+    ],
+    "stationTag": "anaesthetic_machine"
+   },
+   {
+    "label": "Scrub practitioner",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "scrub_technician"
+     },
+     {
+      "roleId": "nurse",
+      "specialityId": "theatre_nursing"
+     }
+    ],
+    "stationTag": "instruments"
+   },
+   {
+    "label": "ODP",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "odp"
+     }
+    ],
+    "stationTag": "patient_monitor"
+   }
+  ]
+ },
+ {
+  "id": "surg_anaesthetic",
+  "name": "Anaesthetic Room",
+  "description": "Patients are put to sleep here before going through to theatre.",
+  "departmentId": "surgery",
+  "function": "anaesthetic_room",
+  "minWidth": 3,
+  "minHeight": 3,
+  "maxArea": 16,
+  "baseCost": 9000,
+  "costPerTile": 700,
+  "color": "#d8eef0",
+  "floor": "vinyl",
+  "floorColor": "#dbeced",
+  "accent": "#00838f",
+  "signName": "Anaesthetic",
+  "requiredFurniture": [
+   {
+    "tag": "anaesthetic_trolley",
+    "count": 1,
+    "label": "Theatre trolley"
+   },
+   {
+    "tag": "anaesthetic_machine",
+    "count": 1,
+    "label": "Anaesthetic machine"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "theatre_trolley",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "anaesthetic_machine",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Anaesthetic practitioner",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "odp"
+     },
+     {
+      "roleId": "nurse",
+      "specialityId": "theatre_nursing"
+     }
+    ],
+    "stationTag": "anaesthetic_machine"
+   }
+  ]
+ },
+ {
+  "id": "surg_recovery",
+  "name": "Recovery Room",
+  "description": "Patients wake up from their anaesthetic here, watched by a recovery nurse, before going to a ward, HDU, ICU or home.",
+  "departmentId": "surgery",
+  "function": "recovery",
+  "minWidth": 4,
+  "minHeight": 4,
+  "baseCost": 8000,
+  "costPerTile": 650,
+  "color": "#d8eef0",
+  "floor": "vinyl",
+  "floorColor": "#e0eff0",
+  "accent": "#00838f",
+  "signName": "Recovery",
+  "requiredFurniture": [
+   {
+    "tag": "recovery_bay",
+    "count": 1,
+    "label": "Recovery trolleys"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   },
+   {
+    "tag": "oxygen",
+    "count": 1,
+    "label": "Oxygen"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "recovery_trolley",
+    "count": 2,
+    "perTiles": 8,
+    "max": 8,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 1,
+    "perTiles": 16,
+    "max": 4,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "oxygen_supply",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "medicine_cabinet",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ],
+  "stationedStaff": [
+   {
+    "label": "Recovery nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "recovery_nursing"
+     },
+     {
+      "roleId": "nurse",
+      "specialityId": "theatre_nursing"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "icu_bay",
+  "name": "ICU",
+  "description": "Intensive care for the sickest patients: ventilators, constant monitoring and one nurse for every patient or two.",
+  "departmentId": "surgery",
+  "function": "icu",
+  "minWidth": 5,
+  "minHeight": 5,
+  "baseCost": 30000,
+  "costPerTile": 1100,
+  "color": "#f6dbe6",
+  "floor": "vinyl",
+  "floorColor": "#f0e1e8",
+  "accent": "#ad1457",
+  "signName": "ICU",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "icu_bed",
+    "count": 1,
+    "label": "ICU beds"
+   },
+   {
+    "tag": "ventilator",
+    "count": 1,
+    "label": "Ventilator"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "icu_bed",
+    "count": 2,
+    "perTiles": 10,
+    "max": 8,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "ventilator",
+    "count": 2,
+    "perTiles": 10,
+    "max": 8,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 2,
+    "perTiles": 10,
+    "max": 8,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "medicine_cabinet",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ],
+  "stationedStaff": [
+   {
+    "label": "ICU nurse",
+    "count": 2,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "intensive_care_nursing"
+     }
+    ]
+   },
+   {
+    "label": "ICU doctor",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "intensive_care"
+     },
+     {
+      "roleId": "doctor",
+      "specialityId": "anaesthetics"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "icu_side_room",
+  "name": "ICU Side Room",
+  "description": "A single intensive care room, cared for by the ICU team. Used first for infectious patients.",
+  "departmentId": "surgery",
+  "function": "icu",
+  "minWidth": 3,
+  "minHeight": 3,
+  "maxArea": 16,
+  "baseCost": 12000,
+  "costPerTile": 1100,
+  "color": "#f6dbe6",
+  "floor": "vinyl",
+  "floorColor": "#f3e5eb",
+  "accent": "#ad1457",
+  "signName": "ICU Side",
+  "requiredFurniture": [
+   {
+    "tag": "icu_bed",
+    "count": 1,
+    "label": "ICU bed"
+   },
+   {
+    "tag": "ventilator",
+    "count": 1,
+    "label": "Ventilator"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "icu_bed",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "ventilator",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ]
+ },
+ {
+  "id": "hdu_bay",
+  "name": "HDU",
+  "description": "High dependency care: closer watching than a ward, for patients stepping down from ICU or too unwell for a ward.",
+  "departmentId": "surgery",
+  "function": "hdu",
+  "minWidth": 5,
+  "minHeight": 4,
+  "baseCost": 16000,
+  "costPerTile": 850,
+  "color": "#eddcf2",
+  "floor": "vinyl",
+  "floorColor": "#ece2f0",
+  "accent": "#8e24aa",
+  "signName": "HDU",
+  "tracksCleanliness": true,
+  "requiredFurniture": [
+   {
+    "tag": "hdu_bed",
+    "count": 1,
+    "label": "HDU beds"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "hdu_bed",
+    "count": 2,
+    "perTiles": 9,
+    "max": 8,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 2,
+    "perTiles": 9,
+    "max": 8,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "oxygen_supply",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ],
+  "stationedStaff": [
+   {
+    "label": "HDU nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "hdu_nursing"
+     },
+     {
+      "roleId": "nurse",
+      "specialityId": "intensive_care_nursing"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hdu_side_room",
+  "name": "HDU Side Room",
+  "description": "A single high dependency room, cared for by the HDU nurses.",
+  "departmentId": "surgery",
+  "function": "hdu",
+  "minWidth": 3,
+  "minHeight": 3,
+  "maxArea": 16,
+  "baseCost": 7000,
+  "costPerTile": 850,
+  "color": "#eddcf2",
+  "floor": "vinyl",
+  "floorColor": "#efe6f2",
+  "accent": "#8e24aa",
+  "signName": "HDU Side",
+  "requiredFurniture": [
+   {
+    "tag": "hdu_bed",
+    "count": 1,
+    "label": "HDU bed"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "hdu_bed",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ]
+ }
+]

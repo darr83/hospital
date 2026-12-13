@@ -1,0 +1,2774 @@
+[
+  {
+    "id": "sprained_ankle",
+    "name": "Sprained ankle",
+    "description": "Stretched or torn ligaments around the ankle after a twist or fall.",
+    "specialty": "orthopaedics",
+    "prevalence": {
+      "walk_in": 0.16,
+      "ambulance": 0.02
+    },
+    "ageWeight": {
+      "0-17": 1.0,
+      "18-39": 1.2,
+      "40-64": 1.0,
+      "65+": 0.6
+    },
+    "severityMix": {
+      "mild": 0.7,
+      "moderate": 0.28,
+      "severe": 0.02
+    },
+    "symptoms": {
+      "limb_pain": 0.97,
+      "swelling": 0.8,
+      "soft_tissue_tenderness": 0.9,
+      "bony_tenderness": 0.15
+    },
+    "tests": {
+      "xray": 0.03
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 0.6,
+      "severe": 1.0
+    },
+    "treatments": [
+      {
+        "id": "support_bandage",
+        "base": 0.97
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.97
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 14,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "ae",
+    "takeHome": [
+      "ibuprofen"
+    ],
+    "followUpClinic": "fracture_clinic",
+    "followUpChance": 0.1
+  },
+  {
+    "id": "minor_head_injury",
+    "name": "Minor head injury",
+    "description": "A knock to the head without signs of serious brain injury.",
+    "specialty": "emergency_medicine",
+    "prevalence": {
+      "walk_in": 0.1,
+      "ambulance": 0.06
+    },
+    "ageWeight": {
+      "0-17": 1.2,
+      "18-39": 1.0,
+      "40-64": 0.8,
+      "65+": 1.2
+    },
+    "severityMix": {
+      "mild": 0.6,
+      "moderate": 0.35,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "headache": 0.85,
+      "scalp_wound": 0.5,
+      "dizziness": 0.5,
+      "nausea": 0.25,
+      "normal_neuro_exam": 0.95,
+      "focal_neuro_signs": 0.03
+    },
+    "tests": {
+      "ct": 0.04,
+      "xray": 0.05
+    },
+    "declinePerHour": {
+      "mild": 0.5,
+      "moderate": 1.5,
+      "severe": 3.0
+    },
+    "treatments": [
+      {
+        "id": "head_injury_observation",
+        "base": 0.97
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 3,
+    "observationMinutes": 240,
+    "disposition": "discharge",
+    "unlock": "ae",
+    "ward": {
+      "days": 0.75,
+      "medicines": [
+        "paracetamol"
+      ]
+    },
+    "followUpClinic": "ed_followup_clinic",
+    "followUpChance": 0.1
+  },
+  {
+    "id": "laceration",
+    "name": "Cut needing stitches",
+    "description": "A wound deep enough to need cleaning and closing.",
+    "specialty": "emergency_medicine",
+    "prevalence": {
+      "walk_in": 0.15,
+      "ambulance": 0.03
+    },
+    "ageWeight": {
+      "0-17": 1.2,
+      "18-39": 1.2,
+      "40-64": 1.0,
+      "65+": 0.7
+    },
+    "severityMix": {
+      "mild": 0.6,
+      "moderate": 0.37,
+      "severe": 0.03
+    },
+    "symptoms": {
+      "bleeding_wound": 0.98,
+      "wound_depth": 0.9,
+      "limb_pain": 0.3
+    },
+    "tests": {
+      "xray": 0.04
+    },
+    "declinePerHour": {
+      "mild": 0.5,
+      "moderate": 1.5,
+      "severe": 4.0
+    },
+    "treatments": [
+      {
+        "id": "wound_closure",
+        "base": 0.96
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 7,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "ae",
+    "followUpClinic": "ed_followup_clinic",
+    "followUpChance": 0.15
+  },
+  {
+    "id": "chest_infection",
+    "name": "Chest infection",
+    "description": "An infection of the lungs or airways.",
+    "specialty": "respiratory",
+    "prevalence": {
+      "walk_in": 0.12,
+      "ambulance": 0.08
+    },
+    "ageWeight": {
+      "0-17": 0.8,
+      "18-39": 0.7,
+      "40-64": 1.0,
+      "65+": 1.6
+    },
+    "severityMix": {
+      "mild": 0.45,
+      "moderate": 0.4,
+      "severe": 0.15
+    },
+    "symptoms": {
+      "cough": 0.9,
+      "fever": 0.7,
+      "breathlessness": 0.6,
+      "low_spo2": 0.4,
+      "fast_heart_rate": 0.4,
+      "chest_pain": 0.15,
+      "crackles": 0.8
+    },
+    "tests": {
+      "fbc_crp": 0.85,
+      "ecg": 0.05,
+      "troponin": 0.03,
+      "peak_flow": 0.3,
+      "xray": 0.12
+    },
+    "declinePerHour": {
+      "mild": 1.0,
+      "moderate": 3.0,
+      "severe": 7.0
+    },
+    "treatments": [
+      {
+        "id": "antibiotics_oral",
+        "base": 0.9
+      },
+      {
+        "id": "oxygen",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 10,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "unlock": "ae",
+    "takeHome": [
+      "amoxicillin"
+    ],
+    "ward": {
+      "days": 1.5,
+      "medicines": [
+        "amoxicillin",
+        "paracetamol"
+      ]
+    }
+  },
+  {
+    "id": "heart_attack",
+    "name": "Heart attack",
+    "description": "A blocked artery starves part of the heart of blood.",
+    "specialty": "cardiology",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.2,
+      "40-64": 1.0,
+      "65+": 1.5
+    },
+    "severityMix": {
+      "mild": 0.1,
+      "moderate": 0.5,
+      "severe": 0.4
+    },
+    "symptoms": {
+      "chest_pain": 0.9,
+      "sweating": 0.6,
+      "breathlessness": 0.5,
+      "nausea": 0.4,
+      "low_spo2": 0.3,
+      "fast_heart_rate": 0.5,
+      "low_bp": 0.25,
+      "dizziness": 0.2
+    },
+    "tests": {
+      "ecg": 0.75,
+      "troponin": 0.95,
+      "fbc_crp": 0.2,
+      "xray": 0.1
+    },
+    "declinePerHour": {
+      "mild": 4.0,
+      "moderate": 8.0,
+      "severe": 15.0
+    },
+    "treatments": [
+      {
+        "id": "acs_protocol",
+        "base": 0.85
+      }
+    ],
+    "stabilising": [
+      "oxygen",
+      "pain_relief"
+    ],
+    "recoveryDays": 5,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "complications": [],
+    "unlock": "ae",
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "aspirin",
+        "clopidogrel",
+        "atorvastatin"
+      ],
+      "department": "cardiology"
+    },
+    "takeHome": [
+      "aspirin",
+      "clopidogrel",
+      "atorvastatin",
+      "gtn"
+    ],
+    "wardFollowUpClinic": "cardiac_clinic",
+    "surgery": {
+      "procedure": "primary_pci",
+      "postOp": "ward"
+    }
+  },
+  {
+    "id": "angina",
+    "name": "Angina",
+    "description": "Chest pain from reduced blood flow to the heart, without permanent damage.",
+    "specialty": "cardiology",
+    "prevalence": {
+      "walk_in": 0.05,
+      "ambulance": 0.06
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.1,
+      "40-64": 1.0,
+      "65+": 1.4
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "chest_pain": 0.92,
+      "breathlessness": 0.45,
+      "sweating": 0.2,
+      "nausea": 0.1,
+      "fast_heart_rate": 0.3
+    },
+    "tests": {
+      "ecg": 0.3,
+      "troponin": 0.05,
+      "fbc_crp": 0.05
+    },
+    "declinePerHour": {
+      "mild": 1.0,
+      "moderate": 2.5,
+      "severe": 5.0
+    },
+    "treatments": [
+      {
+        "id": "gtn_aspirin",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "oxygen",
+      "pain_relief"
+    ],
+    "recoveryDays": 1,
+    "observationMinutes": 60,
+    "disposition": "follow_up",
+    "followUpClinic": "cardiac_clinic",
+    "unlock": "ae",
+    "takeHome": [
+      "gtn"
+    ],
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "aspirin",
+        "gtn",
+        "atorvastatin"
+      ],
+      "department": "cardiology"
+    }
+  },
+  {
+    "id": "appendicitis",
+    "name": "Appendicitis",
+    "description": "An inflamed appendix that needs removing before it bursts.",
+    "specialty": "general_surgery",
+    "prevalence": {
+      "walk_in": 0.04,
+      "ambulance": 0.05
+    },
+    "ageWeight": {
+      "0-17": 1.2,
+      "18-39": 1.2,
+      "40-64": 0.6,
+      "65+": 0.3
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.6,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "tummy_pain": 0.97,
+      "nausea": 0.7,
+      "vomiting": 0.55,
+      "fever": 0.6,
+      "fast_heart_rate": 0.4,
+      "rlq_tenderness": 0.85
+    },
+    "tests": {
+      "fbc_crp": 0.88,
+      "urine_dip": 0.1,
+      "ultrasound": 0.75,
+      "ct": 0.95
+    },
+    "declinePerHour": {
+      "mild": 2.0,
+      "moderate": 5.0,
+      "severe": 9.0
+    },
+    "treatments": [
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      },
+      {
+        "id": "iv_antibiotics",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "iv_fluids",
+      "pain_relief"
+    ],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "ae",
+    "surgery": {
+      "procedure": "appendicectomy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 1.5,
+      "medicines": [
+        "iv_antibiotic",
+        "paracetamol"
+      ]
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "wardFollowUpClinic": "surgical_clinic"
+  },
+  {
+    "id": "gastroenteritis",
+    "name": "Gastroenteritis",
+    "description": "A stomach bug causing vomiting and diarrhoea.",
+    "specialty": "gastroenterology",
+    "prevalence": {
+      "walk_in": 0.14,
+      "ambulance": 0.04
+    },
+    "ageWeight": {
+      "0-17": 1.2,
+      "18-39": 1.0,
+      "40-64": 0.9,
+      "65+": 1.1
+    },
+    "severityMix": {
+      "mild": 0.6,
+      "moderate": 0.33,
+      "severe": 0.07
+    },
+    "symptoms": {
+      "vomiting": 0.85,
+      "diarrhoea": 0.8,
+      "tummy_pain": 0.7,
+      "nausea": 0.85,
+      "fever": 0.3,
+      "fast_heart_rate": 0.25,
+      "low_bp": 0.08,
+      "dehydration": 0.5
+    },
+    "tests": {
+      "fbc_crp": 0.25,
+      "urine_dip": 0.15,
+      "ultrasound": 0.05,
+      "ct": 0.05
+    },
+    "declinePerHour": {
+      "mild": 1.0,
+      "moderate": 2.5,
+      "severe": 5.0
+    },
+    "treatments": [
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      },
+      {
+        "id": "antiemetic",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 3,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "unlock": "ae",
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "saline",
+        "antiemetic"
+      ],
+      "isolation": true
+    }
+  },
+  {
+    "id": "migraine",
+    "name": "Migraine",
+    "description": "A severe headache, often with nausea and sensitivity to light.",
+    "specialty": "neurology",
+    "prevalence": {
+      "walk_in": 0.09,
+      "ambulance": 0.02
+    },
+    "ageWeight": {
+      "0-17": 0.5,
+      "18-39": 1.3,
+      "40-64": 1.0,
+      "65+": 0.4
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.45,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "headache": 0.97,
+      "nausea": 0.7,
+      "light_sensitivity": 0.8,
+      "vomiting": 0.3,
+      "dizziness": 0.3,
+      "normal_neuro_exam": 0.95,
+      "focal_neuro_signs": 0.03
+    },
+    "tests": {
+      "ct": 0.02,
+      "mri": 0.03
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 0.8,
+      "severe": 1.5
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      },
+      {
+        "id": "antiemetic",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 1,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "unlock": "ae",
+    "ward": {
+      "days": 0.5,
+      "medicines": [
+        "paracetamol",
+        "antiemetic"
+      ]
+    },
+    "followUpClinic": "neurology_clinic",
+    "followUpChance": 0.1
+  },
+  {
+    "id": "asthma_attack",
+    "name": "Asthma attack",
+    "description": "Narrowed airways making it hard to breathe.",
+    "specialty": "respiratory",
+    "prevalence": {
+      "walk_in": 0.06,
+      "ambulance": 0.08
+    },
+    "ageWeight": {
+      "0-17": 1.2,
+      "18-39": 1.2,
+      "40-64": 0.8,
+      "65+": 0.5
+    },
+    "severityMix": {
+      "mild": 0.35,
+      "moderate": 0.45,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "breathlessness": 0.95,
+      "wheeze": 0.8,
+      "cough": 0.6,
+      "low_spo2": 0.5,
+      "fast_heart_rate": 0.6,
+      "chest_pain": 0.1,
+      "wheeze_on_listening": 0.9
+    },
+    "tests": {
+      "peak_flow": 0.92,
+      "fbc_crp": 0.1,
+      "ecg": 0.05
+    },
+    "declinePerHour": {
+      "mild": 2.0,
+      "moderate": 6.0,
+      "severe": 12.0
+    },
+    "treatments": [
+      {
+        "id": "nebuliser",
+        "base": 0.92
+      },
+      {
+        "id": "steroids",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 2,
+    "observationMinutes": 60,
+    "disposition": "discharge",
+    "unlock": "ae",
+    "takeHome": [
+      "prednisolone",
+      "salbutamol"
+    ],
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "salbutamol",
+        "prednisolone"
+      ]
+    },
+    "followUpClinic": "respiratory_clinic",
+    "followUpChance": 0.15
+  },
+  {
+    "id": "fractured_ankle",
+    "name": "Fractured ankle",
+    "description": "A break in one of the ankle bones, usually after a twist or fall.",
+    "specialty": "orthopaedics",
+    "prevalence": {
+      "walk_in": 0.06,
+      "ambulance": 0.04
+    },
+    "ageWeight": {
+      "0-17": 0.8,
+      "18-39": 1.0,
+      "40-64": 1.0,
+      "65+": 1.3
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.45,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "limb_pain": 0.98,
+      "swelling": 0.9,
+      "soft_tissue_tenderness": 0.8,
+      "bony_tenderness": 0.92,
+      "deformity": 0.25
+    },
+    "tests": {
+      "xray": 0.95
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 0.6,
+      "severe": 1.2
+    },
+    "treatments": [
+      {
+        "id": "plaster_cast",
+        "base": 0.95
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 42,
+    "observationMinutes": 0,
+    "disposition": "follow_up",
+    "followUpClinic": "fracture_clinic",
+    "takeHome": [
+      "codeine"
+    ],
+    "unlock": "radiology"
+  },
+  {
+    "id": "fractured_wrist",
+    "name": "Fractured wrist",
+    "description": "A broken wrist, most often from putting a hand out to break a fall.",
+    "specialty": "orthopaedics",
+    "prevalence": {
+      "walk_in": 0.05,
+      "ambulance": 0.03
+    },
+    "ageWeight": {
+      "0-17": 1.0,
+      "18-39": 0.7,
+      "40-64": 0.9,
+      "65+": 1.6
+    },
+    "severityMix": {
+      "mild": 0.4,
+      "moderate": 0.5,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "limb_pain": 0.98,
+      "swelling": 0.85,
+      "soft_tissue_tenderness": 0.6,
+      "bony_tenderness": 0.9,
+      "deformity": 0.55
+    },
+    "tests": {
+      "xray": 0.96
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 0.6,
+      "severe": 1.2
+    },
+    "treatments": [
+      {
+        "id": "fracture_reduction",
+        "base": 0.9
+      },
+      {
+        "id": "plaster_cast",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 42,
+    "observationMinutes": 15,
+    "disposition": "follow_up",
+    "followUpClinic": "fracture_clinic",
+    "takeHome": [
+      "codeine"
+    ],
+    "unlock": "radiology"
+  },
+  {
+    "id": "pneumonia",
+    "name": "Pneumonia",
+    "description": "A serious infection that fills part of the lung with fluid.",
+    "specialty": "respiratory",
+    "prevalence": {
+      "walk_in": 0.03,
+      "ambulance": 0.08
+    },
+    "ageWeight": {
+      "0-17": 0.6,
+      "18-39": 0.5,
+      "40-64": 1.0,
+      "65+": 2.0
+    },
+    "severityMix": {
+      "mild": 0.25,
+      "moderate": 0.45,
+      "severe": 0.3
+    },
+    "symptoms": {
+      "cough": 0.9,
+      "fever": 0.85,
+      "breathlessness": 0.8,
+      "low_spo2": 0.65,
+      "fast_heart_rate": 0.6,
+      "chest_pain": 0.25,
+      "crackles": 0.85,
+      "low_bp": 0.2
+    },
+    "tests": {
+      "fbc_crp": 0.95,
+      "xray": 0.92,
+      "ecg": 0.05,
+      "troponin": 0.05,
+      "peak_flow": 0.3
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 4.0,
+      "severe": 9.0
+    },
+    "treatments": [
+      {
+        "id": "iv_antibiotics",
+        "base": 0.85
+      },
+      {
+        "id": "oxygen",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 14,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "complications": [],
+    "unlock": "radiology",
+    "ward": {
+      "days": 2.5,
+      "medicines": [
+        "iv_antibiotic",
+        "paracetamol"
+      ]
+    },
+    "takeHome": [
+      "amoxicillin"
+    ],
+    "wardFollowUpClinic": "respiratory_clinic"
+  },
+  {
+    "id": "stroke",
+    "name": "Stroke",
+    "description": "A blocked or bleeding blood vessel in the brain. Time lost is brain lost.",
+    "specialty": "neurology",
+    "prevalence": {
+      "walk_in": 0.006,
+      "ambulance": 0.07
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.1,
+      "40-64": 0.8,
+      "65+": 2.0
+    },
+    "severityMix": {
+      "mild": 0.25,
+      "moderate": 0.45,
+      "severe": 0.3
+    },
+    "symptoms": {
+      "weakness_one_side": 0.85,
+      "slurred_speech": 0.7,
+      "headache": 0.3,
+      "dizziness": 0.4,
+      "nausea": 0.2,
+      "focal_neuro_signs": 0.9,
+      "normal_neuro_exam": 0.04,
+      "low_bp": 0.05
+    },
+    "tests": {
+      "ct": 0.6,
+      "mri": 0.95,
+      "ecg": 0.15,
+      "fbc_crp": 0.1
+    },
+    "declinePerHour": {
+      "mild": 2.0,
+      "moderate": 5.0,
+      "severe": 10.0
+    },
+    "treatments": [
+      {
+        "id": "stroke_thrombolysis",
+        "base": 0.75
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 30,
+    "observationMinutes": 60,
+    "disposition": "admit",
+    "complications": [],
+    "unlock": "radiology",
+    "ward": {
+      "days": 4,
+      "medicines": [
+        "aspirin",
+        "atorvastatin",
+        "enoxaparin"
+      ]
+    },
+    "takeHome": [
+      "clopidogrel",
+      "atorvastatin"
+    ],
+    "wardFollowUpClinic": "neurology_clinic"
+  },
+  {
+    "id": "kidney_stone",
+    "name": "Kidney stone",
+    "description": "A small stone passing down from the kidney, causing severe pain that comes in waves.",
+    "specialty": "urology",
+    "prevalence": {
+      "walk_in": 0.04,
+      "ambulance": 0.03
+    },
+    "ageWeight": {
+      "0-17": 0.2,
+      "18-39": 1.0,
+      "40-64": 1.2,
+      "65+": 0.8
+    },
+    "severityMix": {
+      "mild": 0.4,
+      "moderate": 0.5,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "loin_pain": 0.9,
+      "tummy_pain": 0.5,
+      "nausea": 0.6,
+      "vomiting": 0.4,
+      "sweating": 0.3,
+      "fever": 0.08,
+      "rlq_tenderness": 0.1
+    },
+    "tests": {
+      "urine_dip": 0.85,
+      "ultrasound": 0.7,
+      "ct": 0.95,
+      "fbc_crp": 0.2
+    },
+    "declinePerHour": {
+      "mild": 0.4,
+      "moderate": 0.9,
+      "severe": 2.0
+    },
+    "treatments": [
+      {
+        "id": "strong_pain_relief",
+        "base": 0.92
+      },
+      {
+        "id": "antiemetic",
+        "base": 0.9
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "strong_pain_relief"
+    ],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "takeHome": [
+      "codeine",
+      "tamsulosin"
+    ],
+    "unlock": "radiology",
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "codeine",
+        "saline"
+      ]
+    }
+  },
+  {
+    "id": "bowel_obstruction",
+    "name": "Bowel obstruction",
+    "description": "A blockage in the bowel. Needs a drip, a scan and often an operation.",
+    "specialty": "general_surgery",
+    "prevalence": {
+      "walk_in": 0.012,
+      "ambulance": 0.035
+    },
+    "ageWeight": {
+      "0-17": 0.2,
+      "18-39": 0.5,
+      "40-64": 1.0,
+      "65+": 1.6
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.5,
+      "severe": 0.3
+    },
+    "symptoms": {
+      "tummy_pain": 0.95,
+      "vomiting": 0.85,
+      "nausea": 0.8,
+      "dehydration": 0.6,
+      "fast_heart_rate": 0.5,
+      "low_bp": 0.2
+    },
+    "tests": {
+      "ct": 0.95,
+      "xray": 0.7,
+      "fbc_crp": 0.5,
+      "urine_dip": 0.05
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 3.5,
+      "severe": 7.0
+    },
+    "treatments": [
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      },
+      {
+        "id": "antiemetic",
+        "base": 0.9
+      },
+      {
+        "id": "strong_pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 28,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "surgery",
+    "surgery": {
+      "procedure": "laparotomy",
+      "postOp": "hdu"
+    },
+    "ward": {
+      "days": 4,
+      "medicines": [
+        "iv_antibiotic",
+        "saline",
+        "morphine"
+      ]
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "wardFollowUpClinic": "surgical_clinic"
+  },
+  {
+    "id": "cholecystitis",
+    "name": "Gallbladder infection",
+    "description": "An inflamed, infected gallbladder, usually from gallstones. Antibiotics, then the gallbladder comes out.",
+    "specialty": "general_surgery",
+    "prevalence": {
+      "walk_in": 0.025,
+      "ambulance": 0.02
+    },
+    "ageWeight": {
+      "0-17": 0.1,
+      "18-39": 0.8,
+      "40-64": 1.3,
+      "65+": 1.0
+    },
+    "severityMix": {
+      "mild": 0.3,
+      "moderate": 0.5,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "tummy_pain": 0.92,
+      "fever": 0.7,
+      "nausea": 0.7,
+      "vomiting": 0.5,
+      "fast_heart_rate": 0.35
+    },
+    "tests": {
+      "ultrasound": 0.9,
+      "fbc_crp": 0.85,
+      "ct": 0.85,
+      "urine_dip": 0.1
+    },
+    "declinePerHour": {
+      "mild": 0.6,
+      "moderate": 1.5,
+      "severe": 4.0
+    },
+    "treatments": [
+      {
+        "id": "iv_antibiotics",
+        "base": 0.9
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.92
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 14,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "surgery",
+    "surgery": {
+      "procedure": "lap_cholecystectomy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "iv_antibiotic",
+        "paracetamol"
+      ]
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "wardFollowUpClinic": "surgical_clinic"
+  },
+  {
+    "id": "sepsis",
+    "name": "Sepsis",
+    "description": "The body's overwhelming reaction to an infection. Needs antibiotics and fluids fast, and often intensive care.",
+    "specialty": "intensive_care",
+    "prevalence": {
+      "walk_in": 0.015,
+      "ambulance": 0.05
+    },
+    "ageWeight": {
+      "0-17": 0.3,
+      "18-39": 0.5,
+      "40-64": 1.0,
+      "65+": 2.0
+    },
+    "severityMix": {
+      "mild": 0.15,
+      "moderate": 0.45,
+      "severe": 0.4
+    },
+    "symptoms": {
+      "fever": 0.85,
+      "fast_heart_rate": 0.9,
+      "low_bp": 0.65,
+      "breathlessness": 0.4,
+      "low_spo2": 0.4,
+      "dizziness": 0.35,
+      "vomiting": 0.2
+    },
+    "tests": {
+      "fbc_crp": 0.95,
+      "urine_dip": 0.4,
+      "xray": 0.3
+    },
+    "declinePerHour": {
+      "mild": 2.0,
+      "moderate": 5.0,
+      "severe": 10.0
+    },
+    "treatments": [
+      {
+        "id": "iv_antibiotics",
+        "base": 0.88
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      },
+      {
+        "id": "oxygen",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "iv_fluids",
+      "oxygen"
+    ],
+    "recoveryDays": 21,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "surgery",
+    "admitLevel": "hdu",
+    "ward": {
+      "days": 3,
+      "medicines": [
+        "iv_antibiotic",
+        "saline"
+      ]
+    },
+    "takeHome": [
+      "amoxicillin"
+    ],
+    "wardFollowUpClinic": "general_medical_clinic"
+  },
+  {
+    "id": "inguinal_hernia",
+    "name": "Inguinal hernia",
+    "description": "A bulge in the groin. Repaired as a day case under general anaesthetic.",
+    "specialty": "general_surgery",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.1,
+      "18-39": 0.8,
+      "40-64": 1.2,
+      "65+": 1.0
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "swelling": 0.95,
+      "tummy_pain": 0.4
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "day_surgery",
+    "elective": true,
+    "referralsPerDay": 2.0,
+    "surgery": {
+      "procedure": "hernia_repair",
+      "postOp": "home"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ]
+  },
+  {
+    "id": "gallstones",
+    "name": "Gallstones",
+    "description": "Gallstones that keep causing pain. The gallbladder is removed by keyhole surgery with one night on a ward.",
+    "specialty": "general_surgery",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.1,
+      "18-39": 0.8,
+      "40-64": 1.2,
+      "65+": 1.0
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "tummy_pain": 0.95,
+      "nausea": 0.5
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "day_surgery",
+    "elective": true,
+    "referralsPerDay": 1.4,
+    "surgery": {
+      "procedure": "lap_cholecystectomy",
+      "postOp": "ward"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "paracetamol",
+        "codeine"
+      ]
+    }
+  },
+  {
+    "id": "carpal_tunnel",
+    "name": "Carpal tunnel syndrome",
+    "description": "A trapped nerve at the wrist. A quick release under local anaesthetic.",
+    "specialty": "general_surgery",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.1,
+      "18-39": 0.8,
+      "40-64": 1.2,
+      "65+": 1.0
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "limb_pain": 0.9
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "day_surgery",
+    "elective": true,
+    "referralsPerDay": 2.0,
+    "surgery": {
+      "procedure": "carpal_tunnel_release",
+      "postOp": "home"
+    },
+    "takeHome": [
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "skin_lesion",
+    "name": "Skin lesion",
+    "description": "A mole or lump to be cut out and checked under local anaesthetic.",
+    "specialty": "general_surgery",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.1,
+      "18-39": 0.8,
+      "40-64": 1.2,
+      "65+": 1.0
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "swelling": 0.8
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "day_surgery",
+    "elective": true,
+    "referralsPerDay": 2.5,
+    "surgery": {
+      "procedure": "skin_lesion_excision",
+      "postOp": "home"
+    },
+    "takeHome": [
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "seizure",
+    "name": "First seizure",
+    "description": "A fit, often with a short period of confusion afterwards. Needs a neurology review and EEG.",
+    "specialty": "neurology",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.05
+    },
+    "ageWeight": {
+      "0-17": 0.6,
+      "18-39": 1.2,
+      "40-64": 0.9,
+      "65+": 0.7
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "seizure": 0.95,
+      "confusion": 0.6,
+      "headache": 0.4,
+      "normal_neuro_exam": 0.7,
+      "focal_neuro_signs": 0.05
+    },
+    "tests": {
+      "fbc_crp": 0.2,
+      "ct": 0.3,
+      "ecg": 0.1
+    },
+    "declinePerHour": {
+      "mild": 0.5,
+      "moderate": 1.5,
+      "severe": 4.0
+    },
+    "treatments": [
+      {
+        "id": "anticonvulsant",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 3,
+    "observationMinutes": 120,
+    "disposition": "follow_up",
+    "followUpClinic": "neurology_clinic",
+    "unlock": "neurology",
+    "takeHome": [
+      "levetiracetam"
+    ],
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "levetiracetam"
+      ]
+    }
+  },
+  {
+    "id": "atrial_fibrillation",
+    "name": "Atrial fibrillation",
+    "description": "A fast, irregular heartbeat that raises the risk of stroke. Needs rate control and blood thinners.",
+    "specialty": "cardiology",
+    "prevalence": {
+      "walk_in": 0.03,
+      "ambulance": 0.03
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.2,
+      "40-64": 1.0,
+      "65+": 2.0
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "palpitations": 0.9,
+      "breathlessness": 0.5,
+      "dizziness": 0.4,
+      "irregular_pulse": 0.95,
+      "fast_heart_rate": 0.85,
+      "chest_pain": 0.2
+    },
+    "tests": {
+      "ecg": 0.97,
+      "fbc_crp": 0.1
+    },
+    "declinePerHour": {
+      "mild": 0.5,
+      "moderate": 1.5,
+      "severe": 4.0
+    },
+    "treatments": [
+      {
+        "id": "rate_control",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 2,
+    "observationMinutes": 60,
+    "disposition": "follow_up",
+    "followUpClinic": "cardiac_clinic",
+    "unlock": "cardiology",
+    "takeHome": [
+      "bisoprolol",
+      "apixaban"
+    ],
+    "ward": {
+      "days": 1.5,
+      "medicines": [
+        "bisoprolol",
+        "apixaban"
+      ],
+      "department": "cardiology"
+    }
+  },
+  {
+    "id": "copd_exacerbation",
+    "name": "COPD flare-up",
+    "description": "Long-term lung damage, usually from smoking, made worse by an infection.",
+    "specialty": "respiratory",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.05
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.05,
+      "40-64": 1.0,
+      "65+": 2.0
+    },
+    "severityMix": {
+      "mild": 0.3,
+      "moderate": 0.5,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "breathlessness": 0.97,
+      "cough": 0.85,
+      "wheeze": 0.7,
+      "low_spo2": 0.7,
+      "wheeze_on_listening": 0.8,
+      "crackles": 0.3,
+      "fever": 0.3
+    },
+    "tests": {
+      "peak_flow": 0.6,
+      "xray": 0.7,
+      "fbc_crp": 0.5
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 3.5,
+      "severe": 7.0
+    },
+    "treatments": [
+      {
+        "id": "nebuliser",
+        "base": 0.85
+      },
+      {
+        "id": "steroids",
+        "base": 0.9
+      },
+      {
+        "id": "antibiotics_oral",
+        "base": 0.85
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 5,
+    "observationMinutes": 60,
+    "disposition": "admit",
+    "unlock": "respiratory",
+    "takeHome": [
+      "prednisolone",
+      "tiotropium"
+    ],
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "salbutamol",
+        "prednisolone",
+        "amoxicillin"
+      ]
+    },
+    "wardFollowUpClinic": "respiratory_clinic"
+  },
+  {
+    "id": "fractured_hip",
+    "name": "Hip fracture",
+    "description": "A broken hip after a fall, usually in older people. Needs an operation within a day and physiotherapy afterwards.",
+    "specialty": "orthopaedics",
+    "prevalence": {
+      "walk_in": 0.005,
+      "ambulance": 0.06
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.02,
+      "40-64": 0.3,
+      "65+": 3.0
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.6,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "limb_pain": 0.97,
+      "shortened_rotated_leg": 0.8,
+      "bony_tenderness": 0.9,
+      "swelling": 0.4,
+      "confusion": 0.15
+    },
+    "tests": {
+      "xray": 0.97
+    },
+    "declinePerHour": {
+      "mild": 0.4,
+      "moderate": 0.8,
+      "severe": 1.6
+    },
+    "treatments": [
+      {
+        "id": "strong_pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "pain_relief"
+    ],
+    "recoveryDays": 60,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "orthopaedics",
+    "surgery": {
+      "procedure": "hip_hemiarthroplasty",
+      "postOp": "ward"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "ward": {
+      "days": 3,
+      "medicines": [
+        "paracetamol",
+        "enoxaparin",
+        "codeine"
+      ],
+      "department": "orthopaedics",
+      "physio": true
+    },
+    "wardFollowUpClinic": "physio_clinic"
+  },
+  {
+    "id": "epistaxis",
+    "name": "Nosebleed",
+    "description": "A nosebleed that will not stop, often in older people on blood thinners.",
+    "specialty": "ent",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.01
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.5,
+      "40-64": 1.0,
+      "65+": 1.8
+    },
+    "severityMix": {
+      "mild": 0.6,
+      "moderate": 0.35,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "nosebleed": 0.98,
+      "dizziness": 0.2,
+      "fast_heart_rate": 0.15
+    },
+    "tests": {
+      "examination": 0.9,
+      "fbc_crp": 0.2
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 1.0,
+      "severe": 3.0
+    },
+    "treatments": [
+      {
+        "id": "nasal_packing",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 2,
+    "observationMinutes": 60,
+    "disposition": "discharge",
+    "followUpClinic": "ent_clinic",
+    "followUpChance": 0.3,
+    "unlock": "ent",
+    "takeHome": []
+  },
+  {
+    "id": "tonsillitis",
+    "name": "Tonsillitis",
+    "description": "Infected tonsils: a very sore throat, fever and difficulty swallowing.",
+    "specialty": "ent",
+    "prevalence": {
+      "walk_in": 0.03
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.6,
+      "65+": 0.2
+    },
+    "severityMix": {
+      "mild": 0.7,
+      "moderate": 0.28,
+      "severe": 0.02
+    },
+    "symptoms": {
+      "sore_throat": 0.98,
+      "fever": 0.7,
+      "swollen_tonsils": 0.85,
+      "headache": 0.3
+    },
+    "tests": {
+      "examination": 0.9,
+      "fbc_crp": 0.4
+    },
+    "declinePerHour": {
+      "mild": 0.1,
+      "moderate": 0.4,
+      "severe": 1.5
+    },
+    "treatments": [
+      {
+        "id": "penicillin",
+        "base": 0.9
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 5,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "followUpClinic": "ent_clinic",
+    "followUpChance": 0.15,
+    "unlock": "ent",
+    "takeHome": [
+      "phenoxymethylpenicillin",
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "recurrent_tonsillitis",
+    "name": "Recurrent tonsillitis",
+    "description": "Repeated bouts of tonsillitis. The tonsils are removed as a planned day case.",
+    "specialty": "ent",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.5,
+      "65+": 0.1
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "sore_throat": 0.9,
+      "swollen_tonsils": 0.5
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 10,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "ent",
+    "elective": true,
+    "referralsPerDay": 1.0,
+    "surgery": {
+      "procedure": "tonsillectomy",
+      "postOp": "home"
+    },
+    "takeHome": [
+      "paracetamol",
+      "ibuprofen"
+    ]
+  },
+  {
+    "id": "ectopic_pregnancy",
+    "name": "Ectopic pregnancy",
+    "description": "A pregnancy growing outside the womb, usually in a fallopian tube. It can rupture and bleed, so it needs an operation.",
+    "specialty": "gynaecology",
+    "gender": "Female",
+    "prevalence": {
+      "walk_in": 0.012,
+      "ambulance": 0.02
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.2,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.3,
+      "moderate": 0.5,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "pelvic_pain": 0.9,
+      "tummy_pain": 0.6,
+      "vaginal_bleeding": 0.7,
+      "dizziness": 0.35,
+      "low_bp": 0.25,
+      "fast_heart_rate": 0.35
+    },
+    "tests": {
+      "pregnancy_test": 0.98,
+      "ultrasound": 0.9,
+      "fbc_crp": 0.2
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 4.0,
+      "severe": 9.0
+    },
+    "treatments": [
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      },
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "iv_fluids",
+      "pain_relief"
+    ],
+    "recoveryDays": 14,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "gynaecology",
+    "surgery": {
+      "procedure": "laparoscopic_salpingectomy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "paracetamol",
+        "codeine"
+      ],
+      "department": "gynaecology"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ],
+    "wardFollowUpClinic": "gynae_clinic"
+  },
+  {
+    "id": "fibroids",
+    "name": "Fibroids",
+    "description": "Non-cancerous growths in the womb causing heavy periods. Some women choose a hysterectomy.",
+    "specialty": "gynaecology",
+    "gender": "Female",
+    "prevalence": {
+      "elective": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.6,
+      "40-64": 1.5,
+      "65+": 0.1
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "pelvic_pain": 0.6,
+      "vaginal_bleeding": 0.8
+    },
+    "tests": {
+      "ultrasound": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 42,
+    "observationMinutes": 30,
+    "disposition": "surgery",
+    "unlock": "gynaecology",
+    "elective": true,
+    "referralsPerDay": 0.6,
+    "surgery": {
+      "procedure": "hysterectomy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "paracetamol",
+        "codeine",
+        "enoxaparin"
+      ],
+      "department": "gynaecology"
+    },
+    "takeHome": [
+      "paracetamol",
+      "codeine"
+    ]
+  },
+  {
+    "id": "upper_gi_bleed",
+    "name": "Bleeding stomach ulcer",
+    "description": "An ulcer bleeding into the stomach: vomiting blood and black stools. Needs an urgent endoscopy to stop the bleeding.",
+    "specialty": "gastroenterology",
+    "prevalence": {
+      "walk_in": 0.008,
+      "ambulance": 0.04
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.4,
+      "40-64": 1.0,
+      "65+": 1.6
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.5,
+      "severe": 0.3
+    },
+    "symptoms": {
+      "vomiting_blood": 0.85,
+      "black_stools": 0.7,
+      "dizziness": 0.4,
+      "low_bp": 0.35,
+      "fast_heart_rate": 0.5,
+      "tummy_pain": 0.3
+    },
+    "tests": {
+      "fbc_crp": 0.85
+    },
+    "declinePerHour": {
+      "mild": 1.0,
+      "moderate": 3.0,
+      "severe": 7.0
+    },
+    "treatments": [
+      {
+        "id": "gi_bleed_resuscitation",
+        "base": 0.85
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 10,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "gastroenterology",
+    "surgery": {
+      "procedure": "emergency_endoscopy",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 2.5,
+      "medicines": [
+        "omeprazole"
+      ],
+      "department": "gastroenterology"
+    },
+    "takeHome": [
+      "omeprazole"
+    ],
+    "wardFollowUpClinic": "gastro_clinic"
+  },
+  {
+    "id": "inflammatory_bowel_disease",
+    "name": "Inflammatory bowel disease flare",
+    "description": "Crohn's disease or ulcerative colitis flaring up: bloody diarrhoea, tummy pain and weight loss.",
+    "specialty": "gastroenterology",
+    "prevalence": {
+      "walk_in": 0.012
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.8,
+      "65+": 0.4
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "diarrhoea": 0.95,
+      "tummy_pain": 0.8,
+      "weight_loss": 0.5,
+      "fever": 0.3,
+      "dehydration": 0.4
+    },
+    "tests": {
+      "fbc_crp": 0.85,
+      "examination": 0.4
+    },
+    "declinePerHour": {
+      "mild": 0.2,
+      "moderate": 0.8,
+      "severe": 2.0
+    },
+    "treatments": [
+      {
+        "id": "steroids",
+        "base": 0.85
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 14,
+    "observationMinutes": 60,
+    "disposition": "follow_up",
+    "followUpClinic": "gastro_clinic",
+    "unlock": "gastroenterology",
+    "ward": {
+      "days": 2,
+      "medicines": [
+        "prednisolone"
+      ],
+      "department": "gastroenterology"
+    },
+    "takeHome": [
+      "prednisolone"
+    ]
+  },
+  {
+    "id": "neutropenic_sepsis",
+    "name": "Neutropenic sepsis",
+    "description": "A dangerous infection in someone whose chemotherapy has wiped out their white cells. Antibiotics within the hour.",
+    "specialty": "oncology",
+    "prevalence": {
+      "walk_in": 0.006,
+      "ambulance": 0.02
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.5,
+      "40-64": 1.2,
+      "65+": 1.2
+    },
+    "severityMix": {
+      "mild": 0.2,
+      "moderate": 0.5,
+      "severe": 0.3
+    },
+    "symptoms": {
+      "fever": 0.95,
+      "fast_heart_rate": 0.7,
+      "low_bp": 0.4,
+      "confusion": 0.2,
+      "weight_loss": 0.4
+    },
+    "tests": {
+      "fbc_crp": 0.95,
+      "xray": 0.2
+    },
+    "declinePerHour": {
+      "mild": 1.5,
+      "moderate": 4.0,
+      "severe": 8.0
+    },
+    "treatments": [
+      {
+        "id": "iv_antibiotics",
+        "base": 0.9
+      },
+      {
+        "id": "iv_fluids",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [
+      "iv_fluids"
+    ],
+    "recoveryDays": 10,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "oncology",
+    "ward": {
+      "days": 3,
+      "medicines": [
+        "iv_antibiotic"
+      ],
+      "department": "oncology"
+    },
+    "takeHome": [
+      "amoxicillin"
+    ],
+    "wardFollowUpClinic": "oncology_clinic"
+  },
+  {
+    "id": "bowel_cancer",
+    "name": "Bowel cancer",
+    "description": "Cancer of the large bowel, found by colonoscopy. Treated with surgery and chemotherapy.",
+    "specialty": "oncology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.2,
+      "40-64": 1.0,
+      "65+": 1.8
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "weight_loss": 0.6,
+      "black_stools": 0.3,
+      "tummy_pain": 0.4
+    },
+    "tests": {
+      "fbc_crp": 0.5
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 90,
+    "observationMinutes": 30,
+    "disposition": "follow_up",
+    "followUpClinic": "oncology_clinic",
+    "unlock": "oncology",
+    "takeHome": []
+  },
+  {
+    "id": "breast_cancer",
+    "name": "Breast cancer",
+    "description": "Cancer of the breast, referred urgently by the GP. Treated with chemotherapy, surgery and radiotherapy.",
+    "specialty": "oncology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 0.3,
+      "40-64": 1.3,
+      "65+": 1.2
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "swelling": 0.9,
+      "weight_loss": 0.2
+    },
+    "tests": {
+      "ultrasound": 0.8
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 90,
+    "observationMinutes": 30,
+    "disposition": "follow_up",
+    "followUpClinic": "oncology_clinic",
+    "unlock": "oncology",
+    "takeHome": []
+  },
+  {
+    "id": "labour",
+    "name": "Labour",
+    "description": "A woman in labour, here to have her baby.",
+    "specialty": "obstetrics",
+    "gender": "Female",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.2,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.8,
+      "moderate": 0.15,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "pelvic_pain": 0.9
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 7,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "maternity",
+    "surgery": {
+      "procedure": "caesarean_section",
+      "postOp": "ward"
+    },
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "paracetamol"
+      ],
+      "department": "maternity"
+    },
+    "takeHome": [
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "newborn",
+    "name": "Healthy newborn",
+    "description": "A new baby, staying beside mum.",
+    "specialty": "neonatology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 1
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "poor_feeding": 0.05
+    },
+    "tests": {},
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "reassurance",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 0,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "maternity",
+    "takeHome": []
+  },
+  {
+    "id": "newborn_unwell",
+    "name": "Premature or poorly newborn",
+    "description": "A baby born early or struggling to breathe or feed, who needs an incubator in the neonatal unit.",
+    "specialty": "neonatology",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 1
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "poor_feeding": 0.7,
+      "breathlessness": 0.5
+    },
+    "tests": {},
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "oxygen",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 0,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "maternity",
+    "takeHome": []
+  },
+  {
+    "id": "pregnancy",
+    "name": "Pregnancy check",
+    "description": "A routine antenatal check.",
+    "specialty": "obstetrics",
+    "gender": "Female",
+    "prevalence": {
+      "clinic": 1
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.2,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 1
+    },
+    "symptoms": {
+      "nausea": 0.5
+    },
+    "tests": {},
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "treatments": [
+      {
+        "id": "reassurance",
+        "base": 0.95
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 0,
+    "observationMinutes": 0,
+    "disposition": "discharge",
+    "unlock": "maternity",
+    "takeHome": []
+  },
+  {
+    "id": "bronchiolitis",
+    "name": "Bronchiolitis",
+    "description": "A chest virus in babies and toddlers: wheezy, breathless and not feeding.",
+    "specialty": "paediatrics",
+    "prevalence": {
+      "walk_in": 0.05,
+      "ambulance": 0.03
+    },
+    "ageWeight": {
+      "0-17": 3.0,
+      "18-39": 0.0,
+      "40-64": 0.0,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "breathlessness": 0.85,
+      "cough": 0.8,
+      "wheeze_on_listening": 0.6,
+      "poor_feeding": 0.7,
+      "low_spo2": 0.35,
+      "fever": 0.4
+    },
+    "tests": {
+      "obs": 0.6
+    },
+    "declinePerHour": {
+      "mild": 0.3,
+      "moderate": 1.2,
+      "severe": 3.0
+    },
+    "treatments": [
+      {
+        "id": "oxygen",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 7,
+    "observationMinutes": 120,
+    "disposition": "discharge",
+    "unlock": "paediatrics",
+    "ward": {
+      "days": 1.5,
+      "medicines": [
+        "oxygen"
+      ],
+      "department": "paediatrics"
+    },
+    "takeHome": []
+  },
+  {
+    "id": "croup",
+    "name": "Croup",
+    "description": "A throat virus in young children with a barking cough and noisy breathing.",
+    "specialty": "paediatrics",
+    "prevalence": {
+      "walk_in": 0.04
+    },
+    "ageWeight": {
+      "0-17": 3.0,
+      "18-39": 0.0,
+      "40-64": 0.0,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.7,
+      "moderate": 0.25,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "barking_cough": 0.95,
+      "noisy_breathing": 0.6,
+      "fever": 0.5
+    },
+    "tests": {
+      "examination": 0.9
+    },
+    "declinePerHour": {
+      "mild": 0.1,
+      "moderate": 0.8,
+      "severe": 2.5
+    },
+    "treatments": [
+      {
+        "id": "croup_steroids",
+        "base": 0.92
+      }
+    ],
+    "stabilising": [
+      "oxygen"
+    ],
+    "recoveryDays": 3,
+    "observationMinutes": 60,
+    "disposition": "discharge",
+    "unlock": "paediatrics",
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "dexamethasone"
+      ],
+      "department": "paediatrics"
+    },
+    "takeHome": []
+  },
+  {
+    "id": "febrile_convulsion",
+    "name": "Febrile convulsion",
+    "description": "A fit in a young child caused by a high temperature. Frightening, but usually harmless.",
+    "specialty": "paediatrics",
+    "prevalence": {
+      "walk_in": 0.02,
+      "ambulance": 0.04
+    },
+    "ageWeight": {
+      "0-17": 3.0,
+      "18-39": 0.0,
+      "40-64": 0.0,
+      "65+": 0.0
+    },
+    "severityMix": {
+      "mild": 0.6,
+      "moderate": 0.35,
+      "severe": 0.05
+    },
+    "symptoms": {
+      "seizure": 0.95,
+      "fever": 0.95,
+      "confusion": 0.3
+    },
+    "tests": {
+      "urine_dip": 0.4,
+      "fbc_crp": 0.5
+    },
+    "declinePerHour": {
+      "mild": 0.2,
+      "moderate": 0.8,
+      "severe": 2.0
+    },
+    "treatments": [
+      {
+        "id": "pain_relief",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 2,
+    "observationMinutes": 120,
+    "disposition": "admit",
+    "unlock": "paediatrics",
+    "ward": {
+      "days": 1,
+      "medicines": [
+        "paracetamol"
+      ],
+      "department": "paediatrics"
+    },
+    "followUpClinic": "paediatric_clinic",
+    "followUpChance": 0.3,
+    "takeHome": [
+      "paracetamol"
+    ]
+  },
+  {
+    "id": "acute_psychosis",
+    "name": "Acute psychosis",
+    "description": "Losing touch with reality: hearing voices, frightening beliefs and agitation. Needs a stay on a mental health ward.",
+    "specialty": "psychiatry",
+    "prevalence": {
+      "walk_in": 0.012,
+      "ambulance": 0.015
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.5,
+      "40-64": 0.8,
+      "65+": 0.3
+    },
+    "severityMix": {
+      "mild": 0.3,
+      "moderate": 0.5,
+      "severe": 0.2
+    },
+    "symptoms": {
+      "hallucinations": 0.9,
+      "agitation": 0.7,
+      "racing_thoughts": 0.6,
+      "confusion": 0.3
+    },
+    "tests": {
+      "fbc_crp": 0.1,
+      "examination": 0.7
+    },
+    "declinePerHour": {
+      "mild": 0.1,
+      "moderate": 0.3,
+      "severe": 0.8
+    },
+    "treatments": [
+      {
+        "id": "mh_assessment",
+        "base": 0.85
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 21,
+    "observationMinutes": 30,
+    "disposition": "admit",
+    "unlock": "mental_health",
+    "ward": {
+      "days": 4,
+      "medicines": [
+        "olanzapine"
+      ],
+      "department": "mental_health",
+      "therapy": "psychologist"
+    },
+    "wardFollowUpClinic": "mh_clinic",
+    "takeHome": [
+      "olanzapine"
+    ]
+  },
+  {
+    "id": "severe_depression",
+    "name": "Severe depression",
+    "description": "Very low mood, not eating or sleeping and struggling to cope. Some need a short stay on the ward.",
+    "specialty": "psychiatry",
+    "prevalence": {
+      "walk_in": 0.015
+    },
+    "ageWeight": {
+      "0-17": 0.0,
+      "18-39": 1.2,
+      "40-64": 1.0,
+      "65+": 0.7
+    },
+    "severityMix": {
+      "mild": 0.5,
+      "moderate": 0.4,
+      "severe": 0.1
+    },
+    "symptoms": {
+      "low_mood": 0.95,
+      "poor_feeding": 0.2
+    },
+    "tests": {
+      "examination": 0.6
+    },
+    "declinePerHour": {
+      "mild": 0.05,
+      "moderate": 0.2,
+      "severe": 0.5
+    },
+    "treatments": [
+      {
+        "id": "mh_assessment",
+        "base": 0.85
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 28,
+    "observationMinutes": 30,
+    "disposition": "follow_up",
+    "followUpClinic": "mh_clinic",
+    "unlock": "mental_health",
+    "ward": {
+      "days": 3,
+      "medicines": [
+        "sertraline"
+      ],
+      "department": "mental_health",
+      "therapy": "psychologist"
+    },
+    "wardFollowUpClinic": "mh_clinic",
+    "takeHome": [
+      "sertraline"
+    ]
+  },
+  {
+    "id": "panic_attack",
+    "name": "Panic attack",
+    "description": "Sudden overwhelming fear with a racing heart and breathlessness. Frightening but not dangerous.",
+    "specialty": "psychiatry",
+    "prevalence": {
+      "walk_in": 0.03
+    },
+    "ageWeight": {
+      "0-17": 0.3,
+      "18-39": 1.5,
+      "40-64": 0.8,
+      "65+": 0.3
+    },
+    "severityMix": {
+      "mild": 0.9,
+      "moderate": 0.1
+    },
+    "symptoms": {
+      "palpitations": 0.85,
+      "breathlessness": 0.7,
+      "racing_thoughts": 0.8,
+      "chest_pain": 0.35,
+      "dizziness": 0.5,
+      "fast_heart_rate": 0.6
+    },
+    "tests": {
+      "ecg": 0.02,
+      "troponin": 0.01
+    },
+    "declinePerHour": {
+      "mild": 0,
+      "moderate": 0.05,
+      "severe": 0.1
+    },
+    "treatments": [
+      {
+        "id": "reassurance",
+        "base": 0.9
+      }
+    ],
+    "stabilising": [],
+    "recoveryDays": 1,
+    "observationMinutes": 30,
+    "disposition": "discharge",
+    "followUpClinic": "mh_clinic",
+    "followUpChance": 0.3,
+    "unlock": "mental_health",
+    "takeHome": []
+  }
+]

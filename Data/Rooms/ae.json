@@ -1,0 +1,831 @@
+[
+ {
+  "id": "corridor",
+  "name": "Corridor",
+  "description": "Connects rooms. Corridors that touch join into one open space.",
+  "departmentId": "",
+  "kind": "corridor",
+  "function": "corridor",
+  "minWidth": 1,
+  "minHeight": 1,
+  "costPerTile": 150,
+  "color": "#cfd8dc",
+  "floor": "corridor",
+  "floorColor": "#dcdcda",
+  "accent": "",
+  "utilities": [
+   "Electricity"
+  ]
+ },
+ {
+  "id": "ae_reception",
+  "name": "A&E Reception",
+  "description": "Walk-in patients check in here before triage.",
+  "departmentId": "ae",
+  "function": "reception",
+  "minWidth": 3,
+  "minHeight": 4,
+  "baseCost": 2000,
+  "costPerTile": 420,
+  "color": "#ffe0b2",
+  "floor": "lobby",
+  "floorColor": "#e3e1dc",
+  "accent": "#005eb8",
+  "signName": "A&E Reception",
+  "requiredFurniture": [
+   {
+    "tag": "reception_desk",
+    "count": 1,
+    "label": "Reception desk"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "reception_desk",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "filing_cabinet",
+    "count": 1,
+    "place": "door_far"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "stationedStaff": [
+   {
+    "label": "Receptionist",
+    "count": 1,
+    "stationTag": "reception_desk",
+    "anyOf": [
+     {
+      "roleId": "receptionist"
+     },
+     {
+      "roleId": "senior_receptionist"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ]
+ },
+ {
+  "id": "ae_waiting",
+  "name": "A&E Waiting Room",
+  "description": "Seating for patients waiting for triage or a treatment space.",
+  "departmentId": "ae",
+  "function": "waiting",
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 1000,
+  "costPerTile": 380,
+  "color": "#bbdefb",
+  "floor": "wood",
+  "floorColor": "#cdb08a",
+  "accent": "#005eb8",
+  "signName": "Waiting Room",
+  "requiredFurniture": [
+   {
+    "tag": "seat",
+    "count": 4,
+    "label": "Seats"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "waiting_chair",
+    "count": 2,
+    "perTiles": 3,
+    "max": 60,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "plant",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ],
+  "tracksCleanliness": true
+ },
+ {
+  "id": "ae_triage",
+  "name": "Triage",
+  "description": "A nurse takes observations and sets each patient's priority.",
+  "departmentId": "ae",
+  "function": "triage",
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 2000,
+  "costPerTile": 480,
+  "color": "#c8e6c9",
+  "floor": "vinyl",
+  "floorColor": "#e3dcef",
+  "accent": "#7b4fb0",
+  "requiredFurniture": [
+   {
+    "tag": "triage_desk",
+    "count": 1,
+    "label": "Triage desk"
+   },
+   {
+    "tag": "triage_equipment",
+    "count": 1,
+    "label": "Observations machine"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "triage_desk",
+    "count": 1,
+    "place": "center"
+   },
+   {
+    "furnitureId": "obs_machine",
+    "count": 1,
+    "place": "door_far"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "stationedStaff": [
+   {
+    "label": "Registered or senior emergency nurse",
+    "count": 1,
+    "stationTag": "triage_desk",
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "emergency_nursing",
+      "minGradeRank": 2
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ },
+ {
+  "id": "ae_minors_cubicle",
+  "name": "Minors Cubicle",
+  "description": "One couch for minor injuries and illnesses.",
+  "departmentId": "ae",
+  "function": "treatment",
+  "minWidth": 2,
+  "minHeight": 3,
+  "maxArea": 20,
+  "baseCost": 1500,
+  "costPerTile": 520,
+  "color": "#b2dfdb",
+  "floor": "vinyl",
+  "floorColor": "#d3eadb",
+  "accent": "#2f9e5b",
+  "signName": "Minors",
+  "capacityTag": "minors_space",
+  "acceptsCategories": [
+   4,
+   5
+  ],
+  "overflowCategories": [
+   3
+  ],
+  "requiredFurniture": [
+   {
+    "tag": "minors_space",
+    "count": 1,
+    "label": "Examination couch"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "exam_couch",
+    "count": 1,
+    "place": "door_far"
+   },
+   {
+    "furnitureId": "supply_trolley",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "poolStaff": [
+   {
+    "label": "Emergency doctor",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "emergency_medicine"
+     }
+    ]
+   },
+   {
+    "label": "Emergency nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "emergency_nursing"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ },
+ {
+  "id": "ae_minors_4bed",
+  "name": "Minors 4 Bed Room",
+  "description": "Four couches for minor injuries and illnesses.",
+  "departmentId": "ae",
+  "function": "treatment",
+  "minWidth": 5,
+  "minHeight": 5,
+  "baseCost": 3000,
+  "costPerTile": 500,
+  "color": "#a5d6a7",
+  "floor": "vinyl",
+  "floorColor": "#d3eadb",
+  "accent": "#2f9e5b",
+  "signName": "Minors 4 Bed",
+  "capacityTag": "minors_space",
+  "acceptsCategories": [
+   4,
+   5
+  ],
+  "overflowCategories": [
+   3
+  ],
+  "requiredFurniture": [
+   {
+    "tag": "minors_space",
+    "count": 4,
+    "label": "Examination couches"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "exam_couch",
+    "count": 4,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "supply_trolley",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "poolStaff": [
+   {
+    "label": "Emergency doctor",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "emergency_medicine"
+     }
+    ]
+   },
+   {
+    "label": "Emergency nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "emergency_nursing"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ },
+ {
+  "id": "ae_majors",
+  "name": "Majors",
+  "description": "Trolley beds with monitoring for seriously unwell patients.",
+  "departmentId": "ae",
+  "function": "treatment",
+  "minWidth": 5,
+  "minHeight": 5,
+  "baseCost": 5000,
+  "costPerTile": 650,
+  "color": "#fff9c4",
+  "floor": "vinyl",
+  "floorColor": "#f3e2c2",
+  "accent": "#e89a1c",
+  "capacityTag": "majors_space",
+  "acceptsCategories": [
+   2,
+   3
+  ],
+  "overflowCategories": [
+   1,
+   4,
+   5
+  ],
+  "bedsideCare": true,
+  "requiredFurniture": [
+   {
+    "tag": "majors_space",
+    "count": 2,
+    "label": "Trolley beds"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "trolley_bed",
+    "count": 2,
+    "perTiles": 14,
+    "max": 12,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 1,
+    "perTiles": 30,
+    "max": 4,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "ecg_machine",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "medicine_cabinet",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "poolStaff": [
+   {
+    "label": "Emergency doctor",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "emergency_medicine"
+     }
+    ]
+   },
+   {
+    "label": "Emergency nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "emergency_nursing"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ]
+ },
+ {
+  "id": "ae_resus",
+  "name": "Resus",
+  "description": "Resuscitation bays for patients whose lives are in immediate danger.",
+  "departmentId": "ae",
+  "function": "treatment",
+  "minWidth": 4,
+  "minHeight": 5,
+  "baseCost": 8000,
+  "costPerTile": 800,
+  "color": "#ffcdd2",
+  "floor": "vinyl",
+  "floorColor": "#f0d3d0",
+  "accent": "#d23a32",
+  "capacityTag": "resus_space",
+  "acceptsCategories": [
+   1
+  ],
+  "overflowCategories": [
+   2
+  ],
+  "bedsideCare": true,
+  "requiredFurniture": [
+   {
+    "tag": "resus_space",
+    "count": 1,
+    "label": "Resus bed"
+   },
+   {
+    "tag": "defibrillator",
+    "count": 1,
+    "label": "Defibrillator"
+   },
+   {
+    "tag": "patient_monitor",
+    "count": 1,
+    "label": "Patient monitor"
+   },
+   {
+    "tag": "oxygen",
+    "count": 1,
+    "label": "Oxygen supply"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "resus_bed",
+    "count": 1,
+    "perTiles": 24,
+    "max": 4,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "defibrillator",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "oxygen_supply",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "ecg_machine",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "medicine_cabinet",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "poolStaff": [
+   {
+    "label": "Emergency doctor (Doctor or Consultant grade)",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "doctor",
+      "specialityId": "emergency_medicine",
+      "minGradeRank": 2
+     }
+    ]
+   },
+   {
+    "label": "Emergency nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "emergency_nursing"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water",
+   "Medical gases"
+  ]
+ },
+ {
+  "id": "ae_blood_room",
+  "name": "Blood Room",
+  "description": "Blood samples are taken here and sent to the Pathology Lab.",
+  "departmentId": "ae",
+  "function": "blood",
+  "minWidth": 2,
+  "minHeight": 3,
+  "baseCost": 1500,
+  "costPerTile": 480,
+  "color": "#e1bee7",
+  "floor": "vinyl",
+  "floorColor": "#d5ebee",
+  "accent": "#2a8c9c",
+  "requiredFurniture": [
+   {
+    "tag": "phlebotomy_chair",
+    "count": 1,
+    "label": "Phlebotomy chair"
+   },
+   {
+    "tag": "sample_fridge",
+    "count": 1,
+    "label": "Sample fridge"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "phlebotomy_chair",
+    "count": 1,
+    "place": "door_far"
+   },
+   {
+    "furnitureId": "sample_fridge",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "hand_sink",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "stationedStaff": [
+   {
+    "label": "Phlebotomist or emergency nurse",
+    "count": 1,
+    "stationTag": "phlebotomy_chair",
+    "anyOf": [
+     {
+      "roleId": "phlebotomist"
+     },
+     {
+      "roleId": "nurse",
+      "specialityId": "emergency_nursing"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ },
+ {
+  "id": "ae_pathology_lab",
+  "name": "Pathology Lab",
+  "description": "Processes blood samples. Results take time to come back.",
+  "departmentId": "ae",
+  "function": "lab",
+  "minWidth": 3,
+  "minHeight": 4,
+  "baseCost": 6000,
+  "costPerTile": 700,
+  "color": "#c5cae9",
+  "floor": "vinyl",
+  "floorColor": "#e1e8ea",
+  "accent": "#2a8c9c",
+  "signName": "Pathology",
+  "requiredFurniture": [
+   {
+    "tag": "lab_bench",
+    "count": 1,
+    "label": "Laboratory bench"
+   },
+   {
+    "tag": "blood_analyser",
+    "count": 1,
+    "label": "Blood analyser"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "lab_bench",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "blood_analyser",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "centrifuge",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "sample_fridge",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "stationedStaff": [
+   {
+    "label": "Biomedical scientist",
+    "count": 1,
+    "stationTag": "lab_bench",
+    "anyOf": [
+     {
+      "roleId": "biomedical_scientist"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ },
+ {
+  "id": "ae_doctors_office",
+  "name": "Doctors Office",
+  "description": "Where A&E doctors are based between patients.",
+  "departmentId": "ae",
+  "function": "doctor_base",
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 1000,
+  "costPerTile": 400,
+  "color": "#d7ccc8",
+  "floor": "carpet",
+  "floorColor": "#7f8b99",
+  "accent": "#5b6b80",
+  "signName": "Doctors' Office",
+  "requiredFurniture": [
+   {
+    "tag": "office_desk",
+    "count": 1,
+    "label": "Desk and computer"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "office_desk",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "filing_cabinet",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "sofa",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ]
+ },
+ {
+  "id": "ae_nurses_room",
+  "name": "Nurses Room",
+  "description": "Where A&E nurses are based between patients.",
+  "departmentId": "ae",
+  "function": "nurse_base",
+  "minWidth": 3,
+  "minHeight": 3,
+  "baseCost": 1000,
+  "costPerTile": 400,
+  "color": "#f8bbd0",
+  "floor": "carpet",
+  "floorColor": "#8b8fa3",
+  "accent": "#5b6b80",
+  "signName": "Nurses Room",
+  "requiredFurniture": [
+   {
+    "tag": "office_desk",
+    "count": 1,
+    "label": "Desk and computer"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "office_desk",
+    "count": 1,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "lockers",
+    "count": 2,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "sofa",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "utilities": [
+   "Electricity"
+  ]
+ },
+ {
+  "id": "ae_ambulance_bay",
+  "name": "Ambulance Bays",
+  "description": "Outdoor parking where ambulances unload. Needs an Ambulance Handover Room.",
+  "departmentId": "ae",
+  "kind": "outdoor",
+  "function": "ambulance_bay",
+  "minWidth": 4,
+  "minHeight": 7,
+  "baseCost": 2000,
+  "costPerTile": 120,
+  "color": "#616161",
+  "floor": "tarmac",
+  "floorColor": "#55585e",
+  "accent": "",
+  "requiredFurniture": [
+   {
+    "tag": "ambulance_space",
+    "count": 1,
+    "label": "Ambulance parking space"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "ambulance_parking",
+    "count": 0,
+    "perTiles": 28,
+    "max": 6,
+    "place": "wall"
+   }
+  ],
+  "utilities": []
+ },
+ {
+  "id": "ae_handover",
+  "name": "Ambulance Handover Room",
+  "description": "Ambulance crews hand patients over to an A&E nurse here.",
+  "departmentId": "ae",
+  "function": "handover",
+  "minWidth": 3,
+  "minHeight": 4,
+  "baseCost": 2500,
+  "costPerTile": 520,
+  "color": "#dcedc8",
+  "floor": "vinyl",
+  "floorColor": "#f3e2c2",
+  "accent": "#e89a1c",
+  "signName": "Handover",
+  "capacityTag": "handover_space",
+  "requiredFurniture": [
+   {
+    "tag": "handover_space",
+    "count": 1,
+    "label": "Handover trolley"
+   }
+  ],
+  "furnishTemplate": [
+   {
+    "furnitureId": "handover_trolley",
+    "count": 1,
+    "perTiles": 12,
+    "max": 6,
+    "place": "wall"
+   },
+   {
+    "furnitureId": "patient_monitor",
+    "count": 1,
+    "place": "wall"
+   }
+  ],
+  "poolStaff": [
+   {
+    "label": "Emergency nurse",
+    "count": 1,
+    "anyOf": [
+     {
+      "roleId": "nurse",
+      "specialityId": "emergency_nursing"
+     }
+    ]
+   }
+  ],
+  "utilities": [
+   "Electricity",
+   "Water"
+  ]
+ }
+]
