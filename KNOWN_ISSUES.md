@@ -57,6 +57,11 @@
 - Map art is the approved "Realistic Detailed" style, drawn in code (no image assets yet). Corridor
   wayfinding lines, trees, ambulances and the waiting-room extras from the mockup are not in yet. No sound.
 
+- Vital signs and NEWS2 on the patient card and Inpatients board are worked out from the patient's condition
+  and recorded findings each half hour; they are not simulated one by one and do not drive care. NEWS2
+  uses adult ranges for everyone, including children and babies. Mums on the maternity pathway have no obs.
+- The 3D project's Doctor (play as a doctor), Surgery and Routes screens and weather have no 2D equivalent.
+
 ## Balance (first pass, not tuned)
 
 - Diagnosis is about 95 to 98% accurate at the default 80% threshold, so return visits and complaints

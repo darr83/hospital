@@ -71,6 +71,7 @@ public partial class MainMenu : CanvasLayer
             () => Load(saves[0].Path, ShowMain), saves.Count > 0));
         box.AddChild(Big("New hospital", ShowNew));
         box.AddChild(Big("Load game", () => ShowLoad(ShowMain), saves.Count > 0));
+        box.AddChild(Big("Sound", () => ShowSound(ShowMain)));
         box.AddChild(Big("Quit", () => GetTree().Quit()));
     }
 
@@ -82,6 +83,7 @@ public partial class MainMenu : CanvasLayer
         box.AddChild(Big("Save game", ShowSave));
         box.AddChild(Big("Load game", () => ShowLoad(ShowPause), SaveFiles.List().Count > 0));
         box.AddChild(Big("New hospital", ShowNew));
+        box.AddChild(Big("Sound", () => ShowSound(ShowPause)));
         box.AddChild(Big("Quit to title", () => ConfirmQuit(() => { GameRoot.I.EndSession(); ShowMain(); })));
         box.AddChild(Big("Quit to desktop", () => ConfirmQuit(() => GetTree().Quit())));
     }
@@ -95,6 +97,31 @@ public partial class MainMenu : CanvasLayer
         box.AddChild(Big("Save and quit", () => { if (GameRoot.I.SaveGame(sim.State.HospitalName).Ok) quit(); }));
         box.AddChild(Big("Quit without saving", quit));
         box.AddChild(Big("Cancel", ShowPause));
+    }
+
+    /// <summary>Volume sliders for the master output and each sound layer (saved in user://audio.cfg).</summary>
+    private void ShowSound(Action back)
+    {
+        var box = Open("Sound", "Volume for each kind of sound.");
+        void Row(string bus, string label)
+        {
+            var row = Ui.HBox(10);
+            var name = Ui.Label(label, 15);
+            name.CustomMinimumSize = new Vector2(150, 0);
+            row.AddChild(name);
+            var slider = new HSlider { MinValue = 0, MaxValue = 100, Step = 1, Value = Audio.SoundManager.GetVolume(bus) * 100,
+                CustomMinimumSize = new Vector2(220, 28), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var value = Ui.Label($"{slider.Value:0}%", 14, Ui.Muted);
+            value.CustomMinimumSize = new Vector2(48, 0);
+            slider.ValueChanged += v => { Audio.SoundManager.SetVolume(bus, (float)v / 100f); value.Text = $"{v:0}%"; };
+            slider.DragEnded += _ => Audio.SoundManager.I?.Play("ui_click");
+            row.AddChild(slider);
+            row.AddChild(value);
+            box.AddChild(row);
+        }
+        Row("Master", "Master");
+        for (int i = 0; i < Audio.SoundManager.Buses.Length; i++) Row(Audio.SoundManager.Buses[i], Audio.SoundManager.BusLabels[i]);
+        box.AddChild(Big("Back", back));
     }
 
     private void ShowNew()
