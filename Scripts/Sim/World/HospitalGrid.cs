@@ -77,6 +77,8 @@ public sealed class HospitalGrid
             }
         }
 
+        // A door left where there is no longer a wall (an old corridor entrance, say) is dropped.
+        state.Doors.RemoveAll(d => !HasWall(d.Edge));
         foreach (var d in state.Doors) _doors.Add(d.Edge);
         Version++;
     }
@@ -100,6 +102,9 @@ public sealed class HospitalGrid
         bool openB = kindB == KindGrass || kindB == KindOutdoor;
         if (openA && openB) return false;
         if (kindA == KindCorridor && kindB == KindCorridor) return false;
+        // Corridors are plain floor: open to the outside, with no walls, windows or doors of their own.
+        // The wall between a corridor and a room belongs to the room.
+        if ((kindA == KindCorridor && openB) || (kindB == KindCorridor && openA)) return false;
         return true;
     }
 

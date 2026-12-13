@@ -10,12 +10,12 @@ using Godot;
 namespace BlueprintHospital.Game.UI;
 
 /// <summary>
-/// The in-game interface: top bar (clock, speed, money), floating bottom bar, alerts, and the docks that hold
-/// the build menus, information panels and management windows.
+/// The in-game interface: top bar (clock, speed, money), left toolbar, alerts, and the docks that hold
+/// the build menus, information panels and management windows. The left toolbar and build bar are in HudToolbar.cs.
 /// </summary>
 public partial class Hud : CanvasLayer
 {
-    private static readonly string[] SpeedLabels = { "❚❚", "1×", "2×", "4×", "8×" };
+    private static readonly string[] SpeedLabels = { "Pause", "1×", "2×", "4×", "8×" };
     private static readonly string[] SpeedTips =
     {
         "Pause (Space)", "Normal speed: 1 second = 1 game minute (key 1)", "Fast: 2× (key 2)", "Faster: 4× (key 3)", "Fastest: 8× (key 4)"
@@ -23,12 +23,10 @@ public partial class Hud : CanvasLayer
 
     private readonly Simulation _sim;
     private Control _root = null!;
-    private Label _clock = null!, _money = null!, _today = null!, _reputation = null!, _patients = null!, _status = null!, _hint = null!;
-    private readonly List<Button> _speedButtons = new();
-    private VBoxContainer _alerts = null!;
-    private Control _rightDock = null!;
+    private Label _hint = null!;
+    private Control _rightDock = null!, _leftDock = null!;
     private CenterContainer _centre = null!;
-    private GameWindow? _right, _window;
+    private GameWindow? _right, _window, _left;
     private PanelContainer? _dialog;
     private double _refreshIn;
     private int _speedBeforePause = 1;
@@ -44,36 +42,27 @@ public partial class Hud : CanvasLayer
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_root);
 
-        BuildTopBar();
-        BuildBottomBar();
-
         _hint = Ui.Label("", 15, Ui.Text);
         _hint.HorizontalAlignment = HorizontalAlignment.Center;
         _hint.AddThemeStyleboxOverride("normal", Ui.PanelBox(8, Ui.Accent));
         _hint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop, Control.LayoutPresetMode.Minsize);
-        _hint.OffsetTop = 58;
+        _hint.OffsetTop = TopBarHeight + 10;
         _hint.GrowHorizontal = Control.GrowDirection.Both;
         _hint.Visible = false;
         _hint.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _root.AddChild(_hint);
 
-        _rightDock = Dock(Control.LayoutPreset.RightWide, -408, 400);
+        _leftDock = Dock(Control.LayoutPreset.LeftWide, RailRight, 460);
+        _rightDock = Dock(Control.LayoutPreset.RightWide, -432, 420);
 
         _centre = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         _centre.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _centre.OffsetLeft = RailRight;
+        _centre.OffsetTop = TopBarHeight;
         _root.AddChild(_centre);
 
-        _alerts = Ui.VBox(4);
-        _alerts.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _alerts.Alignment = BoxContainer.AlignmentMode.End;
-        // Top-left under the header, clear of the floating bar and the windows in the middle.
-        _alerts.Alignment = BoxContainer.AlignmentMode.Begin;
-        _alerts.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
-        _alerts.OffsetLeft = 8;
-        _alerts.OffsetRight = 292;
-        _alerts.OffsetTop = 58;
-        _alerts.OffsetBottom = 420;
-        _root.AddChild(_alerts);
+        BuildToolbar();
+        BuildTopBar();
+        _root.AddChild(_hint);
 
         _sim.Events.Subscribe<AlertEvent>(e => Alert(e.Message, e.Level));
         _sim.Events.Subscribe<DepartmentUnlockedEvent>(_ => OnDepartmentUnlocked());
@@ -86,132 +75,11 @@ public partial class Hud : CanvasLayer
         dock.SetAnchorsPreset(preset);
         dock.OffsetLeft = left;
         dock.OffsetRight = left + width;
-        dock.OffsetTop = 58;
-        dock.OffsetBottom = -66;
+        dock.OffsetTop = TopBarHeight + Gap;
+        dock.GrowHorizontal = Control.GrowDirection.End;
+        dock.OffsetBottom = -Gap;
         _root.AddChild(dock);
         return dock;
-    }
-
-    // ---------------------------------------------------------------- bars
-
-    private void BuildTopBar()
-    {
-        var bar = new PanelContainer();
-        bar.AddThemeStyleboxOverride("panel", Ui.BarBox(true));
-        bar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide, Control.LayoutPresetMode.Minsize);
-        _root.AddChild(bar);
-        var row = Ui.HBox(14);
-        bar.AddChild(row);
-
-        row.AddChild(Ui.Label(_sim.State.HospitalName, 17, Ui.P.TopBarText));
-        row.AddChild(new VSeparator());
-        _clock = Ui.Label("", 17, Ui.P.TopBarText);
-        _clock.CustomMinimumSize = new Vector2(170, 0);
-        row.AddChild(_clock);
-        var speeds = Ui.HBox(3);
-        for (int i = 0; i < SpeedLabels.Length; i++)
-        {
-            int index = i;
-            var b = Ui.Button(SpeedLabels[i], () => SetSpeed(index), SpeedTips[i]);
-            b.ToggleMode = true;
-            b.CustomMinimumSize = new Vector2(40, 0);
-            if (Ui.P.TopBar.Luminance < 0.5f)
-            {
-                // On a dark header the selected speed is shown in white so it stands out.
-                var on = Ui.Box(Ui.P.TopBarText, Ui.P.ButtonRadius, 7, Ui.P.TopBarText);
-                on.SetCornerRadiusAll(Ui.P.ButtonRadius);
-                b.AddThemeStyleboxOverride("pressed", on);
-                b.AddThemeStyleboxOverride("hover_pressed", on);
-                b.AddThemeColorOverride("font_pressed_color", Ui.P.TopBar);
-                b.AddThemeColorOverride("font_hover_pressed_color", Ui.P.TopBar);
-            }
-            _speedButtons.Add(b);
-            speeds.AddChild(b);
-        }
-        row.AddChild(speeds);
-        row.AddChild(new VSeparator());
-        _money = Ui.Label("", 17, Ui.P.TopGood);
-        row.AddChild(_money);
-        _today = Ui.Label("", 13, Ui.P.TopBarMuted);
-        row.AddChild(_today);
-        row.AddChild(Ui.Spacer());
-        _patients = Ui.Label("", 14, Ui.P.TopBarText);
-        row.AddChild(_patients);
-        _reputation = Ui.Label("", 14, Ui.P.TopBarText);
-        row.AddChild(_reputation);
-        _status = Ui.Label("", 14);
-        row.AddChild(_status);
-        row.AddChild(Ui.Button("Menu", () => GameRoot.I.Menu.ShowPause(), "Save, load and quit (Esc)"));
-    }
-
-    private void SetSpeed(int index)
-    {
-        if (index != 0) _speedBeforePause = index;
-        _sim.SpeedIndex = index;
-        RefreshTopBar();
-    }
-
-    public override void _Process(double delta)
-    {
-        _clock.Text = _sim.Clock.Format();
-        _refreshIn -= delta;
-        if (_refreshIn > 0) return;
-        _refreshIn = 0.4;
-        RefreshTopBar();
-        if (_right != null && IsInstanceValid(_right)) _right.Refresh();
-        if (_window != null && IsInstanceValid(_window)) _window.Refresh();
-    }
-
-    private void RefreshTopBar()
-    {
-        for (int i = 0; i < _speedButtons.Count; i++) _speedButtons[i].SetPressedNoSignal(i == _sim.SpeedIndex);
-        double balance = _sim.Finance.Balance;
-        _money.Text = Ui.Money(balance);
-        _money.AddThemeColorOverride("font_color", balance < 0 ? Ui.P.TopBad : Ui.P.TopGood);
-        var today = _sim.State.Finance.Today;
-        double net = today.TotalIncome - today.TotalExpenses;
-        _today.Text = $"today {(net >= 0 ? "+" : "")}{Ui.Money(net)}";
-        _patients.Text = $"Patients: {_sim.State.Patients.Count}";
-        _reputation.Text = $"Reputation: {_sim.State.Reputation:F0}";
-        bool open = _sim.Departments.IsOperational("ae");
-        _status.Text = open ? "A&E: OPEN" : "A&E: not operational";
-        _status.AddThemeColorOverride("font_color", open ? Ui.P.TopGood : Ui.P.TopWarn);
-    }
-
-    // ---------------------------------------------------------------- alerts and hints
-
-    public void Alert(string message, AlertLevel level)
-    {
-        var color = level switch { AlertLevel.Problem => Ui.Bad, AlertLevel.Warning => Ui.Warn, _ => Ui.Text };
-        var label = Ui.Label(message, 13, color, wrap: true);
-        label.AddThemeStyleboxOverride("normal", AlertBox(color));
-        label.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _alerts.AddChild(label);
-        while (_alerts.GetChildCount() > 4)
-        {
-            var first = _alerts.GetChild(0);
-            _alerts.RemoveChild(first);
-            first.QueueFree();
-        }
-        var timer = GetTree().CreateTimer(level == AlertLevel.Info ? 7 : 14);
-        timer.Timeout += () =>
-        {
-            if (IsInstanceValid(label)) label.QueueFree();
-        };
-    }
-
-    /// <summary>An alert card: white with a coloured stripe down the left edge.</summary>
-    private static StyleBoxFlat AlertBox(Color color)
-    {
-        var box = Ui.PanelBox(8, new Color(color, 0.55f));
-        box.BorderWidthLeft = 5;
-        return box;
-    }
-
-    public void SetHint(string text)
-    {
-        _hint.Text = text;
-        _hint.Visible = text != "";
     }
 
     // ---------------------------------------------------------------- docks and windows
@@ -248,6 +116,7 @@ public partial class Hud : CanvasLayer
     public void OpenWindow(GameWindow window)
     {
         CloseWindow();
+        CloseLeftPanel();
         _window = window;
         _centre.AddChild(window);
     }
@@ -262,12 +131,15 @@ public partial class Hud : CanvasLayer
 
     public void ShowFurniture(int furnitureId) => OpenRight(new FurnitureInfoPanel(_sim, furnitureId));
 
+    /// <summary>Opens the patient card on the right (or switches it to this patient).</summary>
     public void ShowPatient(int patientId)
     {
+        if (_right is PatientCard card && IsInstanceValid(card))
+        {
+            card.Select(patientId);
+        }
+        else OpenRight(new PatientCard(_sim, patientId));
         if (GameRoot.I.Agents is { } agents) agents.SelectedPatientId = patientId;
-        var window = new PatientsWindow(_sim);
-        OpenWindow(window);
-        window.Select(patientId);
     }
 
     public void ShowStaffMember(int staffId)
@@ -276,6 +148,48 @@ public partial class Hud : CanvasLayer
         var window = new StaffWindow(_sim);
         OpenWindow(window);
         window.Select(staffId);
+    }
+
+    /// <summary>The hospital overview boards (A&amp;E, Inpatients, Clinics) on the left, beside the rail.</summary>
+    public BoardPanel ShowBoards(BoardPanel.Board board = BoardPanel.Board.Emergency)
+    {
+        if (_left is BoardPanel open && IsInstanceValid(open))
+        {
+            open.ShowBoard(board);
+            return open;
+        }
+        var panel = new BoardPanel(_sim, board);
+        OpenLeft(panel);
+        return panel;
+    }
+
+    /// <summary>The Patients or Staff list on the left, beside the rail.</summary>
+    public PeoplePanel ShowPeople(bool staff)
+    {
+        if (_left is PeoplePanel open && IsInstanceValid(open))
+        {
+            open.ShowTab(staff);
+            return open;
+        }
+        var panel = new PeoplePanel(_sim, staff);
+        OpenLeft(panel);
+        return panel;
+    }
+
+    public void OpenLeft(GameWindow window)
+    {
+        CloseLeftPanel();
+        CloseWindow();
+        _left = window;
+        window.Closed += () => { if (_left == window) _left = null; RefreshToolbar(); };
+        _leftDock.AddChild(window);
+        RefreshToolbar();
+    }
+
+    public void CloseLeftPanel()
+    {
+        if (_left != null && IsInstanceValid(_left)) _left.Close();
+        _left = null;
     }
 
     public void ShowStaffWindow() => OpenWindow(new StaffWindow(_sim));
@@ -361,7 +275,7 @@ public partial class Hud : CanvasLayer
             if (check.FoundationCost > 0) text += $"Foundation for {(int)(check.FoundationCost / _sim.Db.Settings.FoundationCostPerTile)} m² of bare ground: [b]{Ui.Money(check.FoundationCost)}[/b]\n";
             if (def.FurnishTemplate.Count > 0)
                 text += furnish ? $"Furniture and equipment (estimate): [b]{Ui.Money(furnishCost)}[/b]\n" : "Furniture: you will place it yourself\n";
-            text += $"Total: [b]{Ui.Money(check.Cost + furnishCost)}[/b]   Build time: about {minutes} min\n";
+            text += $"Total: [b]{Ui.Money(check.Cost + furnishCost)}[/b]   " + (minutes > 0 ? $"Build time: about {minutes} min" : "Built straight away") + "\n";
             bool afford = _sim.Finance.CanAfford(check.Cost + furnishCost);
             foreach (string reason in check.Reasons) text += $"[color={Ui.Hex(Ui.Bad)}]{reason}[/color]\n";
             if (check.Ok && !afford) text += $"[color={Ui.Hex(Ui.Bad)}]Not enough money for the furniture as well[/color]\n";
@@ -455,6 +369,7 @@ public partial class Hud : CanvasLayer
                 else if (GameRoot.I.Tools is { Active: true } tools) { tools.Cancel(); CloseLeft(); }
                 else if (_window != null && IsInstanceValid(_window)) CloseWindow();
                 else if (_right != null && IsInstanceValid(_right)) CloseRight();
+                else if (_left != null && IsInstanceValid(_left)) CloseLeftPanel();
                 else if (_buildTool != "") CloseLeft();
                 else GameRoot.I.Menu.ShowPause();
                 break;

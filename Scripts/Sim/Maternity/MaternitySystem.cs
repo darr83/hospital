@@ -48,6 +48,8 @@ public sealed class MaternitySystem
     public Patient SpawnLabour()
     {
         var p = _sim.Arrivals.Generate(ArrivalSource.WalkIn, "labour", "mild");
+        // Mums are of childbearing age whatever age the arrivals generator first picked.
+        if (p.Age < 18 || p.Age > 44) p.Age = 18 + (int)(_sim.Rng.Range(0.0, 1.0) * 26.99);
         p.DepartmentId = Dept;
         p.DiagnosisIllnessId = "labour";
         p.DiagnosisConfidence = 1;

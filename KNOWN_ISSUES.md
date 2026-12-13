@@ -57,6 +57,11 @@
 - Map art is the approved "Realistic Detailed" style, drawn in code (no image assets yet). Corridor
   wayfinding lines, trees, ambulances and the waiting-room extras from the mockup are not in yet. No sound.
 
+- Vital signs and NEWS2 on the patient card and Inpatients board are worked out from the patient's condition
+  and recorded findings each half hour; they are not simulated one by one and do not drive care. NEWS2
+  uses adult ranges for everyone, including children and babies. Mums on the maternity pathway have no obs.
+- The 3D project's Doctor (play as a doctor), Surgery and Routes screens and weather have no 2D equivalent.
+
 ## Balance (first pass, not tuned)
 
 - Diagnosis is about 95 to 98% accurate at the default 80% threshold, so return visits and complaints
@@ -78,6 +83,15 @@
   bed or cubicle.
 
 ## Technical
+
+- Building is instant (Darren's choice): the construction times in `Data/Settings/game_settings.json`
+  are 0. The under-construction look and countdown still exist and come back if those are raised.
+- Corridors are plain floor (Darren's choice): no walls, windows or doors where a corridor meets the
+  outside (`HospitalGrid.HasWall`), so people can step on and off a corridor anywhere. The wall and
+  door between a corridor and a room belong to the room.
+- Three wall, window and door looks are in the code
+  (`MapRenderer.Walls.cs`, `-- --walls=1|2|3`, close-ups with `-- --wallshots=FOLDER`). The game still
+  now uses 3, "Light modern", which Darren chose.
 
 - The built map is shown from pictures painted off screen, one per 16 x 16 tile block. For a moment
   after loading a game the blocks appear one after another (nearest the camera first), and a change

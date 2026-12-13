@@ -78,6 +78,8 @@ public static class SpecialityTests3
                 sawCot = true;
             }
         }
+        // The other mums may still be in labour when the first baby reaches its cot.
+        for (int t = 0; t < 30 * 60 && sim.State.Stats.Births < 2; t += 10) sim.RunMinutes(10);
         Print(sim);
         Check.True(sim.State.Stats.Births >= 2, "births: " + sim.State.Stats.Births);
         Check.True(sawCot, "a baby slept in a cot beside mum");
