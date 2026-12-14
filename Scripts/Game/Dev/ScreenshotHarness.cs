@@ -24,9 +24,13 @@ public partial class ScreenshotHarness : Node
 
     private readonly bool _art;
     private readonly bool _perf;
+    private readonly bool _walls;
+    private readonly bool _ui;
 
-    public ScreenshotHarness(string folder, bool mockup = false, bool art = false, bool perf = false)
+    public ScreenshotHarness(string folder, bool mockup = false, bool art = false, bool perf = false, bool walls = false, bool ui = false)
     {
+        _ui = ui;
+        _walls = walls;
         _perf = perf;
         _folder = folder;
         _mockup = mockup;
@@ -79,7 +83,7 @@ public partial class ScreenshotHarness : Node
 
     private static Button? FindButton(Node node, string text)
     {
-        if (node is Button b && b.Text == text && b.IsVisibleInTree()) return b;
+        if (node is Button b && (b.Text == text || b.HasMeta("label") && (string)b.GetMeta("label") == text) && b.IsVisibleInTree()) return b;
         foreach (var child in node.GetChildren())
             if (FindButton(child, text) is { } found) return found;
         return null;
@@ -94,13 +98,16 @@ public partial class ScreenshotHarness : Node
         await Mouse(centre, true);
         await Mouse(centre, false);
         await Frames(4);
+        if (_ui) await Mouse(new Vector2(800, 880));
     }
 
     private async Task Run()
     {
         try
         {
-            if (_perf) await PerfRun();
+            if (_ui) await UiShots();
+            else if (_walls) await WallShots();
+            else if (_perf) await PerfRun();
             else if (_art) await ArtTour();
             else if (_mockup) await Mockup();
             else await Scenario();
@@ -243,6 +250,122 @@ public partial class ScreenshotHarness : Node
         return sim;
     }
 
+    /// <summary>
+    /// The interface in the Blueprint Hospital 3D style: top bar, rail, the three boards, the Patients and Staff
+    /// lists, the patient card's tabs, the ticker and Build mode. Started with "-- --uishots=FOLDER" (about 2 min).
+    /// </summary>
+    private async Task UiShots()
+    {
+        var sim = await FullDemo();
+        var root = GameRoot.I;
+        var hud = root.Hud!;
+        sim.RunMinutes(9 * 60 + 30);
+        hud.SetMode(false);
+        sim.SpeedIndex = 0;
+        root.Camera.CentreOn(80, 126);
+        root.Camera.Zoom = new Vector2(1.3f, 1.3f);
+        await Frames(20);
+
+        await Click("Hospital");
+        await Frames(10);
+        await Shot("ui_ae_board");
+        hud.ShowBoards(BoardPanel.Board.Inpatients);
+        await Frames(10);
+        await Shot("ui_inpatients_board");
+        hud.ShowBoards(BoardPanel.Board.Clinics);
+        await Frames(10);
+        await Shot("ui_clinics_board");
+
+        await Click("Patients");
+        await Frames(10);
+        await Shot("ui_patients_list");
+        var patient = sim.State.Patients.Where(p => p.ObsDone && p.Examined && p.AdmittedAt == 0 && p.DiagnosisIllnessId == "" && p.TestResults.Count > 0)
+            .OrderBy(p => p.TriageCategory).FirstOrDefault()
+            ?? sim.State.Patients.Where(p => p.ObsDone && p.Examined && p.AdmittedAt == 0)
+            .OrderByDescending(p => p.TestResults.Count + p.KnownSymptoms.Count).FirstOrDefault()
+            ?? sim.State.Patients.FirstOrDefault(p => p.ObsDone) ?? sim.State.Patients.First();
+        hud.ShowPatient(patient.Id);
+        await Frames(10);
+        await Shot("ui_patient_overview");
+        foreach (var page in new[] { PatientCard.Page.Obs, PatientCard.Page.Tests, PatientCard.Page.Treatment, PatientCard.Page.History })
+        {
+            if (FindCard() is { } card) card.ShowPage(page);
+            await Frames(8);
+            await Shot($"ui_patient_{page.ToString().ToLowerInvariant()}");
+        }
+        var inpatient = sim.State.Patients.FirstOrDefault(p => p.AdmittedAt > 0 && p.State == PatientState.OnWard);
+        if (inpatient != null)
+        {
+            hud.ShowPatient(inpatient.Id);
+            if (FindCard() is { } card) card.ShowPage(PatientCard.Page.Overview);
+            await Frames(8);
+            await Shot("ui_patient_inpatient");
+        }
+        hud.CloseRight();
+        await Click("Staff");
+        await Frames(10);
+        await Shot("ui_staff_list");
+        hud.CloseLeftPanel();
+
+        // The ticker's drop-down of the latest events.
+        hud.Alert("Ambulance arriving: 68-year-old with chest pain", AlertLevel.Warning);
+        await Frames(4);
+        var ticker = FindTicker(hud);
+        if (ticker != null) await Mouse(ticker.GetGlobalRect().GetCenter());
+        await Frames(10);
+        await Shot("ui_ticker");
+        await Mouse(new Vector2(800, 600));
+
+        await Click("Finances");
+        await Frames(10);
+        await Shot("ui_finance_window");
+        hud.CloseWindow();
+        await Click("Build");
+        hud.SelectBuildTool("dept:ae");
+        await Frames(10);
+        await Shot("ui_build_mode");
+    }
+
+    private PatientCard? FindCard() => FindNode<PatientCard>(GameRoot.I.Hud!);
+
+    private static T? FindNode<T>(Node node) where T : Node
+    {
+        if (node is T t) return t;
+        foreach (var child in node.GetChildren())
+            if (FindNode<T>(child) is { } found) return found;
+        return null;
+    }
+
+    private static Control? FindTicker(Node node)
+    {
+        if (node is PanelContainer p && p.MouseDefaultCursorShape == Control.CursorShape.PointingHand && p.SizeFlagsHorizontal == Control.SizeFlags.ExpandFill) return p;
+        foreach (var child in node.GetChildren())
+            if (FindTicker(child) is { } found) return found;
+        return null;
+    }
+
+    /// <summary>Close-ups of walls, windows and doors in the wall style chosen with "--walls=N", for comparing styles.</summary>
+    private async Task WallShots()
+    {
+        var root = GameRoot.I;
+        await Frames();
+        root.StartSession(Simulation.NewGame(root.Db, 2026, "St Blueprint's Hospital"));
+        var sim = root.Sim!;
+        sim.SpeedIndex = 0;
+        DemoHospital.Build(sim);
+        DemoHospital.Staff(sim);
+        sim.RunMinutes(6 * 60);
+        root.Hud!.Visible = false;
+        sim.SpeedIndex = 1;
+        foreach (var (name, x, y, zoom) in new[] { ("close", 86f, 126f, 2.4f), ("rooms", 70f, 129f, 1.5f), ("whole", 78f, 129f, 0.9f) })
+        {
+            root.Camera.CentreOn(x, y);
+            root.Camera.Zoom = new Vector2(zoom, zoom);
+            await Frames(50);
+            await Shot($"walls{World.MapRenderer.WallStyle}_{name}");
+        }
+    }
+
     private async Task Mockup()
     {
         var root = GameRoot.I;
@@ -332,7 +455,7 @@ public partial class ScreenshotHarness : Node
         // The floating bar: Build mode trays and Play mode screens, clicked with the real mouse.
         root.Camera.CentreOn(78, 124);
         await Click("Build");
-        await Click("Foundations\n& corridors");
+        await Click("Foundations");
         GD.Print("input check: bar Foundations -> tool=", hud.BuildTool);
         await Click($"Foundation slab\ndrag any size\n£{sim.Db.Settings.FoundationCostPerTile:N0}/m²");
         GD.Print("input check: slab card started tool = ", tools.Mode);
@@ -518,7 +641,7 @@ public partial class ScreenshotHarness : Node
         while (sim.Clock.Hour != 11) sim.RunMinutes(10);
         hud.SetMode(true);
         await Frames(4);
-        await Click("Shared Facilities\n& Management");
+        await Click("Shared");
         GD.Print("input check: bar Shared -> tool=", hud.BuildTool);
         root.Camera.CentreOn(50, 129);
         await Frames(10);
@@ -640,7 +763,7 @@ public partial class ScreenshotHarness : Node
         DemoHospital.StaffInpatient(sim);
         hud.SetMode(true);
         await Frames(4);
-        await Click("Inpatient Wards");
+        await Click("Wards");
         GD.Print("input check: bar Inpatient -> tool=", hud.BuildTool);
         root.Camera.CentreOn(122, 129);
         await Frames(10);
@@ -697,7 +820,7 @@ public partial class ScreenshotHarness : Node
         DemoHospital.StaffDaySurgery(sim);
         hud.SetMode(true);
         await Frames(4);
-        await Click("Surgery\n& Critical Care");
+        await Click("Surgery & ICU");
         GD.Print("input check: bar Surgery -> tool=", hud.BuildTool);
         root.Camera.CentreOn(136, 116);
         root.Camera.Zoom = new Vector2(1.3f, 1.3f);

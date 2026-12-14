@@ -283,7 +283,7 @@ public partial class DepartmentsWindow : GameWindow
         }
         if (dept.Id == "outpatients" && report.Unlocked)
         {
-            sb.Append("\n[b]Clinics[/b] (open the Outpatients screen from the bottom bar for calendars and referrals)\n");
+            sb.Append("\n[b]Clinics[/b] (open the Outpatients screen from the left toolbar for calendars and referrals)\n");
             foreach (var line in _sim.Outpatients.Summary()) sb.Append(line + "\n");
             foreach (var c in _sim.Db.Clinics.Values.OrderBy(c => c.Name))
                 sb.Append($"   {Ui.Tick(_sim.Outpatients.ClinicOpen(c.Id))} {c.Name}: {_sim.Outpatients.CapacitySlots(c)} new-patient slots a day\n");

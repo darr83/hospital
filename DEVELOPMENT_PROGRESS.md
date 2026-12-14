@@ -380,8 +380,28 @@ drawn in code; there are no image files.
 
 ## Interface
 
-NHS Blue style (white panels, NHS-blue header), chosen from four styles (`UiPalette`, `--theme=N`).
-A floating bar along the bottom switches between Build mode (Foundations & corridors, one button per
-unlocked department, Locked departments, Furniture, Doors, Demolish, with a catalogue tray above) and
-Play mode (Staff, Patients, Departments, Finance). Later departments (stages 2 to 13) are listed as
-locked from `Data/Departments/future.json`; they have no rooms yet.
+Restyled on 2026-12-12 to look and work like Darren's Blueprint Hospital 3D project ("Clinical Light",
+`UiPalette` index 0; the older styles are still selectable with `--theme=N`). Inter is the typeface
+(`Assets/Fonts`, SIL Open Font Licence). Check it with `godot ... -- --uishots=DIR` (about 2 min).
+- Slim white top bar of separate pills (`Hud.TopBar.cs`): hospital and day, clock with pause/1x/2x/4x/8x,
+  Play/Build switch, pressure level 1 to 4 (`Boards.Pressure`, click for the A&E board), reputation, a
+  ticker of the latest event (hover for the last eight, click for the Journal) and the balance. The
+  ticker replaces the old pop-up alerts; everything announced is kept in the Journal.
+- Full-height left rail (`HudToolbar.cs`), the same in both modes: Hospital, Build, Patients, Staff,
+  Clinics, Hire, HR, Departments, Finances, Stats, Journal. Build mode keeps the department bar along the
+  bottom, now with Furniture, Doors and Demolish at its left end.
+- Hospital opens the overview boards (`BoardPanel.cs`, data in `Sim/Management/Boards.cs`): A&E (red,
+  amber and green tiles with waits, Resus/Majors/Minors cubicles in use, ward beds free, ambulances,
+  4-hour, wait and diagnosis figures), Inpatients (admitted patients by NEWS2 band, each ward's beds and
+  average stay, waiting for a bed, going home today, stays, for theatre) and Clinics (waiting, in clinic,
+  seen, each clinic's progress, did not attend, waits, on time, income).
+- Patients and Staff open a list beside the rail (`PeoplePanel.cs`) with a colour stripe per row.
+- Clicking a patient opens the patient card on the right (`PatientCard.cs`): avatar, chips, a journey
+  stepper, vital sign tiles coloured by NEWS2 part score, a NEWS2 banner, and Overview, Obs, Tests,
+  Treatment and History tabs, with Find on map. Ordering a test and accepting the diagnosis are on the
+  Tests and Treatment tabs. Vital signs are worked out from the patient's condition and recorded
+  findings (`Sim/Medical/Vitals.cs`), as the sim does not model each one.
+- Windows (Finance, Stats and so on) open in the middle as white rounded cards with a square close button.
+- Icons are Lucide line icons (ISC licence, `Assets/Icons/LICENSE-lucide.txt`) kept as SVG path data in
+  `Icons.Data.cs` and drawn at twice their size at runtime (`Icons.cs`), which also maps every
+  department and room to its icon and colour. Lungs and stomach are drawn in the same style by hand.

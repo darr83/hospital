@@ -68,7 +68,7 @@ public static class SimulationTests
         Check.True(sim.Construction.RoomHasDoor(room), "door fitted automatically");
         Check.True(sim.Construction.DoorsOf(room).Any(e => e.Dir == EdgeDir.Horizontal && e.Y == 30), "door faces the corridor");
         Check.True(sim.FurnitureIn(room.Id).Count >= 3, "auto furnished");
-        Check.Equal(RoomStatus.UnderConstruction, room.Status, "starts under construction");
+        Check.Equal(RoomStatus.AwaitingStaff, room.Status, "built straight away, with no construction wait");
         sim.RunMinutes(60);
         Check.Equal(RoomStatus.AwaitingStaff, room.Status, "equipped but unstaffed");
     }
@@ -287,11 +287,15 @@ public static class SimulationTests
         Check.True(ok && porter.Salary > before && porter.Morale > 30, "accepting raises pay and morale");
         Check.True(sim.Morale.Factors(porter).Any(f => f.Label == "Recent pay rise"), "the pay rise shows in their morale breakdown");
 
+        // Morale is held down for the test: in a working hospital it would otherwise recover within the day.
+        double drift = sim.Db.Staffing.MoraleDailyChange;
+        sim.Db.Staffing.MoraleDailyChange = 0;
         for (int day = 0; day < 30 && !nurse.Leaving; day++)
         {
             nurse.Morale = 5;
             sim.Morale.EndOfDay();
         }
+        sim.Db.Staffing.MoraleDailyChange = drift;
         Check.True(nurse.Leaving, "a miserable nurse resigns");
         int id = nurse.Id;
         sim.RunMinutes(2 * 1440);

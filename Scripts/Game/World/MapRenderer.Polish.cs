@@ -153,7 +153,7 @@ public partial class MapRenderer
                 h = Mix(h, f.X * 100003L + f.Y * 8L + (f.Rotation & 3));
                 h = Mix(h, f.DefId.GetHashCode());
             }
-            h = Mix(h, _showGrid ? 1 : 0);
+            h = Mix(h, (_showGrid ? 1 : 0) + WallStyle * 2);
             if (!content) h = 0;
             if (_signatures.GetValueOrDefault(c) == h) continue;
             _signatures[c] = h;
@@ -366,7 +366,8 @@ public partial class MapRenderer
         }
         string kind = def.Floor switch { "lobby" or "corridor" or "vinyl" => "vinyl", var k => k };
         Tiled(kind, new Color(def.FloorColor), rect);
-        if (def.IsOutdoor) return;
+        // Corridors and outdoor areas are plain floor with nothing round the edge.
+        if (def.IsOutdoor || def.IsCorridor) return;
 
         // Soft shade where the floor runs under the walls, so rooms read as enclosed spaces.
         float d = 0.55f * T;
@@ -651,6 +652,12 @@ public partial class MapRenderer
                 return Corner(ext, o < 0 ? left : right, o < 0 ? right : left);
             }
             return new WallRun(new Vector2(x, from) * T, new Vector2(x, to) * T, ext, new Vector2(o, 0), End(from), End(to));
+        }
+
+        if (WallStyle != 0)
+        {
+            DrawStyledWalls(runs, windows, doors);
+            return;
         }
 
         float Thick(bool ext) => (ext ? 0.30f : 0.16f) * T;

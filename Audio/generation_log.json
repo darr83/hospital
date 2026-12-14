@@ -1,0 +1,330 @@
+{
+ "spent": 2895,
+ "files": {
+  "ui_click_1.mp3": {
+   "cost": 5,
+   "duration": 0.5,
+   "prompt": "Soft clean user interface button click, short and subtle",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_click_2.mp3": {
+   "cost": 5,
+   "duration": 0.5,
+   "prompt": "Soft clean user interface button click, short and subtle",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "amb_day.mp3": {
+   "cost": 220,
+   "duration": 22,
+   "prompt": "Busy British NHS hospital corridor ambience during the day, distant indistinct chatter, footsteps on vinyl floor, faint trolley wheels, a distant phone, air conditioning hum, no music, no clear words",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "amb_night.mp3": {
+   "cost": 220,
+   "duration": 22,
+   "prompt": "Hospital ward at night, steady audible ventilation hum, distant patient monitor beeps, occasional soft footsteps and a far-off door, calm, no music, no voices",
+   "model": "eleven_text_to_sound_v2",
+   "note": "Raised 18 dB with ffmpeg after generation (came out very quiet)"
+  },
+  "amb_outdoor.mp3": {
+   "cost": 220,
+   "duration": 22,
+   "prompt": "Outside a city hospital in England, light road traffic passing, birdsong, gentle breeze, distant car park, no sirens, no music",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "loop_monitor.mp3": {
+   "cost": 0,
+   "duration": 8,
+   "prompt": "Synthesised with ffmpeg: 960 Hz 120 ms beep once per second plus faint room noise (ElevenLabs loops came out without clear beeps)",
+   "model": "ffmpeg"
+  },
+  "loop_ventilator.mp3": {
+   "cost": 100,
+   "duration": 10,
+   "prompt": "Intensive care mechanical ventilator breathing cycle, soft rhythmic air push and release, gentle machine hiss, quiet monitor beep in the background",
+   "model": "eleven_text_to_sound_v2",
+   "note": "Raised 16.3 dB with ffmpeg after generation (came out quiet)"
+  },
+  "loop_mri.mp3": {
+   "cost": 100,
+   "duration": 10,
+   "prompt": "MRI scanner running, loud rhythmic electronic knocking and buzzing pulses with a deep cooling pump hum",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "loop_cafe.mp3": {
+   "cost": 160,
+   "duration": 16,
+   "prompt": "Small hospital cafe, murmur of indistinct conversation, cups and saucers clinking, espresso machine steaming, till beeping, no music",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "loop_waiting.mp3": {
+   "cost": 160,
+   "duration": 16,
+   "prompt": "Hospital emergency department waiting room, low murmur of people, chairs creaking, quiet television in the background, rustling paper, no clear words",
+   "model": "eleven_text_to_sound_v2",
+   "note": "Raised 7.4 dB with ffmpeg after generation (came out quiet)"
+  },
+  "loop_construction.mp3": {
+   "cost": 140,
+   "duration": 14,
+   "prompt": "Indoor building works, hammering, power drill bursts, saw cutting, tools clattering, workers moving materials, no voices",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "loop_theatre.mp3": {
+   "cost": 120,
+   "duration": 12,
+   "prompt": "Operating theatre during surgery, steady patient monitor beep, anaesthetic machine soft bellows, occasional surgical instrument clink on a metal tray",
+   "model": "eleven_text_to_sound_v2",
+   "note": "Raised 9.3 dB with ffmpeg after generation (came out quiet)"
+  },
+  "loop_nicu.mp3": {
+   "cost": 100,
+   "duration": 10,
+   "prompt": "Neonatal intensive care unit, soft incubator fan hum, gentle quick infant monitor beeps, very quiet calm room",
+   "model": "eleven_text_to_sound_v2",
+   "note": "Raised 15.0 dB with ffmpeg after generation (came out quiet)"
+  },
+  "ambulance_siren.mp3": {
+   "cost": 70,
+   "duration": 7,
+   "prompt": "British ambulance siren approaching from a distance, two tone wail getting louder, then cutting off as it pulls up, diesel engine idling",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ambulance_doors.mp3": {
+   "cost": 40,
+   "duration": 4,
+   "prompt": "Ambulance rear doors opening, ramp lowering, stretcher wheeled out with a metallic rattle",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "door_swing_1.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "Hospital wooden door being pushed open and swinging closed with a soft thud",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "door_swing_2.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "Hospital wooden door being pushed open and swinging closed with a soft thud",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "door_slide.mp3": {
+   "cost": 20,
+   "duration": 2,
+   "prompt": "Automatic sliding glass entrance door opening with a soft motor whirr",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "trolley.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Hospital bed trolley wheels rolling along a vinyl corridor floor with a slight rattle",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "phone_ring.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Office desk telephone ringing twice, modern electronic ring tone",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "pa_chime.mp3": {
+   "cost": 20,
+   "duration": 2,
+   "prompt": "Public address system chime, soft three note ding before an announcement, slightly reverberant hospital hall",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "cough_1.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "An adult person coughing a few times in a room",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "cough_2.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "An adult person coughing a few times in a room",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "cough_3.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "An adult person coughing a few times in a room",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "sneeze.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "An adult person sneezing once",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "baby_cry_1.mp3": {
+   "cost": 40,
+   "duration": 4,
+   "prompt": "Newborn baby crying in a hospital room",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "baby_cry_2.mp3": {
+   "cost": 40,
+   "duration": 4,
+   "prompt": "Newborn baby crying in a hospital room",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "flatline.mp3": {
+   "cost": 40,
+   "duration": 4,
+   "prompt": "Patient heart monitor going from beeps to a continuous flatline tone",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "defib.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Defibrillator charging with a rising electronic whine, then a single shock thump",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "monitor_alarm.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Hospital patient monitor urgent alarm, fast repeating high pitched triple beep",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "xray.mp3": {
+   "cost": 20,
+   "duration": 2,
+   "prompt": "X-ray machine exposure, short electrical buzz followed by a mechanical clunk",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ct_scan.mp3": {
+   "cost": 40,
+   "duration": 4,
+   "prompt": "CT scanner gantry spinning up with a smooth rising whirr then slowing down",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "printer.mp3": {
+   "cost": 20,
+   "duration": 2,
+   "prompt": "Small office laser printer printing one page",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "hand_wash.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Tap running, hands being washed, then tap turned off",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "toilet_flush.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Public toilet flushing in a tiled room",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "vending.mp3": {
+   "cost": 20,
+   "duration": 2,
+   "prompt": "Vending machine whirr then a drinks can dropping into the tray",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "body_bell.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Single soft solemn low bell tone, gentle and respectful, long fade",
+   "model": "eleven_text_to_sound_v2",
+   "note": "Raised 12.2 dB with ffmpeg after generation (came out quiet)"
+  },
+  "build_place.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "Construction materials set down, heavy wooden plank and concrete block thud",
+   "model": "eleven_text_to_sound_v2",
+   "note": "Raised 15.9 dB with ffmpeg after generation (came out quiet)"
+  },
+  "build_done.mp3": {
+   "cost": 20,
+   "duration": 2,
+   "prompt": "Final hammer taps then a bright satisfying ding, job complete",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "furniture_place_1.mp3": {
+   "cost": 10,
+   "duration": 1,
+   "prompt": "Heavy piece of furniture placed down on a hard floor, solid clunk",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "furniture_place_2.mp3": {
+   "cost": 10,
+   "duration": 1,
+   "prompt": "Heavy piece of furniture placed down on a hard floor, solid clunk",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "demolish.mp3": {
+   "cost": 25,
+   "duration": 2.5,
+   "prompt": "Plasterboard wall being smashed and collapsing, rubble falling",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_open.mp3": {
+   "cost": 6,
+   "duration": 0.6,
+   "prompt": "Soft paper swoosh, menu panel sliding open",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_close.mp3": {
+   "cost": 6,
+   "duration": 0.6,
+   "prompt": "Soft short swoosh, menu panel closing",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_error.mp3": {
+   "cost": 6,
+   "duration": 0.6,
+   "prompt": "Gentle low double buzz, not allowed user interface error sound",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_alert_info.mp3": {
+   "cost": 10,
+   "duration": 1,
+   "prompt": "Gentle single soft marimba notification chime",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_alert_warning.mp3": {
+   "cost": 12,
+   "duration": 1.2,
+   "prompt": "Two tone attention chime, mid pitch, clear but not alarming",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_alert_problem.mp3": {
+   "cost": 15,
+   "duration": 1.5,
+   "prompt": "Urgent three note descending alert chime, serious tone",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_unlock.mp3": {
+   "cost": 30,
+   "duration": 3,
+   "prompt": "Short uplifting achievement sting, warm bright chimes rising, celebratory but tasteful",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_money.mp3": {
+   "cost": 10,
+   "duration": 1,
+   "prompt": "Coins dropping into a till with a soft cash register ding",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_hire.mp3": {
+   "cost": 10,
+   "duration": 1,
+   "prompt": "Paper document stamped with a rubber stamp, firm thump",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_newday.mp3": {
+   "cost": 20,
+   "duration": 2,
+   "prompt": "Soft morning chime with a hint of birdsong, new day beginning",
+   "model": "eleven_text_to_sound_v2"
+  },
+  "ui_speed.mp3": {
+   "cost": 5,
+   "duration": 0.5,
+   "prompt": "Crisp short mechanical clock tick click, clear and close",
+   "model": "eleven_text_to_sound_v2"
+  }
+ }
+}

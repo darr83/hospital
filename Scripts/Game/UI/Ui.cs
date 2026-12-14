@@ -4,7 +4,7 @@ using Godot;
 namespace BlueprintHospital.Game.UI;
 
 /// <summary>Small helpers and the shared look for the interface, which is built in code.</summary>
-public static class Ui
+public static partial class Ui
 {
     // The look is a palette so the whole interface can be restyled in one place.
     public static UiPalette P { get; private set; } = UiPalette.All[0];
@@ -50,10 +50,11 @@ public static class Ui
         var box = Box(P.Panel, P.Radius, margin, border ?? P.Border, borderWidth);
         if (P.Shadow > 0)
         {
-            box.ShadowColor = new Color(0.1f, 0.2f, 0.3f, 0.22f);
+            box.ShadowColor = new Color(0.09f, 0.14f, 0.18f, 0.16f);
             box.ShadowSize = P.Shadow;
-            box.ShadowOffset = new Vector2(0, 3);
+            box.ShadowOffset = new Vector2(0, 4);
         }
+        box.AntiAliasing = true;
         return box;
     }
 
@@ -110,10 +111,36 @@ public static class Ui
         return ImageTexture.CreateFromImage(img);
     }
 
+    private static Font? _regular, _medium, _semiBold, _bold;
+
+    /// <summary>Inter, the interface typeface (as in Blueprint Hospital 3D). Falls back to Godot's font for symbols Inter lacks.</summary>
+    public static Font Regular => _regular ??= LoadFont("Inter-Regular");
+    public static Font Medium => _medium ??= LoadFont("Inter-Medium");
+    public static Font SemiBold => _semiBold ??= LoadFont("Inter-SemiBold");
+    public static Font Bold => _bold ??= LoadFont("Inter-Bold");
+
+    private static Font LoadFont(string name)
+    {
+        if (ResourceLoader.Exists($"res://Assets/Fonts/{name}.ttf") && ResourceLoader.Load<FontFile>($"res://Assets/Fonts/{name}.ttf") is { } file)
+        {
+            var font = (FontFile)file.Duplicate();
+            font.Fallbacks = new Godot.Collections.Array<Font> { ThemeDB.FallbackFont };
+            font.Hinting = TextServer.Hinting.Light;
+            font.SubpixelPositioning = TextServer.SubpixelPositioning.Auto;
+            font.Antialiasing = TextServer.FontAntialiasing.Gray;
+            return font;
+        }
+        return ThemeDB.FallbackFont;
+    }
+
     private static Theme BuildTheme()
     {
-        var t = new Theme { DefaultFontSize = 14 };
+        var t = new Theme { DefaultFontSize = 14, DefaultFont = Regular };
         t.SetStylebox("panel", "PanelContainer", PanelBox());
+        t.SetFont("font", "Button", SemiBold);
+        t.SetFont("font", "OptionButton", Medium);
+        t.SetFont("bold_font", "RichTextLabel", SemiBold);
+        t.SetFont("normal_font", "RichTextLabel", Regular);
         foreach (string type in new[] { "Button", "OptionButton" })
         {
             t.SetStylebox("normal", type, ButtonBox(P.Button, P.ButtonBorder));
@@ -286,25 +313,33 @@ public static class Ui
 public partial class GameWindow : PanelContainer
 {
     protected readonly VBoxContainer Body = Ui.VBox(8);
-    private readonly Label _title;
+    private readonly Label _title = new();
 
     public event Action? Closed;
+
+    /// <summary>A panel with no standard header: the subclass draws its own (boards, lists, patient card).</summary>
+    protected GameWindow(Vector2 minSize, int margin)
+    {
+        CustomMinimumSize = minSize;
+        MouseFilter = MouseFilterEnum.Stop;
+        AddThemeStyleboxOverride("panel", Ui.Card(margin));
+        Body.SizeFlagsVertical = SizeFlags.ExpandFill;
+        AddChild(Body);
+    }
 
     public GameWindow(string title, Vector2 minSize)
     {
         CustomMinimumSize = minSize;
         MouseFilter = MouseFilterEnum.Stop;
-        var outer = Ui.VBox(8);
+        AddThemeStyleboxOverride("panel", Ui.Card(18));
+        var outer = Ui.VBox(12);
         AddChild(outer);
-        var bar = Ui.HBox();
-        _title = Ui.Label(title, 17);
+        var bar = Ui.HBox(10);
+        _title = Ui.Strong(title, 20);
         bar.AddChild(_title);
         bar.AddChild(Ui.Spacer());
-        var close = Ui.Button("✕", Close, "Close (Esc)");
-        close.CustomMinimumSize = new Vector2(30, 0);
-        bar.AddChild(close);
+        bar.AddChild(Ui.CloseButton(Close));
         outer.AddChild(bar);
-        outer.AddChild(new HSeparator());
         Body.SizeFlagsVertical = SizeFlags.ExpandFill;
         outer.AddChild(Body);
     }
@@ -334,9 +369,24 @@ public sealed class UiPalette
     public Color TopBar, TopBarText, TopBarMuted, TopBarEdge, TopBarSeparator, BottomBar;
     public Color TopGood = new("#1b8a3a"), TopWarn = new("#b26a00"), TopBad = new("#c62828");
     public int TopBarEdgeWidth = 1, Radius = 8, ButtonRadius = 5, Shadow = 8;
+    /// <summary>The 3D project's layout: separate pills on the top bar, full-height rail, Inter type.</summary>
+    public bool Modern;
 
     public static readonly UiPalette[] All =
     {
+        // 0. Clinical Light (default): the Blueprint Hospital 3D look. White rounded cards, one clear blue, a slim
+        // white top bar of separate pills, Inter type.
+        new()
+        {
+            Name = "Clinical Light",
+            Panel = new("#ffffff"), Button = new("#ffffff"), ButtonHover = new("#f2f5f8"), ButtonBorder = new("#d9e1e8"), ButtonText = new("#17232e"),
+            Border = new("#d9e1e8"), Accent = new("#1f5fbf"), Heading = new("#17232e"), Text = new("#17232e"), Muted = new("#5b6b79"),
+            Field = new("#ffffff"), BarEmpty = new("#dce3e9"),
+            Good = new("#2e7d32"), Warn = new("#8a5300"), Bad = new("#c4373d"),
+            TopBar = new("#ffffff"), TopBarText = new("#17232e"), TopBarMuted = new("#5b6b79"), TopBarEdge = new("#d9e1e8"), TopBarSeparator = new("#e6ecf1"),
+            TopGood = new("#2e7d32"), TopWarn = new("#8a5300"), TopBad = new("#c4373d"),
+            BottomBar = new("#ffffff"), TopBarEdgeWidth = 1, Radius = 14, ButtonRadius = 8, Shadow = 12, Modern = true
+        },
         // 1. NHS Blue: white panels, a solid NHS-blue header, square and formal.
         new()
         {

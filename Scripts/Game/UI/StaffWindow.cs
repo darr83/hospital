@@ -318,7 +318,10 @@ public partial class StaffWindow : GameWindow
         });
     }
 
-    private string StatusText(StaffMember s)
+    private string StatusText(StaffMember s) => StatusText(_sim, s);
+
+    /// <summary>What a member of staff is doing now, in a few words.</summary>
+    public static string StatusText(Simulation _sim, StaffMember s)
     {
         var task = _sim.Tasks.ById(s.TaskId);
         if (task != null)

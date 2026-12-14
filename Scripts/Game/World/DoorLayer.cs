@@ -76,11 +76,14 @@ public partial class DoorLayer : Node2D
         {
             float target = leaf.Wanted ? 1 : 0;
             if (Mathf.IsEqualApprox(leaf.Open, target)) continue;
+            if (leaf.Wanted && leaf.Open <= 0.001f) Audio.SoundManager.I?.DoorOpened(DoorCentre(leaf.Edge), leaf.Exterior);
             leaf.Open = Mathf.MoveToward(leaf.Open, target, step * (leaf.Wanted ? 5f : 2.2f));
             changed = true;
         }
         if (changed) QueueRedraw();
     }
+
+    private static Vector2 DoorCentre(EdgePos e) => e.Dir == EdgeDir.Horizontal ? new Vector2(e.X + 0.5f, e.Y) : new Vector2(e.X, e.Y + 0.5f);
 
     /// <summary>Someone on the move opens any door on the edge of the tile they are standing in, once they are close.</summary>
     private void Sense(Agent agent)
@@ -104,10 +107,61 @@ public partial class DoorLayer : Node2D
     {
         foreach (var leaf in _leaves.Values)
         {
-            if (leaf.Exterior) DrawSliding(leaf);
+            if (MapRenderer.WallStyle != 0 && leaf.Exterior) DrawStyledSliding(leaf);
+            else if (MapRenderer.WallStyle != 0) DrawStyledSwing(leaf);
+            else if (leaf.Exterior) DrawSliding(leaf);
             else DrawSwing(leaf);
         }
         DrawSetTransformMatrix(Transform2D.Identity);
+    }
+
+    /// <summary>The door leaf for the new wall styles: a thicker leaf the full width of the opening, with the arc it swings through.</summary>
+    private void DrawStyledSwing(Leaf leaf)
+    {
+        var k = MapRenderer.Look;
+        var (a, b) = MapRenderer.EdgeLine(leaf.Edge);
+        var dir = (b - a).Normalized();
+        var hinge = a + dir * 0.1f * T;
+        float length = 0.8f * T, thick = 0.14f * T;
+        float eased = 1 - (1 - leaf.Open) * (1 - leaf.Open);
+        float sign = dir.Cross(leaf.Into) > 0 ? 1 : -1;
+        float closed = dir.Angle(), angle = closed + sign * eased * Mathf.DegToRad(84);
+        // The floor marking of the door's swing, as on a plan.
+        DrawSetTransformMatrix(Transform2D.Identity);
+        float from = Math.Min(closed, closed + sign * Mathf.Pi / 2), to = Math.Max(closed, closed + sign * Mathf.Pi / 2);
+        DrawArc(hinge, length, from, to, 14, new Color(0.2f, 0.25f, 0.3f, 0.16f), 1);
+        DrawSetTransformMatrix(new Transform2D(angle, hinge));
+        DrawRect(new Rect2(1.5f, -thick / 2 + 2.2f, length, thick), new Color(0, 0, 0, 0.14f + 0.08f * leaf.Open));
+        var face = MapRenderer.WallStyle == 3 ? leaf.Accent.Lerp(Colors.White, 0.15f) : k.Timber;
+        var body = new Rect2(0, -thick / 2, length, thick);
+        DrawRect(body.Grow(0.9f), face.Darkened(0.55f));
+        DrawRect(body, face);
+        DrawRect(new Rect2(0, -thick / 2, length, thick * 0.35f), new Color(1, 1, 1, 0.25f));
+        DrawRect(new Rect2(length * 0.46f, -thick / 2 + 0.5f, length * 0.3f, thick - 1f), new Color("#a9d8ee"));
+        DrawRect(new Rect2(length * 0.46f, -thick / 2 + 0.5f, length * 0.3f, 0.8f), new Color(1, 1, 1, 0.7f));
+        if (MapRenderer.WallStyle != 3) DrawRect(new Rect2(0, -thick / 2, 2f, thick), leaf.Accent);
+        foreach (float side in new[] { -1f, 1f })
+            DrawRect(new Rect2(length * 0.84f, side > 0 ? thick / 2 : -thick / 2 - 1.8f, 0.12f * T, 1.8f), new Color("#c3c9cf"));
+    }
+
+    private void DrawStyledSliding(Leaf leaf)
+    {
+        var k = MapRenderer.Look;
+        var (a, b) = MapRenderer.EdgeLine(leaf.Edge);
+        var dir = (b - a).Normalized();
+        var n = new Vector2(-dir.Y, dir.X);
+        var mid = (a + b) / 2;
+        float panel = 0.39f * T, slide = leaf.Open * 0.33f * T, thick = 0.1f * T;
+        DrawSetTransformMatrix(Transform2D.Identity);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            var from = mid + dir * side * (0.01f * T + slide) + n * side * 1.1f;
+            var to = from + dir * side * panel;
+            DrawLine(from + new Vector2(1, 1.6f), to + new Vector2(1, 1.6f), new Color(0, 0, 0, 0.16f), thick);
+            DrawLine(from, to, k.Frame.Darkened(0.5f), thick + 1.6f);
+            DrawLine(from, to, k.Glass, thick);
+            DrawLine(from - n * thick * 0.2f, to - n * thick * 0.2f, k.GlassLight, thick * 0.3f);
+        }
     }
 
     private void DrawSwing(Leaf leaf)
