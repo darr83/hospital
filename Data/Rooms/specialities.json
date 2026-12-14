@@ -189,15 +189,26 @@
     "furnishTemplate": [
       {
         "furnitureId": "ward_bed",
-        "count": 4,
-        "perTiles": 8,
+        "count": 2,
         "max": 12,
-        "place": "wall"
+        "place": "bay",
+        "companions": [
+          {
+            "furnitureId": "bedside_locker",
+            "slot": "head_left",
+            "turn": 0
+          },
+          {
+            "furnitureId": "visitor_chair",
+            "slot": "foot_left",
+            "turn": 3
+          }
+        ]
       },
       {
         "furnitureId": "nurses_station",
         "count": 1,
-        "place": "center"
+        "place": "door_near"
       },
       {
         "furnitureId": "medicine_trolley",
@@ -207,21 +218,7 @@
       {
         "furnitureId": "hand_sink",
         "count": 1,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "bedside_locker",
-        "count": 2,
-        "perTiles": 16,
-        "max": 6,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "visitor_chair",
-        "count": 1,
-        "perTiles": 20,
-        "max": 4,
-        "place": "wall"
+        "place": "door_near"
       }
     ],
     "utilities": [
@@ -733,15 +730,26 @@
     "furnishTemplate": [
       {
         "furnitureId": "ward_bed",
-        "count": 4,
-        "perTiles": 8,
+        "count": 2,
         "max": 12,
-        "place": "wall"
+        "place": "bay",
+        "companions": [
+          {
+            "furnitureId": "bedside_locker",
+            "slot": "head_left",
+            "turn": 0
+          },
+          {
+            "furnitureId": "visitor_chair",
+            "slot": "foot_left",
+            "turn": 3
+          }
+        ]
       },
       {
         "furnitureId": "nurses_station",
         "count": 1,
-        "place": "center"
+        "place": "door_near"
       },
       {
         "furnitureId": "medicine_trolley",
@@ -751,21 +759,7 @@
       {
         "furnitureId": "hand_sink",
         "count": 1,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "bedside_locker",
-        "count": 2,
-        "perTiles": 16,
-        "max": 6,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "visitor_chair",
-        "count": 1,
-        "perTiles": 20,
-        "max": 4,
-        "place": "wall"
+        "place": "door_near"
       }
     ],
     "utilities": [
@@ -1312,15 +1306,26 @@
     "furnishTemplate": [
       {
         "furnitureId": "ward_bed",
-        "count": 4,
-        "perTiles": 8,
+        "count": 2,
         "max": 12,
-        "place": "wall"
+        "place": "bay",
+        "companions": [
+          {
+            "furnitureId": "bedside_locker",
+            "slot": "head_left",
+            "turn": 0
+          },
+          {
+            "furnitureId": "visitor_chair",
+            "slot": "foot_left",
+            "turn": 3
+          }
+        ]
       },
       {
         "furnitureId": "nurses_station",
         "count": 1,
-        "place": "center"
+        "place": "door_near"
       },
       {
         "furnitureId": "medicine_trolley",
@@ -1330,21 +1335,7 @@
       {
         "furnitureId": "hand_sink",
         "count": 1,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "bedside_locker",
-        "count": 2,
-        "perTiles": 16,
-        "max": 6,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "visitor_chair",
-        "count": 1,
-        "perTiles": 20,
-        "max": 4,
-        "place": "wall"
+        "place": "door_near"
       }
     ],
     "utilities": [
@@ -1634,14 +1625,16 @@
       {
         "furnitureId": "chemo_chair",
         "count": 2,
-        "perTiles": 5,
-        "max": 8,
+        "perTiles": 7,
+        "max": 6,
         "place": "wall"
       },
       {
         "furnitureId": "infusion_pump",
-        "count": 1,
-        "place": "wall"
+        "count": 2,
+        "place": "beside:chemo_chair",
+        "perTiles": 7,
+        "max": 6
       },
       {
         "furnitureId": "nurses_station",
@@ -1834,22 +1827,21 @@
     "furnishTemplate": [
       {
         "furnitureId": "ward_bed",
-        "count": 4,
-        "perTiles": 9,
+        "count": 2,
         "max": 10,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "baby_cot",
-        "count": 4,
-        "perTiles": 9,
-        "max": 10,
-        "place": "beside:ward_bed"
+        "place": "bay",
+        "companions": [
+          {
+            "furnitureId": "baby_cot",
+            "slot": "head_left",
+            "turn": 0
+          }
+        ]
       },
       {
         "furnitureId": "nurses_station",
         "count": 1,
-        "place": "center"
+        "place": "door_near"
       },
       {
         "furnitureId": "medicine_trolley",
@@ -1859,7 +1851,7 @@
       {
         "furnitureId": "hand_sink",
         "count": 1,
-        "place": "wall"
+        "place": "door_near"
       }
     ],
     "utilities": [
@@ -2147,15 +2139,26 @@
     "furnishTemplate": [
       {
         "furnitureId": "ward_bed",
-        "count": 4,
-        "perTiles": 8,
+        "count": 2,
         "max": 12,
-        "place": "wall"
+        "place": "bay",
+        "companions": [
+          {
+            "furnitureId": "bedside_locker",
+            "slot": "head_left",
+            "turn": 0
+          },
+          {
+            "furnitureId": "visitor_chair",
+            "slot": "foot_left",
+            "turn": 3
+          }
+        ]
       },
       {
         "furnitureId": "nurses_station",
         "count": 1,
-        "place": "center"
+        "place": "door_near"
       },
       {
         "furnitureId": "medicine_trolley",
@@ -2165,21 +2168,7 @@
       {
         "furnitureId": "hand_sink",
         "count": 1,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "bedside_locker",
-        "count": 2,
-        "perTiles": 16,
-        "max": 6,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "visitor_chair",
-        "count": 1,
-        "perTiles": 20,
-        "max": 4,
-        "place": "wall"
+        "place": "door_near"
       },
       {
         "furnitureId": "toy_box",
@@ -2333,15 +2322,26 @@
     "furnishTemplate": [
       {
         "furnitureId": "ward_bed",
-        "count": 4,
-        "perTiles": 8,
+        "count": 2,
         "max": 12,
-        "place": "wall"
+        "place": "bay",
+        "companions": [
+          {
+            "furnitureId": "bedside_locker",
+            "slot": "head_left",
+            "turn": 0
+          },
+          {
+            "furnitureId": "visitor_chair",
+            "slot": "foot_left",
+            "turn": 3
+          }
+        ]
       },
       {
         "furnitureId": "nurses_station",
         "count": 1,
-        "place": "center"
+        "place": "door_near"
       },
       {
         "furnitureId": "medicine_trolley",
@@ -2351,21 +2351,7 @@
       {
         "furnitureId": "hand_sink",
         "count": 1,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "bedside_locker",
-        "count": 2,
-        "perTiles": 16,
-        "max": 6,
-        "place": "wall"
-      },
-      {
-        "furnitureId": "visitor_chair",
-        "count": 1,
-        "perTiles": 20,
-        "max": 4,
-        "place": "wall"
+        "place": "door_near"
       }
     ],
     "utilities": [

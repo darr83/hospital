@@ -64,7 +64,7 @@ public static class SpecialityTests3
         for (int i = 0; i < 3; i++) { mums.Add(sim.Maternity.SpawnLabour()); sim.RunMinutes(10); }
         Check.True(mums.All(m => m.Gender == "Female" && m.Age >= 18 && m.Age <= 44), "women of childbearing age");
         bool sawCot = false;
-        for (int t = 0; t < 30 * 60 && !sawCot; t += 10)
+        for (int t = 0; t < 30 * 60 && !(sawCot && sim.State.Stats.Births >= 2); t += 10)
         {
             sim.RunMinutes(10);
             foreach (var b in sim.State.Patients.Where(p => p.MotherId != 0 && p.State == PatientState.BabyWithMum && p.TreatmentFurnitureId != 0))

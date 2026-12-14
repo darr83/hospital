@@ -24,8 +24,17 @@ public static class DemoHospital
         Room("ae_reception", 60, 122, 6, 6);
         Room("ae_waiting", 66, 120, 10, 8);
         Room("ae_triage", 76, 124, 4, 4);
-        Room("ae_majors", 80, 120, 8, 8);
-        Room("ae_resus", 88, 121, 6, 7);
+        // Majors and Resus are single cubicles in rows off two short corridors running north.
+        Room("corridor", 86, 119, 2, 9);
+        Room("corridor", 93, 119, 2, 9);
+        foreach (int y in new[] { 119, 122, 125 })
+        {
+            Room("ae_majors", 80, y, 6, 3);
+            Room("ae_majors", 88, y, 5, 3);
+        }
+        Room("ae_resus", 95, 117, 6, 4);
+        Room("ae_resus", 95, 121, 6, 4);
+        Room("ae_majors", 95, 125, 6, 3);
         // South side, leaving a gap in the middle for the main entrance.
         Room("ae_minors_4bed", 58, 130, 6, 6);
         Room("ae_minors_cubicle", 64, 130, 3, 4);
@@ -174,7 +183,7 @@ public static class DemoHospital
                 foreach (var missing in sim.Furnishing.AutoFurnish(r.Room, quality).CouldNotPlace) log.Add($"{def}: FAILED could not place {missing}");
         }
         Room("corridor", 125, 128, 10, 2);
-        Room("ward_general", 112, 130, 9, 6);
+        Room("ward_general", 112, 130, 9, 12);
         Room("ward_side_room", 121, 130, 3, 4);
         Room("ward_side_room", 124, 130, 3, 4);
         Room("ward_bathroom", 127, 130, 3, 3);
@@ -339,10 +348,10 @@ public static class DemoHospital
         Room("corridor", 38, 110, 2, 18);
         Room("corridor", 40, 110, 46, 2);
         // South side: wards, the cath lab, plaster room, physio and the Mortuary.
-        Room("card_heart_ward", 40, 112, 9, 6);
+        Room("card_heart_ward", 40, 112, 9, 10);
         Room("card_ecg_room", 49, 112, 4, 4);
         Room("card_cath_lab", 53, 112, 7, 7);
-        Room("ortho_ward", 60, 112, 9, 6);
+        Room("ortho_ward", 60, 112, 9, 7);
         Room("ortho_plaster", 69, 112, 4, 4);
         Room("ortho_physio", 73, 112, 7, 6);
         Room("mortuary_storage", 80, 112, 6, 4);

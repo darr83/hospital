@@ -106,6 +106,8 @@ public static class SpecialityTests
     {
         var sim = Full(64);
         sim.RunMinutes(5 * 1440);
+        // Sleep studies come from a random share of respiratory referrals, so allow a few more nights if needed.
+        for (int d = 0; d < 4 && sim.State.Outpatients.TestCounts.GetValueOrDefault("sleep_study") == 0; d++) sim.RunMinutes(1440);
         Print(sim);
         var tests = sim.State.Outpatients.TestCounts;
         Console.WriteLine("        tests: " + string.Join(", ", tests.Select(kv => $"{kv.Key} {kv.Value}")));
